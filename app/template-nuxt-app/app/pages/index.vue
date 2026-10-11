@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
-import { PRIORITY_LABELS, type Task } from '~/types/domain'
+import { PRIORITY_LABELS, type Task } from '#shared/types/domain'
 
 definePageMeta({ title: 'Dashboard', icon: 'i-lucide-layout-dashboard' })
 

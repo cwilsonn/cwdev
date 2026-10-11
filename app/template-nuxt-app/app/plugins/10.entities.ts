@@ -1,5 +1,5 @@
 import type { EntityClient } from '@cw/pkg-ts-web'
-import type { Project, ProjectInput, Task, TaskInput } from '~/types/domain'
+import type { Project, ProjectInput, Task, TaskInput } from '#shared/types/domain'
 
 export interface AppEntities {
   projects: EntityClient<Project, ProjectInput & { id?: string }>
@@ -17,7 +17,7 @@ declare module '#app' {
 /**
  * Where the data lives, decided once, by config (`runtimeConfig.public.dataMode`):
  *   local  Dexie/IndexedDB in the browser (default; no server, no auth)
- *   server HTTP API (@cw/pkg-ts-web), added with the server profile
+ *   server HTTP API (@cw/pkg-ts-web) served by the db layer's REST routes
  * Pages only ever call useProjects()/useTasks(); they do not know which one they got.
  */
 export default defineNuxtPlugin({
@@ -62,6 +62,21 @@ export default defineNuxtPlugin({
       return { provide: { entities, resetDemoData: seed } }
     }
 
-    throw new Error('dataMode "server" needs the server profile (not part of this build yet)')
+    // server: the same pages talk to the REST routes of the db layer.
+    const { createApi, createHttpEntityClient, FetchHttpClient, RestApiService } = await import('@cw/pkg-ts-web')
+    // During SSR a relative URL has nowhere to go: call the route in-process (also forwards the request's cookies).
+    const event = import.meta.server ? useRequestEvent() : undefined
+    const client = new FetchHttpClient({
+      baseUrl: '/api',
+      fetch: event ? ((url, init) => event.fetch(url as string, init as RequestInit)) : undefined,
+      credentials: 'same-origin'
+    })
+    const api = RestApiService(client)
+    nuxtApp.vueApp.use(createApi(api))
+    const entities: AppEntities = {
+      projects: createHttpEntityClient<Project, ProjectInput & { id?: string }>(api, 'projects') as AppEntities['projects'],
+      tasks: createHttpEntityClient<Task, TaskInput & { id?: string }>(api, 'tasks') as AppEntities['tasks']
+    }
+    return { provide: { entities, resetDemoData: async () => { await api.post('/dev/reset', null) } } }
   },
 })

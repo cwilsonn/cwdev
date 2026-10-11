@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
 import type { ListOptions } from '@cw/pkg-ts-core'
-import { PRIORITY_LABELS, TASK_STATUSES, type Task } from '~/types/domain'
+import { PRIORITY_LABELS, TASK_STATUSES, type Task } from '#shared/types/domain'
 
 /** Tasks as a list-mode AppTable with a status filter; used by the project workbench. */
 const options = defineModel<ListOptions<Task, any>>('options', { required: true })

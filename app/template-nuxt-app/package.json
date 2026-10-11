@@ -11,23 +11,33 @@
     "generate": "NUXT_SSR=false nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "typecheck": "nuxt typecheck"
+    "typecheck": "nuxt typecheck",
+    "dev:server": "NUXT_PUBLIC_DATA_MODE=server nuxt dev",
+    "db:generate": "NUXT_PUBLIC_DATA_MODE=server nuxt prepare && drizzle-kit generate",
+    "db:migrate": "NUXT_PUBLIC_DATA_MODE=server nuxt prepare && drizzle-kit migrate"
   },
   "dependencies": {
     "@cw/pkg-nuxt-app-ui": "workspace:*",
+    "@cw/pkg-nuxt-layer-db": "workspace:*",
     "@cw/pkg-ts-core": "workspace:*",
+    "@cw/pkg-ts-drizzle": "workspace:*",
     "@cw/pkg-ts-local": "workspace:*",
     "@cw/pkg-ts-web": "workspace:*",
+    "@electric-sql/pglite": "catalog:data",
     "@iconify-json/lucide": "^1.2.102",
     "@nuxt/ui": "catalog:nuxt",
     "@tanstack/vue-query": "catalog:vue",
     "@vueuse/core": "catalog:nuxt",
     "dexie": "catalog:data",
+    "drizzle-orm": "catalog:data",
     "nuxt": "catalog:nuxt",
+    "pg": "catalog:data",
     "tailwindcss": "catalog:nuxt",
     "zod": "catalog:data"
   },
   "devDependencies": {
+    "@types/pg": "^8.15.6",
+    "drizzle-kit": "catalog:data",
     "typescript": "catalog:tooling",
     "vue-tsc": "catalog:tooling"
   }

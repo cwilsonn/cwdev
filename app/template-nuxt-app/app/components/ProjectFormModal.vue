@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PROJECT_STATUSES, projectSchema, type Project, type ProjectInput } from '~/types/domain'
+import { PROJECT_STATUSES, projectSchema, type Project, type ProjectInput } from '#shared/types/domain'
 
 const open = defineModel<boolean>('open', { required: true })
 const props = defineProps<{ project?: Project | null }>()

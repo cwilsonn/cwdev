@@ -1,5 +1,5 @@
 import { useEntity } from '@cw/pkg-ts-web'
-import type { Project, Task } from '~/types/domain'
+import type { Project, Task } from '#shared/types/domain'
 
 /** The adapter-agnostic entity API every page uses. */
 export const useProjects = () => useEntity<Project, Partial<Omit<Project, 'id'>>>(useNuxtApp().$entities.projects as never, 'projects')

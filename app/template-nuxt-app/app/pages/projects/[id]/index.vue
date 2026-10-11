@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useLocalStorage, useMediaQuery } from '@vueuse/core'
 import type { ToolbarItem, ToolbarMenuItem } from '@cw/pkg-nuxt-app-ui/modules/toolbar/app/components/AppToolbar.vue'
-import type { Task } from '~/types/domain'
+import type { Task } from '#shared/types/domain'
 
 // One page instance per project, so every query below can read the id once.
 definePageMeta({ key: route => `project-${route.params.id}` })

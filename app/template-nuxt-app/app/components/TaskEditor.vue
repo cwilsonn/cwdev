@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PEOPLE, PRIORITIES, PRIORITY_LABELS, TASK_STATUSES, taskSchema, type Task, type TaskInput } from '~/types/domain'
+import { PEOPLE, PRIORITIES, PRIORITY_LABELS, TASK_STATUSES, taskSchema, type Task, type TaskInput } from '#shared/types/domain'
 
 /** Edit one task (or a new one when `task` is null). Fields are read-only while `locked`. */
 const props = defineProps<{ task: Task | null, projectId: string, locked?: boolean }>()

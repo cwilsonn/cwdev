@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
 import type { ListOptions } from '@cw/pkg-ts-core'
-import { PROJECT_STATUSES, type Project } from '~/types/domain'
+import { PROJECT_STATUSES, type Project } from '#shared/types/domain'
 
 definePageMeta({ title: 'Projects', icon: 'i-lucide-folder-kanban' })
 

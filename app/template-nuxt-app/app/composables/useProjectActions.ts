@@ -1,4 +1,4 @@
-import type { Project } from '~/types/domain'
+import type { Project } from '#shared/types/domain'
 
 /** Project operations shared by the list and the detail page. */
 export function useProjectActions() {
