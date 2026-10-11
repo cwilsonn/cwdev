@@ -1,0 +1,10 @@
+{
+  "name": "@cw/template-nuxt-app",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "Template app that orchestrates the @cw packages",
+  "devDependencies": {
+    "typescript": "catalog:tooling"
+  }
+}
