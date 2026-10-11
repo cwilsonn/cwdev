@@ -12,7 +12,7 @@ export default defineNuxtConfig({ extends: ['@cw/pkg-nuxt-app-ui'] })   // regis
 <UApp><NuxtLayout name="dashboard"><NuxtPage /></NuxtLayout></UApp>
 ```
 
-Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (`shell`, `dialogs`, `split`, `toolbar`). Extend the whole package, or one sub-layer with `'@cw/pkg-nuxt-app-ui/modules/shell/nuxt.config.ts'` (a bare subpath does not resolve).
+Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (`shell`, `dialogs`, `split`, `toolbar`, `data`). Extend the whole package, or one sub-layer with `'@cw/pkg-nuxt-app-ui/modules/shell/nuxt.config.ts'` (a bare subpath does not resolve).
 
 ## modules/shell
 
@@ -67,9 +67,17 @@ Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (`she
 - Types `ToolbarItem` / `ToolbarMenuItem` are exported from the component.
 - Origin: Satsuma's `ProjectToolbar`, minus everything project-specific (the app computes its items; for example Satsuma's Diagram/SQL/Data/Query set and the database chip become `items` and `#status`).
 
+## modules/data
+
+Data-display pieces that speak the shared list contract (`@cw/pkg-ts-core`'s `ListOptions`; peer dependency, types only).
+
+- **`AppTable`**: UTable plus the list contract. Bind `v-model:list-options` and `:total`: header clicks write `orderBy` (click = asc, desc, off for that column alone; Shift+click adds to a multi-column sort, with priority badges), the debounced search box (`searchable`) writes `keyword`, the pager writes `page` ("11–20 of 137"), each resetting to page 1 where it should. Omit `list-options` for a plain table sorted by UTable in the browser. Skeleton rows only while there is nothing to show yet (afterwards UTable's loading bar keeps the rows), `error`, an empty state that knows about filters, `v-model:selected` / `v-model:expanded` with default checkbox/chevron cells for columns with id `select` / `expand`, `row-id`, `bordered`/`rounded`/`striped`, a `#toolbar` slot, and every UTable prop/slot passes through.
+- `AppTableLoader`, `AppEmptyState` (UEmpty naked), `AppStatCard`, `AppModalForm` (UForm in a modal; `schema` is any Standard Schema), `AppSortSelect` ("Sort by" for card lists), `useWithToast(fn, success, error)`.
+- Origin and decisions (task P2.5): echosys `PTable` was the richer base (multi-sort, selection, expansion, skeleton, pager props), the template's `AppTable` contributed the search box and dual list/plain mode; `PTable`'s icon enum and `Dtos` imports were replaced by lucide names and `@cw/pkg-ts-core`, and sort-by-click was changed from additive to replace-by-default.
+
 ## Verified
 
-Nuxt 4.6.1 / @nuxt/ui 4.11.3 in the template app: SSR and SPA (`NUXT_SSR=false`) in dev, `nuxt build` and `nuxt generate`; no hydration warnings in Chrome (wide viewport, expanded and cookie-collapsed); palette override; permission override of nav/tabs/actions; palette registration and cleanup on navigation. Dialogs: all four flows (declarative and promise, confirm and type-to-confirm, confirm and cancel) clicked through in Chrome, no console warnings. Split view: collapse by button/keyboard, grip click restore, double-click reset, vertical and nested, persisted collapsed layout restored on reload, all without console warnings (a synthetic pointer drag does not move Reka's handle in automation; the keyboard path exercises the same collapse logic). Toolbar: items/toggles update labels, `aria-pressed` and highlight; permission-guarded item and menu entry hidden and empty group dropped; forced fold moves page items + view items into the ⋯ menu in the right order and the entries work; no console warnings. Not yet verified: real viewports below 1024px (fold is verified through the `fold` prop, not a resized window) (drawer), Nuxt 4.4 / @nuxt/ui 4.6 (mdpm's versions), Safari/Firefox.
+Nuxt 4.6.1 / @nuxt/ui 4.11.3 in the template app: SSR and SPA (`NUXT_SSR=false`) in dev, `nuxt build` and `nuxt generate`; no hydration warnings in Chrome (wide viewport, expanded and cookie-collapsed); palette override; permission override of nav/tabs/actions; palette registration and cleanup on navigation. Dialogs: all four flows (declarative and promise, confirm and type-to-confirm, confirm and cancel) clicked through in Chrome, no console warnings. Split view: collapse by button/keyboard, grip click restore, double-click reset, vertical and nested, persisted collapsed layout restored on reload, all without console warnings (a synthetic pointer drag does not move Reka's handle in automation; the keyboard path exercises the same collapse logic). Toolbar: items/toggles update labels, `aria-pressed` and highlight; permission-guarded item and menu entry hidden and empty group dropped; forced fold moves page items + view items into the ⋯ menu in the right order and the entries work; no console warnings. Data table (dev, SSR, Chrome): sort/multi-sort badges, paging and range text, debounced search, empty state, simple filter and `where` OR rules through `applyListOptions`, selection and expansion, error and loading states, no console warnings after fixing a prop leak found by the hydration check. Not yet verified: real viewports below 1024px (fold is verified through the `fold` prop, not a resized window) (drawer), Nuxt 4.4 / @nuxt/ui 4.6 (mdpm's versions), Safari/Firefox.
 
 ## SSR gotcha found while building it
 
