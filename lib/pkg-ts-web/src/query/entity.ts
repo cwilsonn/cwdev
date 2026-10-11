@@ -3,6 +3,14 @@ import type { MaybeRefOrGetter } from 'vue'
 import { isHttpError, type IRestApiService } from '../http/index.ts'
 import { resolvePath } from '../vue.ts'
 
+/** `update` on a missing entity rejects with this (the HTTP adapter surfaces the server's 404 `HttpError`). */
+export class EntityNotFoundError extends Error {
+  constructor(readonly entity: string, readonly id: string) {
+    super(`${entity} ${id} not found`)
+    this.name = 'EntityNotFoundError'
+  }
+}
+
 /**
  * Where an entity lives. Pages and composables only see this interface, so the same screens run
  * against a REST API (`createHttpEntityClient`), a browser database (Dexie adapter in
