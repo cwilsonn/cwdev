@@ -8,6 +8,7 @@ export default defineAppConfig({
       { label: 'Overview', icon: 'i-lucide-layout-dashboard', to: '/' },
       { label: 'Page states', icon: 'i-lucide-panels-top-left', to: '/states' },
       { label: 'Flush page', icon: 'i-lucide-columns-2', to: '/flush' },
+      { label: 'Split view', icon: 'i-lucide-columns-2', to: '/split' },
       { label: 'Dialogs', icon: 'i-lucide-message-square-warning', to: '/dialogs' },
     ],
   },
