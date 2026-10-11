@@ -6,5 +6,8 @@
   "description": "Template app that orchestrates the @cw packages",
   "devDependencies": {
     "typescript": "catalog:tooling"
+  },
+  "dependencies": {
+    "@cw/pkg-ts-core": "workspace:*"
   }
 }
