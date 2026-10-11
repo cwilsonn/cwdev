@@ -41,6 +41,24 @@ describe('useEntity', () => {
     stop()
   })
 
+  it('refetches when a rich filter changes (operators, nested relations, rule groups)', async () => {
+    interface Person { id: string, name: string, age: number, org: { slug: string } }
+    const people: Person[] = [
+      { id: '1', name: 'Ada', age: 36, org: { slug: 'acme' } }, { id: '2', name: 'Alan', age: 41, org: { slug: 'acme' } },
+      { id: '3', name: 'Grace', age: 85, org: { slug: 'navy' } },
+    ]
+    const client: EntityClient<Person> = {
+      list: async o => applyListOptions(people, o), get: async () => null, create: async d => d as Person, update: async d => d as Person, remove: async () => {},
+    }
+    const { result: list, stop } = withApp(() => useEntity(client, 'people').getList({ perPage: 10, orderBy: { id: 'asc' } }))
+    await vi.waitFor(() => expect(list.data.value?.totalCount).toBe(3))
+    list.options.value = { ...list.options.value, filter: { org: { slug: 'acme' }, age: { GT: 36 } } }
+    await vi.waitFor(() => expect(list.data.value?.items.map(i => i.id)).toEqual(['2']))
+    list.options.value = { perPage: 10, where: { OR: [{ field: 'age', operator: '>', value: 80 }, { field: 'name', operator: 'LIKE', value: 'ad%' }] } }
+    await vi.waitFor(() => expect(list.data.value?.items.map(i => i.id)).toEqual(['1', '3']))
+    stop()
+  })
+
   it('getOne is idle without an id, loads when it appears, and gives null for a missing entity', async () => {
     const { client, calls } = memoryClient(seed)
     const { result, stop } = withApp(() => {

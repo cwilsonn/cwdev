@@ -17,6 +17,20 @@ describe('createHttpEntityClient', () => {
     expect(decodeURIComponent(calls[0]!.url)).toBe('/api/users?page=2&perPage=5&keyword=ad&orderBy[name]=asc&filter[id]=1')
   })
 
+  it('sends operator maps, nested relations and rule groups on the same wire format', async () => {
+    const { api, calls } = apiWith(json({ items: [], totalCount: 0, page: 1, perPage: 20 }))
+    const c = createHttpEntityClient<User & { age: number, org: { slug: string } }>(api, 'users')
+    await c.list({
+      filter: { age: { GT: 30 }, org: { slug: 'acme' } },
+      where: { OR: [{ field: 'name', operator: 'LIKE', value: 'ad%' }, { field: 'age', operator: '>=', value: 65 }] },
+    })
+    expect(decodeURIComponent(calls[0]!.url)).toBe(
+      '/api/users?filter[age][GT]=30&filter[org][slug]=acme'
+      + '&where[OR][0][field]=name&where[OR][0][operator]=LIKE&where[OR][0][value]=ad%'
+      + '&where[OR][1][field]=age&where[OR][1][operator]=>=&where[OR][1][value]=65',
+    )
+  })
+
   it('lists without a query when no options are given, and wraps a bare array as one page', async () => {
     const { api, calls } = apiWith(json([{ id: '1', name: 'A' }, { id: '2', name: 'B' }]))
     const r = await createHttpEntityClient<User>(api, 'users').list()

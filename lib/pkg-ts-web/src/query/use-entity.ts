@@ -2,7 +2,7 @@ import {
   keepPreviousData, useMutation, useQuery, useQueryClient,
   type UseMutationReturnType, type UseQueryOptions, type UseQueryReturnType,
 } from '@tanstack/vue-query'
-import { MAX_PER_PAGE, type ListOptions, type ListResponse } from '@cw/pkg-ts-core'
+import { MAX_PER_PAGE, type ListFilter, type ListOptions, type ListResponse } from '@cw/pkg-ts-core'
 import { computed, ref, toValue, type ComputedRef, type MaybeRefOrGetter, type Ref } from 'vue'
 import type { EntityClient } from './entity.ts'
 
@@ -56,7 +56,7 @@ export function useEntity<
   T extends { id: string },
   TCreate = Partial<Omit<T, 'id'>>,
   TUpdate extends { id: string } = Partial<T> & { id: string },
-  TFilter extends object = Partial<Record<string & keyof T, unknown>>,
+  TFilter extends object = ListFilter<T>,
 >(client: EntityClient<T, TCreate, TUpdate>, key: MaybeRefOrGetter<string>, entityOptions: UseEntityOptions = {}): UseEntityReturn<T, TCreate, TUpdate, TFilter> {
   const queryClient = useQueryClient()
   const prefix = computed(() => toValue(key))

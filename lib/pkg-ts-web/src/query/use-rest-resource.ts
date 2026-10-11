@@ -1,4 +1,4 @@
-import type { ListOptions } from '@cw/pkg-ts-core'
+import type { ListFilter, ListOptions } from '@cw/pkg-ts-core'
 import type { MaybeRefOrGetter } from 'vue'
 import type { IRestApiService } from '../http/index.ts'
 import { resolvePath, useApi } from '../vue.ts'
@@ -15,7 +15,7 @@ export function useRestResource<
   T extends { id: string },
   TCreate = Partial<Omit<T, 'id'>>,
   TUpdate extends { id: string } = Partial<T> & { id: string },
-  TFilter extends object = Partial<Record<string & keyof T, unknown>>,
+  TFilter extends object = ListFilter<T>,
 >(path: MaybeRefOrGetter<string>, { api, ...entityOptions }: UseRestResourceOptions = {}): UseEntityReturn<T, TCreate, TUpdate, TFilter> {
   const client = createHttpEntityClient<T, TCreate, TUpdate>(api ?? useApi(), path)
   return useEntity<T, TCreate, TUpdate, TFilter>(client, () => resolvePath(path), entityOptions)
@@ -24,7 +24,7 @@ export function useRestResource<
 /** Just the paged, reactive list for a REST path. */
 export function useListQuery<
   T extends { id: string },
-  TFilter extends object = Partial<Record<string & keyof T, unknown>>,
+  TFilter extends object = ListFilter<T>,
 >(path: MaybeRefOrGetter<string>, initial?: ListOptions<T, TFilter>, options: UseRestResourceOptions = {}) {
   return useRestResource<T, Partial<Omit<T, 'id'>>, Partial<T> & { id: string }, TFilter>(path, options).getList(initial)
 }

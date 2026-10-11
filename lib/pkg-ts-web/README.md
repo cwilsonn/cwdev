@@ -5,7 +5,7 @@ Peers: `vue`, `@tanstack/vue-query` v5. Depends on `@cw/pkg-ts-core` for the lis
 
 - `http`: `IHttpClient` / `IRestApiService` / `RestApiService` (shapes carried over from echosys), `FetchHttpClient` (native fetch: base URL, default headers, bearer token provider, API-version header, JSON/FormData bodies, `HttpError` with the parsed body, `onResponseError` hook, network failures as status 0, aborts untouched).
 - `createApi(service)` / `useApi()`: Vue plugin + injection of the REST service.
-- `query`: the **entity contract** `EntityClient<T>` (`list/get/create/update/remove`, list semantics = `applyListOptions`), `createHttpEntityClient(api, path)` (REST conventions, list query via `listOptionsToQuery`), `useEntity(client, key)` (vue-query composables over *any* client: `getOne/getList/getAll`, `createAsync/updateAsync/saveAsync/deleteAsync`, pending/error flags; mutations invalidate the entity's queries), `useRestResource(path)` and `useListQuery(path)` as sugar over the HTTP adapter.
+- `query`: the **entity contract** `EntityClient<T>` (`list/get/create/update/remove`, list semantics = `applyListOptions`), `createHttpEntityClient(api, path)` (REST conventions, list query via `listOptionsToQuery`; operator, relation and `where` rule-group filters travel on the same wire format), `useEntity(client, key)` (vue-query composables over *any* client: `getOne/getList/getAll`, `createAsync/updateAsync/saveAsync/deleteAsync`, pending/error flags; mutations invalidate the entity's queries), `useRestResource(path)` and `useListQuery(path)` as sugar over the HTTP adapter.
 
 ```ts
 app.use(VueQueryPlugin)
