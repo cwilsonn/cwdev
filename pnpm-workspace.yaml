@@ -8,6 +8,7 @@ packages:
 # pnpm 11 setting (as in pkg-vue-ui): dependencies allowed to run install scripts.
 allowBuilds:
   esbuild: true
+  vue-demi: false   # pulled in by @nuxt/ui (reka-ui, vaul-vue); without an entry pnpm 11 exits non-zero (ERR_PNPM_IGNORED_BUILDS)
 
 # Versions are the highest in use across cw-nuxt-template, mdpm and satsuma on 2026-10-10.
 # Add an entry here (not in a package) when a second package needs the same dependency.
