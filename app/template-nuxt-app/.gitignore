@@ -1,4 +1,8 @@
 node_modules/
+.nuxt/
+.output/
+.data/
+*.tgz
 .DS_Store
 .env
 .env.*

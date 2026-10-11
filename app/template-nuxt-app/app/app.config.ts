@@ -1,0 +1,13 @@
+export default defineAppConfig({
+  // Palette override check: the layer's default is indigo/zinc.
+  ui: { colors: { primary: 'orange', neutral: 'stone' } },
+  shell: {
+    appName: 'cw template',
+    brand: { icon: 'i-lucide-boxes' },
+    nav: [
+      { label: 'Overview', icon: 'i-lucide-layout-dashboard', to: '/' },
+      { label: 'Page states', icon: 'i-lucide-panels-top-left', to: '/states' },
+      { label: 'Flush page', icon: 'i-lucide-columns-2', to: '/flush' },
+    ],
+  },
+})

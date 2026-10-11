@@ -4,10 +4,26 @@
   "type": "module",
   "version": "0.0.0",
   "description": "Template app that orchestrates the @cw packages",
-  "devDependencies": {
-    "typescript": "catalog:tooling"
+  "scripts": {
+    "dev": "nuxt dev",
+    "dev:spa": "NUXT_SSR=false nuxt dev",
+    "build": "nuxt build",
+    "generate": "NUXT_SSR=false nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "typecheck": "nuxt typecheck"
   },
   "dependencies": {
-    "@cw/pkg-ts-core": "workspace:*"
+    "@cw/pkg-nuxt-app-ui": "workspace:*",
+    "@cw/pkg-ts-core": "workspace:*",
+    "@iconify-json/lucide": "^1.2.102",
+    "@nuxt/ui": "catalog:nuxt",
+    "@vueuse/core": "catalog:nuxt",
+    "nuxt": "catalog:nuxt",
+    "tailwindcss": "catalog:nuxt"
+  },
+  "devDependencies": {
+    "typescript": "catalog:tooling",
+    "vue-tsc": "catalog:tooling"
   }
 }
