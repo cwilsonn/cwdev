@@ -1,3 +1,5 @@
+import { matchFilterNode, toFilterNode, type FilterGroup, type ListFilter } from './filter.ts'
+
 /**
  * List contract shared by servers, HTTP clients and local (browser) adapters.
  *
@@ -12,17 +14,20 @@ export type OrderBy<T extends object = Record<string, unknown>> = Partial<Record
 
 export interface ListOptions<
   T extends object = Record<string, unknown>,
-  TFilter extends object = Partial<Record<string & keyof T, unknown>>,
+  TFilter extends object = ListFilter<T>,
 > {
   /** 1-based page number. */
   page?: number
   perPage?: number
   orderBy?: OrderBy<T>
   /**
-   * Structured field filters, AND-ed together. A scalar means equality, an array means "one of",
-   * `null` means "is null". Undefined values are ignored.
+   * Field filters, AND-ed together. A scalar means equality, an array means "one of", `null` means
+   * "is null", an object of operators (`{ GT: 30 }`) compares, and any other nested object filters
+   * a related object (`{ org: { slug: 'acme' } }`). Undefined values are ignored. See `./filter.ts`.
    */
   filter?: TFilter
+  /** Rule groups for OR logic: `{ OR: [{ field, operator, value }, ...] }`. AND-ed with `filter`. */
+  where?: FilterGroup
   /** Free-text search term; case-insensitive substring match over the searchable fields. */
   keyword?: string | null
   /** Projection: restrict the returned fields. */
@@ -86,19 +91,6 @@ function compareValues(a: unknown, b: unknown): number {
   return collator.compare(String(a), String(b))
 }
 
-function matchesFilter(row: Record<string, unknown>, filter: Record<string, unknown>): boolean {
-  for (const [key, expected] of Object.entries(filter)) {
-    if (expected === undefined) continue
-    const actual = row[key] ?? null
-    if (Array.isArray(expected)) {
-      if (!expected.some(e => (e ?? null) === actual)) return false
-    } else if ((expected ?? null) !== actual) {
-      return false
-    }
-  }
-  return true
-}
-
 function matchesKeyword(row: Record<string, unknown>, needle: string, fields: readonly string[] | undefined): boolean {
   const keys = fields ?? Object.keys(row).filter(k => typeof row[k] === 'string')
   return keys.some(k => {
@@ -116,12 +108,13 @@ export function applyListOptions<T extends object>(
   options?: ListOptions<T, any>,
   config: ApplyListOptionsConfig<T> = {},
 ): ListResponse<T> {
-  const { page, perPage, filter, keyword, orderBy, select } = withListDefaults(options)
+  const { page, perPage, filter, where, keyword, orderBy, select } = withListDefaults(options)
+  const node = toFilterNode({ filter, where })
   const needle = keyword?.trim().toLowerCase()
 
   let matched = rows.filter((row) => {
     const rec = row as Record<string, unknown>
-    if (filter && !matchesFilter(rec, filter as Record<string, unknown>)) return false
+    if (!matchFilterNode(row, node)) return false
     if (needle && !matchesKeyword(rec, needle, config.searchFields)) return false
     return true
   })
