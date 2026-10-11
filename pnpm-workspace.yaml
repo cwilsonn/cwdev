@@ -21,6 +21,9 @@ catalogs:
     tailwindcss: ^4.3.3
     '@iconify-json/lucide': ^1.2.102
     '@vueuse/core': ^15.0.0
+  vue:
+    vue: ^3.5.43
+    '@tanstack/vue-query': ^5.104.1
   data:
     dexie: ^4.4.6
     zod: ^4.6.5
@@ -36,3 +39,4 @@ catalogs:
     vue-tsc: ^3.2.6
   testing:
     vitest: ^3.2.6
+    happy-dom: ^20.14.6
