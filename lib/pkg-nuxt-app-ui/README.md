@@ -12,7 +12,7 @@ export default defineNuxtConfig({ extends: ['@cw/pkg-nuxt-app-ui'] })   // regis
 <UApp><NuxtLayout name="dashboard"><NuxtPage /></NuxtLayout></UApp>
 ```
 
-Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (currently `shell`, `dialogs`, `split`; toolbar follows). Extend the whole package, or one sub-layer with `'@cw/pkg-nuxt-app-ui/modules/shell/nuxt.config.ts'` (a bare subpath does not resolve).
+Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (`shell`, `dialogs`, `split`, `toolbar`). Extend the whole package, or one sub-layer with `'@cw/pkg-nuxt-app-ui/modules/shell/nuxt.config.ts'` (a bare subpath does not resolve).
 
 ## modules/shell
 
@@ -46,9 +46,30 @@ Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (curr
 - **Narrow screens are the consumer's job** (tabs, stacking, hiding a pane): the component has no breakpoint logic. Switch with CSS breakpoints (`hidden md:flex`), not a `useMediaQuery` `v-if`: the server cannot know the viewport, so that mismatches on hydration (found while building the demo).
 - SSR: every panel gets a default size and the splitter a stable id, as Nuxt UI requires; a saved layout is applied after hydration without warnings.
 
+## modules/toolbar
+
+`AppToolbar`: the navbar cluster every page of an app shares, in a fixed order, so pages stay consistent. Put it in `AppPageBase`'s `#right` slot (and pass `:mobile-actions="[]"` so the page chrome does not add a second ⋯).
+
+```vue
+<AppPageBase :mobile-actions="[]">
+  <template #actions><UButton label="Run" /></template>           <!-- page-specific actions, left of the cluster -->
+  <template #right>
+    <AppToolbar :items="items" :menu="menu" :mobile-items="mobileItems">
+      <template #status><UBadge label="Synced" /></template>      <!-- badges, sync chip -->
+    </AppToolbar>
+  </template>
+</AppPageBase>
+```
+
+- **Order**: `items` (icon buttons with tooltips; `active` highlights, `pressed` marks toggles for assistive tech, `to` or `onSelect`) -> divider -> `#status` -> the trailing **⋯ menu** (`menu`: groups of entries, a divider between groups, destructive last with `color: 'error'`).
+- **Small screens**: below `md` the buttons are hidden and the same items lead the ⋯ menu, after the page's own `mobileItems`. `fold="true"` forces this, `fold="false"` disables it (`auto` default).
+- `permission` on any item or menu entry is checked with `useShellPermissions().allows()`; empty groups disappear.
+- Types `ToolbarItem` / `ToolbarMenuItem` are exported from the component.
+- Origin: Satsuma's `ProjectToolbar`, minus everything project-specific (the app computes its items; for example Satsuma's Diagram/SQL/Data/Query set and the database chip become `items` and `#status`).
+
 ## Verified
 
-Nuxt 4.6.1 / @nuxt/ui 4.11.3 in the template app: SSR and SPA (`NUXT_SSR=false`) in dev, `nuxt build` and `nuxt generate`; no hydration warnings in Chrome (wide viewport, expanded and cookie-collapsed); palette override; permission override of nav/tabs/actions; palette registration and cleanup on navigation. Dialogs: all four flows (declarative and promise, confirm and type-to-confirm, confirm and cancel) clicked through in Chrome, no console warnings. Split view: collapse by button/keyboard, grip click restore, double-click reset, vertical and nested, persisted collapsed layout restored on reload, all without console warnings (a synthetic pointer drag does not move Reka's handle in automation; the keyboard path exercises the same collapse logic). Not yet verified: viewports below 1024px (drawer), Nuxt 4.4 / @nuxt/ui 4.6 (mdpm's versions), Safari/Firefox.
+Nuxt 4.6.1 / @nuxt/ui 4.11.3 in the template app: SSR and SPA (`NUXT_SSR=false`) in dev, `nuxt build` and `nuxt generate`; no hydration warnings in Chrome (wide viewport, expanded and cookie-collapsed); palette override; permission override of nav/tabs/actions; palette registration and cleanup on navigation. Dialogs: all four flows (declarative and promise, confirm and type-to-confirm, confirm and cancel) clicked through in Chrome, no console warnings. Split view: collapse by button/keyboard, grip click restore, double-click reset, vertical and nested, persisted collapsed layout restored on reload, all without console warnings (a synthetic pointer drag does not move Reka's handle in automation; the keyboard path exercises the same collapse logic). Toolbar: items/toggles update labels, `aria-pressed` and highlight; permission-guarded item and menu entry hidden and empty group dropped; forced fold moves page items + view items into the ⋯ menu in the right order and the entries work; no console warnings. Not yet verified: real viewports below 1024px (fold is verified through the `fold` prop, not a resized window) (drawer), Nuxt 4.4 / @nuxt/ui 4.6 (mdpm's versions), Safari/Firefox.
 
 ## SSR gotcha found while building it
 
