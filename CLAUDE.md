@@ -9,6 +9,7 @@ Root of the `@cw` authoring workspace: see `README.md`. Plan, decisions and the 
 - Package kinds: TS lib (framework-free), TS web lib (Vue-aware, no Nuxt), Vue components, Nuxt layer. Use the lightest kind that fits; logic lives in the lowest kind that can hold it and a Nuxt layer stays a thin wrapper. Packages that bundle several concerns use the mdpm/Satsuma `modules/` sub-layer convention; small single-concern packages stay flat. Details: mdpm doc `plan-cw-package-split`.
 - Dependency versions come from the catalogs in `pnpm-workspace.yaml` (`"catalog:nuxt"`, `"catalog:data"`, ...). Add a version there when a second package needs it. Vue (and Nuxt / `@nuxt/ui` for layers) are **peerDependencies**, never regular dependencies, so a `link:` consumer supplies one instance. Peer ranges must stay wide enough for the oldest consumer (mdpm is on Nuxt 4.4 / `@nuxt/ui` 4.6).
 - Packages depend on each other with `workspace:*`.
+- Every package declares an explicit `files` field (e.g. `["app", "modules", "server", "utils", "nuxt.config.ts"]`) and its release check runs `pnpm pack --dry-run`. The workspace `.gitignore` is read by `pnpm pack` relative to each package, so never put `/app/` or `/lib/` in it (that silently removed `app/` from layer tarballs in spike S1); list child repos by name.
 - pnpm 11 (`packageManager` pinned; corepack downloads it).
 - Every new package gets a local `git init` at creation. Commits use Conventional Commits (`type(scope): subject`). Commit when a unit of work is done; never push, and creating GitHub repos is the user's call.
 
