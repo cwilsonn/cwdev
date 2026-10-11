@@ -11,7 +11,12 @@ export function useRouteListOptions<T extends object>(defaults: ListOptions<T, a
   const route = useRoute()
   const router = useRouter()
 
-  const rawQuery = () => route.fullPath.split('?')[1]?.split('#')[0] ?? ''
+  // Query params that belong to the list; everything else (e.g. ?task=...) is preserved untouched.
+  const LIST_KEY = /^(page|perPage|keyword|orderBy|filter|where|select)(\[|$)/
+  const allParams = () => (route.fullPath.split('?')[1]?.split('#')[0] ?? '').split('&').filter(Boolean)
+  const keyOf = (param: string) => decodeURIComponent(param.split('=')[0] ?? '')
+  const rawQuery = () => allParams().filter(p => LIST_KEY.test(keyOf(p))).join('&')
+  const otherParams = () => allParams().filter(p => !LIST_KEY.test(keyOf(p)))
   const fromRoute = (): ListOptions<T, any> => ({ ...defaults, ...(listOptionsFromQuery(rawQuery(), parseOptions) as ListOptions<T, any>) })
   const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
@@ -26,7 +31,10 @@ export function useRouteListOptions<T extends object>(defaults: ListOptions<T, a
   // options -> URL
   watch(options, (value) => {
     const next = toQuery(value)
-    if (next !== toQuery(fromRoute())) void router.replace(next ? `${route.path}?${next}` : route.path)
+    if (next !== toQuery(fromRoute())) {
+      const qs = [next, ...otherParams()].filter(Boolean).join('&')
+      void router.replace(qs ? `${route.path}?${qs}` : route.path)
+    }
   }, { deep: true })
 
   // URL -> options (back/forward, links)

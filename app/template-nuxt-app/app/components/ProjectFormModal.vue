@@ -16,6 +16,9 @@ watch(open, (isOpen) => {
   Object.assign(state, rest)
 })
 
+// Native date inputs speak '' for "no date"; the model speaks null.
+const dueModel = computed({ get: () => state.due ?? '', set: (v: string) => { state.due = v || null } })
+
 const projects = useProjects()
 const toast = useToast()
 
@@ -58,7 +61,7 @@ async function onSubmit() {
         <UInput v-model="state.owner" class="w-full" data-1p-ignore autocomplete="off" />
       </UFormField>
       <UFormField label="Due" name="due" hint="optional">
-        <UInput v-model="state.due as string" type="date" class="w-full" />
+        <UInput :model-value="state.due ?? ''" type="date" class="w-full" @update:model-value="(v: string) => { state.due = v || null }" />
       </UFormField>
     </div>
   </AppModalForm>

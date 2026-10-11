@@ -7,7 +7,6 @@ definePageMeta({ title: 'Projects', icon: 'i-lucide-folder-kanban' })
 
 const projects = useProjects()
 const tasks = useTasks()
-const typeToConfirm = useTypeToConfirm()
 const today = new Date().toISOString().slice(0, 10)
 
 const options = useRouteListOptions<Project>({ page: 1, perPage: 10, orderBy: { name: 'asc' } })
@@ -53,18 +52,7 @@ const formOpen = ref(false)
 const editing = ref<Project | null>(null)
 const openForm = (p: Project | null) => { editing.value = p; formOpen.value = true }
 
-const { $entities } = useNuxtApp()
-const removeWithToast = useWithToast(async (p: Project) => {
-  // The project's tasks go with it.
-  const own = await $entities.tasks.list({ filter: { projectId: p.id }, perPage: 500 })
-  await Promise.all(own.items.map(t => $entities.tasks.remove(t.id)))
-  await projects.deleteAsync(p.id)
-  await tasks.refetch()
-}, 'Project deleted', 'Could not delete the project')
-
-async function askDelete(p: Project) {
-  if (await typeToConfirm({ expected: p.name, noun: 'project', message: 'Its tasks are deleted with it.' })) await removeWithToast(p)
-}
+const { askDelete } = useProjectActions()
 
 const columns: TableColumn<Project>[] = [
   { accessorKey: 'name', header: 'Name', enableSorting: true },

@@ -6,6 +6,11 @@ export const TASK_STATUSES = ['todo', 'doing', 'review', 'done'] as const
 export const PRIORITIES = [1, 2, 3, 4] as const
 export const PRIORITY_LABELS: Record<number, string> = { 1: 'Low', 2: 'Normal', 3: 'High', 4: 'Urgent' }
 
+export const PEOPLE = [
+  { name: 'Ada', team: 'platform' }, { name: 'Grace', team: 'platform' }, { name: 'Linus', team: 'infra' },
+  { name: 'Margaret', team: 'design' }, { name: 'Dennis', team: 'infra' }, { name: 'Barbara', team: 'design' },
+]
+
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD')
 
 export const projectSchema = z.object({

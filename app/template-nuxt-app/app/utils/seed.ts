@@ -1,9 +1,5 @@
-import type { Project, Task } from '~/types/domain'
+import { PEOPLE, type Project, type Task } from '~/types/domain'
 
-const PEOPLE = [
-  { name: 'Ada', team: 'platform' }, { name: 'Grace', team: 'platform' }, { name: 'Linus', team: 'infra' },
-  { name: 'Margaret', team: 'design' }, { name: 'Dennis', team: 'infra' }, { name: 'Barbara', team: 'design' },
-]
 const COLORS = ['orange', 'sky', 'emerald', 'violet', 'rose', 'amber']
 const NOUNS = ['sign-in flow', 'billing page', 'search index', 'onboarding', 'audit log', 'import tool', 'dark mode', 'report export', 'webhooks', 'rate limits']
 const VERBS = ['Design', 'Implement', 'Review', 'Test', 'Document', 'Fix', 'Refactor', 'Ship']
