@@ -12,7 +12,7 @@ export default defineNuxtConfig({ extends: ['@cw/pkg-nuxt-app-ui'] })   // regis
 <UApp><NuxtLayout name="dashboard"><NuxtPage /></NuxtLayout></UApp>
 ```
 
-Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (currently `shell`; dialogs, split view and toolbar follow). Extend the whole package, or one sub-layer with `'@cw/pkg-nuxt-app-ui/modules/shell/nuxt.config.ts'` (a bare subpath does not resolve).
+Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (currently `shell`, `dialogs`; split view and toolbar follow). Extend the whole package, or one sub-layer with `'@cw/pkg-nuxt-app-ui/modules/shell/nuxt.config.ts'` (a bare subpath does not resolve).
 
 ## modules/shell
 
@@ -25,9 +25,14 @@ Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (curr
 - **`AppPageBase`**: superset of the mdpm and Satsuma versions: title/icon (or `route.meta`), breadcrumb with mobile back, `backTo`, `actions` (one button, or a dropdown) plus the `#actions` slot, `mobileActions` + ⋯ menu below md, route-linked `tabs` (with `badge`), `loading`/`loadingMessage`/`error`/`empty` states, `#overlays`, `flush` (no body padding). `permission` on actions and tabs.
 - **Theme**: default palette indigo/zinc in the layer's `app.config`; override `ui.colors` in the app (verified: orange/stone beat the default). `shell.appName`, `shell.brand`, `shell.storageKey` and `shell.sidebar.resizable` are configurable.
 
+## modules/dialogs
+
+- `AppConfirmDialog` (`v-model:open`, `title`, `message`, `confirmLabel`, `cancelLabel`, `confirmColor`, `loading`, `@confirm`, `@cancel`, default slot for a body) and `AppTypeToConfirmDialog` (`expected`, `noun`, `message`, `confirmLabel`, `loading`, `@confirm`): the mdpm/Satsuma components, mounted once per page. `AppConfirmDialog` is byte-identical in mdpm and Satsuma; the only change is the additive `cancelLabel` and any button colour for `confirmColor`.
+- `useConfirm()` / `useTypeToConfirm()`: promise-style wrappers over the same components (Nuxt UI `useOverlay`, needs `<UApp>`): `if (await useConfirm()({ title: 'Discard changes?' })) ...`, `await useTypeToConfirm()({ expected: name, noun: 'table' })`. Resolve `true` only on confirm. Use the declarative components when a dialog carries state (loading, form body).
+
 ## Verified
 
-Nuxt 4.6.1 / @nuxt/ui 4.11.3 in the template app: SSR and SPA (`NUXT_SSR=false`) in dev, `nuxt build` and `nuxt generate`; no hydration warnings in Chrome (wide viewport, expanded and cookie-collapsed); palette override; permission override of nav/tabs/actions; palette registration and cleanup on navigation. Not yet verified: viewports below 1024px (drawer), Nuxt 4.4 / @nuxt/ui 4.6 (mdpm's versions), Safari/Firefox.
+Nuxt 4.6.1 / @nuxt/ui 4.11.3 in the template app: SSR and SPA (`NUXT_SSR=false`) in dev, `nuxt build` and `nuxt generate`; no hydration warnings in Chrome (wide viewport, expanded and cookie-collapsed); palette override; permission override of nav/tabs/actions; palette registration and cleanup on navigation. Dialogs: all four flows (declarative and promise, confirm and type-to-confirm, confirm and cancel) clicked through in Chrome, no console warnings. Not yet verified: viewports below 1024px (drawer), Nuxt 4.4 / @nuxt/ui 4.6 (mdpm's versions), Safari/Firefox.
 
 ## SSR gotcha found while building it
 
