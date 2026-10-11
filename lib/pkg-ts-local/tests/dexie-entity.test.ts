@@ -1,6 +1,7 @@
 import { applyListOptions } from '@cw/pkg-ts-core'
 import { EntityNotFoundError } from '@cw/pkg-ts-web'
 import { describe, expect, it } from 'vitest'
+import { reactive } from 'vue'
 import { createDexieEntityClient } from '../src/index.ts'
 import { makeDb, type Note } from './helpers.ts'
 
@@ -81,6 +82,21 @@ describe('createDexieEntityClient', () => {
     for (const o of opts) expect(await c.list(o)).toEqual(applyListOptions(data, o))
     expect((await c.list(opts[2])).items.map(i => i.id)).toEqual(['1', '3'])
     await expect(c.list({ where: { AND: [{ field: 'a', operator: 'BOGUS', value: 1 }] } })).rejects.toThrow(/Unknown filter operator/)
+  })
+
+  it('stores Vue reactive input (nested proxies cannot be structured-cloned)', async () => {
+    interface Person { id: string, name: string, team: { name: string, tags: string[] } | null }
+    const db = makeDb()
+    ;(db as unknown as { version(n: number): { stores(s: object): void } }).version(2).stores({ notes: 'id, tag', people: 'id' })
+    await db.open()
+    const people = (db as unknown as { table(n: string): import('dexie').Table<Person, string> }).table('people')
+    const c = createDexieEntityClient<Person>(people)
+    const form = reactive<{ name: string, team: Person['team'] }>({ name: 'Ada', team: { name: 'platform', tags: ['a', 'b'] } })
+    const made = await c.create({ id: 'p1', ...form })              // spread keeps the nested proxies
+    expect(made).toEqual({ id: 'p1', name: 'Ada', team: { name: 'platform', tags: ['a', 'b'] } })
+    const updated = await c.update({ id: 'p1', ...reactive({ team: { name: 'infra', tags: ['c'] } }) })
+    expect(updated.team).toEqual({ name: 'infra', tags: ['c'] })
+    expect((await people.get('p1'))?.team?.name).toBe('infra')
   })
 
   it('beforeWrite can stamp rows on create and update', async () => {
