@@ -16,11 +16,16 @@
   "dependencies": {
     "@cw/pkg-nuxt-app-ui": "workspace:*",
     "@cw/pkg-ts-core": "workspace:*",
+    "@cw/pkg-ts-local": "workspace:*",
+    "@cw/pkg-ts-web": "workspace:*",
     "@iconify-json/lucide": "^1.2.102",
     "@nuxt/ui": "catalog:nuxt",
+    "@tanstack/vue-query": "catalog:vue",
     "@vueuse/core": "catalog:nuxt",
+    "dexie": "catalog:data",
     "nuxt": "catalog:nuxt",
-    "tailwindcss": "catalog:nuxt"
+    "tailwindcss": "catalog:nuxt",
+    "zod": "catalog:data"
   },
   "devDependencies": {
     "typescript": "catalog:tooling",

@@ -1,0 +1,40 @@
+<script setup lang="ts">
+definePageMeta({ title: 'Overview', icon: 'i-lucide-layout-dashboard' })
+
+const toast = useToast()
+// Where this page was first rendered: 'server' with SSR, 'client' in SPA mode (state is serialised, so it survives hydration).
+const renderedOn = useState('renderedOn', () => (import.meta.server ? 'server' : 'client'))
+// Pages (or layers) add palette groups; they follow reactive data and disappear with the page.
+useCommandPalette().register('demo', () => ({
+  id: 'demo',
+  label: 'Demo actions',
+  items: [{ label: 'Say hello', icon: 'i-lucide-hand', onSelect: () => toast.add({ title: 'Hello from the palette' }) }],
+}))
+
+const tabs = [
+  { label: 'Summary', to: '/kitchen', exact: true },
+  { label: 'States', to: '/kitchen/states', badge: 3 },
+  { label: 'Flush', to: '/kitchen/flush' },
+]
+</script>
+
+<template>
+  <AppPageBase
+    :tabs="tabs"
+    :actions="[
+      { label: 'Notify', icon: 'i-lucide-bell', onSelect: () => toast.add({ title: 'Hello from the shell' }) },
+      { label: 'Secondary', icon: 'i-lucide-star', color: 'neutral', onSelect: () => {} },
+    ]"
+  >
+    <div class="space-y-3 overflow-auto p-2">
+      <p id="mode">rendered on: {{ renderedOn }}</p>
+      <UCard>
+        <template #header>Shell overview</template>
+        <p class="text-sm text-muted">
+          Sidebar, command palette (⌘K), colour toggle and page chrome come from @cw/pkg-nuxt-app-ui.
+        </p>
+        <UButton class="mt-3" label="Primary colour check" />
+      </UCard>
+    </div>
+  </AppPageBase>
+</template>

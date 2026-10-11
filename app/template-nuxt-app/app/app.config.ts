@@ -1,17 +1,22 @@
 export default defineAppConfig({
-  // Palette override check: the layer's default is indigo/zinc.
-  ui: { colors: { primary: 'orange', neutral: 'stone' } },
+  // Palette: the template's default (indigo/zinc); an app overrides it here.
+  ui: { colors: { primary: 'indigo', neutral: 'zinc' } },
   shell: {
     appName: 'cw template',
     brand: { icon: 'i-lucide-boxes' },
     nav: [
-      { label: 'Overview', icon: 'i-lucide-layout-dashboard', to: '/' },
-      { label: 'Page states', icon: 'i-lucide-panels-top-left', to: '/states' },
-      { label: 'Flush page', icon: 'i-lucide-columns-2', to: '/flush' },
-      { label: 'Table', icon: 'i-lucide-table', to: '/table' },
-      { label: 'Toolbar', icon: 'i-lucide-panel-top', to: '/toolbar' },
-      { label: 'Split view', icon: 'i-lucide-columns-2', to: '/split' },
-      { label: 'Dialogs', icon: 'i-lucide-message-square-warning', to: '/dialogs' },
+      { label: 'Dashboard', icon: 'i-lucide-layout-dashboard', to: '/' },
+      { label: 'Projects', icon: 'i-lucide-folder-kanban', to: '/projects' },
+      { label: 'Tasks', icon: 'i-lucide-list-checks', to: '/tasks' },
+      { label: 'Settings', icon: 'i-lucide-settings', to: '/settings' },
+      { label: 'Components', type: 'label' },
+      { label: 'Overview', icon: 'i-lucide-layout-template', to: '/kitchen', exact: true },
+      { label: 'Page states', icon: 'i-lucide-panels-top-left', to: '/kitchen/states' },
+      { label: 'Flush page', icon: 'i-lucide-columns-2', to: '/kitchen/flush' },
+      { label: 'Dialogs', icon: 'i-lucide-message-square-warning', to: '/kitchen/dialogs' },
+      { label: 'Split view', icon: 'i-lucide-columns-2', to: '/kitchen/split' },
+      { label: 'Toolbar', icon: 'i-lucide-panel-top', to: '/kitchen/toolbar' },
+      { label: 'Table', icon: 'i-lucide-table', to: '/kitchen/table' },
     ],
   },
 })

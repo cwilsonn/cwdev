@@ -13,8 +13,8 @@ const say = (m: string) => { last.value = m; toast.add({ title: m }) }
 
 const items = computed<ToolbarItem[]>(() => [
   { id: 'pane', label: showPane.value ? 'Hide side pane' : 'Show side pane', icon: 'i-lucide-panel-right', active: showPane.value, pressed: showPane.value, onSelect: () => { showPane.value = !showPane.value } },
-  { id: 'list', label: 'List', icon: 'i-lucide-list', active: route.path === '/toolbar', to: '/toolbar' },
-  { id: 'states', label: 'States', icon: 'i-lucide-panels-top-left', to: '/states' },
+  { id: 'list', label: 'List', icon: 'i-lucide-list', active: route.path === '/kitchen/toolbar', to: '/kitchen/toolbar' },
+  { id: 'states', label: 'States', icon: 'i-lucide-panels-top-left', to: '/kitchen/states' },
   { id: 'lock', label: locked.value ? 'Unlock to edit' : 'Lock editing', icon: locked.value ? 'i-lucide-lock' : 'i-lucide-lock-open', active: !locked.value, pressed: !locked.value, onSelect: () => { locked.value = !locked.value } },
   { id: 'secret', label: 'Hidden by permission', icon: 'i-lucide-eye-off', permission: 'secret' },
 ])
