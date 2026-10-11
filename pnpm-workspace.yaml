@@ -1,0 +1,36 @@
+# cw-workspace: authoring workspace for the @cw packages. Each entry under app/ and lib/ is its
+# own git repo (cw-<name>); this root repo only holds this file, the catalogs and docs.
+# pkg-vue-ui (custom, not @nuxt/ui) sits beside app/ and lib/ and is deliberately outside the globs.
+packages:
+  - app/*
+  - lib/*
+
+# pnpm 11 setting (as in pkg-vue-ui): dependencies allowed to run install scripts.
+allowBuilds:
+  esbuild: true
+
+# Versions are the highest in use across cw-nuxt-template, mdpm and satsuma on 2026-10-10.
+# Add an entry here (not in a package) when a second package needs the same dependency.
+# Reference from a package.json as "catalog:<name>" (named) or "catalog:" (default).
+catalogs:
+  nuxt:
+    nuxt: ^4.6.0
+    '@nuxt/ui': ^4.11.3
+    '@nuxt/eslint': ^1.15.2
+    tailwindcss: ^4.3.3
+    '@iconify-json/lucide': ^1.2.102
+    '@vueuse/core': ^15.0.0
+  data:
+    dexie: ^4.4.6
+    zod: ^4.6.5
+    drizzle-orm: ^0.44.7
+    drizzle-kit: ^0.31.6
+    better-auth: ^1.6.5
+    pg: ^8.20.0
+  tooling:
+    typescript: ^5.9.3
+    tsx: ^4.23.15
+    eslint: ^10.2.0
+    vue-tsc: ^3.2.6
+  testing:
+    vitest: ^3.2.6

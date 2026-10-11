@@ -1,0 +1,9 @@
+# Child repos are independent git repos; the workspace repo does not track them.
+/app/
+/lib/
+/pkg-vue-ui/
+node_modules/
+.DS_Store
+.env
+.env.*
+!.env.example

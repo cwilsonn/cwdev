@@ -1,0 +1,12 @@
+{
+  "name": "@cw/workspace",
+  "private": true,
+  "type": "module",
+  "description": "Authoring workspace root for the @cw packages (not published)",
+  "scripts": {
+    "status": "for d in app/* lib/*; do [ -d \"$d/.git\" ] && printf '%-40s %s\\n' \"$d\" \"$(git -C $d status -sb | head -1)\"; done",
+    "test": "pnpm -r --if-present test",
+    "typecheck": "pnpm -r --if-present typecheck"
+  },
+  "packageManager": "pnpm@11.28.2"
+}
