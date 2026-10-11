@@ -12,7 +12,7 @@ export default defineNuxtConfig({ extends: ['@cw/pkg-nuxt-app-ui'] })   // regis
 <UApp><NuxtLayout name="dashboard"><NuxtPage /></NuxtLayout></UApp>
 ```
 
-Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (currently `shell`, `dialogs`; split view and toolbar follow). Extend the whole package, or one sub-layer with `'@cw/pkg-nuxt-app-ui/modules/shell/nuxt.config.ts'` (a bare subpath does not resolve).
+Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (currently `shell`, `dialogs`, `split`; toolbar follows). Extend the whole package, or one sub-layer with `'@cw/pkg-nuxt-app-ui/modules/shell/nuxt.config.ts'` (a bare subpath does not resolve).
 
 ## modules/shell
 
@@ -30,9 +30,25 @@ Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (curr
 - `AppConfirmDialog` (`v-model:open`, `title`, `message`, `confirmLabel`, `cancelLabel`, `confirmColor`, `loading`, `@confirm`, `@cancel`, default slot for a body) and `AppTypeToConfirmDialog` (`expected`, `noun`, `message`, `confirmLabel`, `loading`, `@confirm`): the mdpm/Satsuma components, mounted once per page. `AppConfirmDialog` is byte-identical in mdpm and Satsuma; the only change is the additive `cancelLabel` and any button colour for `confirmColor`.
 - `useConfirm()` / `useTypeToConfirm()`: promise-style wrappers over the same components (Nuxt UI `useOverlay`, needs `<UApp>`): `if (await useConfirm()({ title: 'Discard changes?' })) ...`, `await useTypeToConfirm()({ expected: name, noun: 'table' })`. Resolve `true` only on confirm. Use the declarative components when a dialog carries state (loading, form body).
 
+## modules/split
+
+`AppSplitView`: two panels with a draggable divider, nothing else.
+
+```vue
+<AppSplitView id="editor" orientation="horizontal" :default-size="55">
+  <template #first="{ collapsed }">...</template>
+  <template #second="{ collapsed, collapse, expand }">...</template>
+</AppSplitView>
+```
+
+- Props: `id` (required: stable id for SSR; also the localStorage key of the saved layout), `orientation` (`horizontal` side by side, `vertical` stacked), `defaultSize` (first panel's percent, default 50; the second gets the rest; "restore" returns to it), `minSize` (percent, default 20), `collapsible` (default true), `persist` (default true), `disabled`. Events: `layout`, `collapse`, `expand` (`'first' | 'second'`). Exposed: `reset()`, `collapse(panel)`, `collapsed`.
+- Drag the divider to an edge (or press an arrow/End key on it) and the panel on that side collapses. The grip then shows an arrow towards the way it will open (right/left, or down/up when vertical); clicking it restores the default split. Double-clicking the grip resets at any time. Grip and handle are keyboard accessible.
+- **Narrow screens are the consumer's job** (tabs, stacking, hiding a pane): the component has no breakpoint logic. Switch with CSS breakpoints (`hidden md:flex`), not a `useMediaQuery` `v-if`: the server cannot know the viewport, so that mismatches on hydration (found while building the demo).
+- SSR: every panel gets a default size and the splitter a stable id, as Nuxt UI requires; a saved layout is applied after hydration without warnings.
+
 ## Verified
 
-Nuxt 4.6.1 / @nuxt/ui 4.11.3 in the template app: SSR and SPA (`NUXT_SSR=false`) in dev, `nuxt build` and `nuxt generate`; no hydration warnings in Chrome (wide viewport, expanded and cookie-collapsed); palette override; permission override of nav/tabs/actions; palette registration and cleanup on navigation. Dialogs: all four flows (declarative and promise, confirm and type-to-confirm, confirm and cancel) clicked through in Chrome, no console warnings. Not yet verified: viewports below 1024px (drawer), Nuxt 4.4 / @nuxt/ui 4.6 (mdpm's versions), Safari/Firefox.
+Nuxt 4.6.1 / @nuxt/ui 4.11.3 in the template app: SSR and SPA (`NUXT_SSR=false`) in dev, `nuxt build` and `nuxt generate`; no hydration warnings in Chrome (wide viewport, expanded and cookie-collapsed); palette override; permission override of nav/tabs/actions; palette registration and cleanup on navigation. Dialogs: all four flows (declarative and promise, confirm and type-to-confirm, confirm and cancel) clicked through in Chrome, no console warnings. Split view: collapse by button/keyboard, grip click restore, double-click reset, vertical and nested, persisted collapsed layout restored on reload, all without console warnings (a synthetic pointer drag does not move Reka's handle in automation; the keyboard path exercises the same collapse logic). Not yet verified: viewports below 1024px (drawer), Nuxt 4.4 / @nuxt/ui 4.6 (mdpm's versions), Safari/Firefox.
 
 ## SSR gotcha found while building it
 
