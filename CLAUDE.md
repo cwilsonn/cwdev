@@ -5,7 +5,7 @@ Root of the `@cw` authoring workspace: see `README.md`. Plan, decisions and the 
 ## Conventions
 
 - Layout: `app/*` and `lib/*` are independent git repos (`cw-<name>`, npm name `@cw/<name>`). Never commit a child repo's files into this repo.
-- Naming: `pkg-ts-*` framework-free/browser TS; `pkg-nuxt-layer-*` headless Nuxt capability layers; `pkg-nuxt-app-ui` the UI layer; `pkg-vue-ui` custom UI (out of scope for now).
+- Naming: `pkg-ts-*` framework-free/browser TS (`pkg-ts-core` pure, `pkg-ts-web` Vue-aware HTTP + entity composables, `pkg-ts-local` Dexie adapter); `pkg-nuxt-layer-*` headless Nuxt capability layers; `pkg-nuxt-app-ui` the UI layer; `pkg-vue-ui` custom UI (out of scope for now).
 - Package kinds: TS lib (framework-free), TS web lib (Vue-aware, no Nuxt), Vue components, Nuxt layer. Use the lightest kind that fits; logic lives in the lowest kind that can hold it and a Nuxt layer stays a thin wrapper. Packages that bundle several concerns use the mdpm/Satsuma `modules/` sub-layer convention; small single-concern packages stay flat. Details: mdpm doc `plan-cw-package-split`.
 - Dependency versions come from the catalogs in `pnpm-workspace.yaml` (`"catalog:nuxt"`, `"catalog:data"`, ...). Add a version there when a second package needs it. Vue (and Nuxt / `@nuxt/ui` for layers) are **peerDependencies**, never regular dependencies, so a `link:` consumer supplies one instance. Peer ranges must stay wide enough for the oldest consumer (mdpm is on Nuxt 4.4 / `@nuxt/ui` 4.6).
 - Packages depend on each other with `workspace:*`.
