@@ -173,3 +173,21 @@ export function listQuery(options: ListOptions<any, any> | undefined, config: Li
 
   return { where: parts.length ? and(...parts) : undefined, orderBy: order, limit: perPage, offset: pageOffset(page, perPage), page, perPage }
 }
+
+/**
+ * `coerceFilter` for `listOptionsFromQuery`: query strings carry no types, so turn each filter value into what its
+ * column holds (numbers, booleans). Dates stay ISO strings (the compiler converts them), text stays text.
+ * Unmapped paths are left alone; the compiler rejects them.
+ */
+export function queryCoercer(fields: FieldMap) {
+  const num = (v: string) => (v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : v)
+  const bool = (v: string) => (v === 'true' || v === '1' ? true : v === 'false' || v === '0' ? false : v)
+  return (path: string, value: string | null | string[]): unknown => {
+    const f = fields[path]
+    if (!f || value === null) return value
+    const type = (isColumn(f) ? f : f.column).dataType
+    const fn: ((v: string) => string | number | boolean) | null = type === 'number' ? num : type === 'boolean' ? bool : null
+    if (!fn) return value
+    return Array.isArray(value) ? value.map(fn) : fn(value)
+  }
+}

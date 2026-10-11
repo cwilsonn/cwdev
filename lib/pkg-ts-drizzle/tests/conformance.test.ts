@@ -5,7 +5,8 @@ import { sql } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/pglite'
 import { boolean, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
 import { applyListOptions, type ListOptions } from '@cw/pkg-ts-core'
-import { listRows, type FieldMap } from '../src/index.ts'
+import { listRows, queryCoercer, type FieldMap } from '../src/index.ts'
+import { listOptionsFromQuery } from '@cw/pkg-ts-core'
 
 /**
  * The SQL translator must return exactly what the in-memory reference (applyListOptions) returns.
@@ -210,5 +211,15 @@ describe('safety', () => {
     const r = await same('quote', { ...all, filter: { name: "x'; drop table items; --" } })
     assert.equal(r, 0)
     assert.equal((await listRows(db, items, all, config)).totalCount, 60)
+  })
+})
+
+describe('query strings', () => {
+  test('a URL round trip with coercion returns the same rows as the typed options', async () => {
+    const coerceFilter = queryCoercer(fields)
+    const parsed = listOptionsFromQuery('filter[age][GTE]=30&filter[active]=true&filter[role][]=admin&filter[role][]=user&where[OR][0][field]=age&where[OR][0][operator]=LT&where[OR][0][value]=60&orderBy[age]=desc&perPage=100', { coerceFilter })
+    assert.deepEqual(parsed.filter, { age: { GTE: 30 }, active: true, role: ['admin', 'user'] })
+    await same('from url', parsed as ListOptions<any, any>)
+    await same('typed', { ...all, filter: { age: { GTE: 30 }, active: true, role: ['admin', 'user'] }, where: { OR: [{ field: 'age', operator: 'LT', value: 60 }] }, orderBy: { age: 'desc' } })
   })
 })
