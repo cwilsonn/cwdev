@@ -94,3 +94,13 @@ test('select projects the returned fields only', () => {
   const r = applyListOptions(rows, { select: ['id', 'name'], perPage: 1 })
   assert.deepEqual(r.items, [{ id: 1, name: 'Ada Lovelace' }])
 })
+
+test('orderBy accepts dotted paths into nested objects (nulls last)', () => {
+  const nested = [
+    { id: 1, who: { team: 'infra' } }, { id: 2, who: null }, { id: 3, who: { team: 'design' } }, { id: 4, who: { team: 'Platform' } },
+  ]
+  const asc = applyListOptions(nested, { orderBy: { 'who.team': 'asc' } } as never)
+  assert.deepEqual(asc.items.map(r => r.id), [3, 1, 4, 2])
+  const desc = applyListOptions(nested, { orderBy: { 'who.team': 'desc' } } as never)
+  assert.deepEqual(desc.items.map(r => r.id), [4, 1, 3, 2])
+})

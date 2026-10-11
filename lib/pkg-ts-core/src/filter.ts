@@ -169,6 +169,11 @@ function valuesAt(row: unknown, path: string): unknown[] {
   return flat.length ? flat : [null]
 }
 
+/** First value at a dotted path (`assignee.team`), or null. Used for sorting; filters fan out over arrays instead. */
+export function getPath(row: unknown, path: string): unknown {
+  return valuesAt(row, path)[0] ?? null
+}
+
 const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: false })
 
 function toTime(v: unknown): number | undefined {

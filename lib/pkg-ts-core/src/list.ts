@@ -1,4 +1,4 @@
-import { matchFilterNode, toFilterNode, type FilterGroup, type ListFilter } from './filter.ts'
+import { getPath, matchFilterNode, toFilterNode, type FilterGroup, type ListFilter } from './filter.ts'
 
 /**
  * List contract shared by servers, HTTP clients and local (browser) adapters.
@@ -123,8 +123,8 @@ export function applyListOptions<T extends object>(
   if (order.length) {
     matched = [...matched].sort((a, b) => {
       for (const [key, dir] of order) {
-        const av = (a as Record<string, unknown>)[key] ?? null
-        const bv = (b as Record<string, unknown>)[key] ?? null
+        const av = getPath(a, key) ?? null
+        const bv = getPath(b, key) ?? null
         if (av === null || bv === null) {
           if (av === bv) continue
           return av === null ? 1 : -1
