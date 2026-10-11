@@ -31,6 +31,7 @@ catalogs:
     drizzle-kit: ^0.31.6
     better-auth: ^1.6.5
     pg: ^8.20.0
+    '@electric-sql/pglite': ^0.5.8
   tooling:
     typescript: ^5.9.3
     tsx: ^4.23.15
