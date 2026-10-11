@@ -17,6 +17,8 @@ options.value = { ...options.value, page: 2 }          // refetches, previous pa
 await users.createAsync({ name: 'Ada' })               // list refreshes
 ```
 
+**Server rendering**: `useEntity(client, key, { ssr })`. Default `false`: queries do not run on the server, so the server renders the loading state the browser starts with (no hydration mismatch, no wasted server fetches). `true`: each query registers `onServerPrefetch`, so the HTML carries the data; dehydrate the QueryClient on the server and hydrate it in the browser (a Nuxt plugin does this).
+
 Swapping storage means swapping the `EntityClient` (Dexie adapter: `pkg-nuxt-layer-local`), not the pages.
 
 Origin: echosys `ts-web/http` and `vue-ui/http` (`useListQuery`, `useRestResource`), reworked onto fetch and the shared entity contract. Not carried over: axios client, `organizationId` auto-injection (do it with `headers`/`onRequest`-style wrappers in the app).

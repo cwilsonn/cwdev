@@ -125,6 +125,33 @@ describe('useEntity', () => {
   })
 })
 
+describe('server rendering option', () => {
+  it('does not fetch on the server by default (the server renders the loading state the browser starts with)', async () => {
+    const { client, calls } = memoryClient(seed)
+    const { result, stop } = withApp(() => useEntity(client, 'items', { server: true }).getList({ perPage: 2 }))
+    await new Promise(r => setTimeout(r, 100))
+    expect(calls.list).toBe(0)
+    expect(result.data.value).toBeUndefined()
+    stop()
+  })
+
+  it('with ssr:true it fetches on the server and registers a server prefetch', async () => {
+    const { client, calls } = memoryClient(seed)
+    const { result, stop } = withApp(() => useEntity(client, 'items', { server: true, ssr: true }).getList({ perPage: 2 }))
+    await vi.waitFor(() => expect(result.data.value?.totalCount).toBe(4))
+    expect(calls.list).toBe(1)
+    stop()
+  })
+
+  it('on the client (default) it fetches as usual', async () => {
+    const { client, calls } = memoryClient(seed)
+    const { result, stop } = withApp(() => useEntity(client, 'items').getOne('2'))
+    await vi.waitFor(() => expect(result.data.value?.name).toBe('Alan'))
+    expect(calls.get).toBe(1)
+    stop()
+  })
+})
+
 describe('useRestResource', () => {
   it('lists through the registered api service and refetches after a mutation', async () => {
     let rows = [{ id: '1', name: 'A', role: 'user' }]
