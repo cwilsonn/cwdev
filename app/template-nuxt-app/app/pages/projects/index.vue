@@ -51,6 +51,14 @@ const openCount = computed(() => {
 const formOpen = ref(false)
 const editing = ref<Project | null>(null)
 const openForm = (p: Project | null) => { editing.value = p; formOpen.value = true }
+// "New project" in the command palette arrives as /projects?new=1
+const route = useRoute()
+onMounted(() => {
+  if (route.query.new === '1') {
+    openForm(null)
+    void useRouter().replace({ query: { ...route.query, new: undefined } })
+  }
+})
 
 const { askDelete } = useProjectActions()
 
