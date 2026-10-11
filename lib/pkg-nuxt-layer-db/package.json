@@ -1,0 +1,45 @@
+{
+  "name": "@cw/pkg-nuxt-layer-db",
+  "version": "0.0.0",
+  "description": "Nuxt layer: Drizzle/Postgres for Nitro. Layers contribute tables under server/db/schema; PGlite for zero-setup dev, node-postgres for real servers",
+  "type": "module",
+  "main": "./nuxt.config.ts",
+  "exports": {
+    ".": "./nuxt.config.ts",
+    "./drizzle": "./drizzle.ts",
+    "./nuxt.config.ts": "./nuxt.config.ts"
+  },
+  "files": ["modules", "server", "src", "drizzle.ts", "nuxt.config.ts", "README.md"],
+  "scripts": {
+    "test": "node --import tsx --test \"tests/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@cw/pkg-ts-core": "workspace:*",
+    "@cw/pkg-ts-drizzle": "workspace:*"
+  },
+  "peerDependencies": {
+    "@electric-sql/pglite": "*",
+    "drizzle-kit": ">=0.31.0",
+    "drizzle-orm": ">=0.44.0 <1",
+    "nuxt": ">=4.4.0 <5",
+    "pg": "*"
+  },
+  "peerDependenciesMeta": {
+    "@electric-sql/pglite": { "optional": true },
+    "drizzle-kit": { "optional": true },
+    "pg": { "optional": true }
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "catalog:data",
+    "@nuxt/kit": "catalog:nuxt",
+    "@types/node": "catalog:tooling",
+    "@types/pg": "^8.15.6",
+    "drizzle-kit": "catalog:data",
+    "drizzle-orm": "catalog:data",
+    "nuxt": "catalog:nuxt",
+    "pg": "catalog:data",
+    "tsx": "catalog:tooling",
+    "typescript": "catalog:tooling"
+  }
+}
