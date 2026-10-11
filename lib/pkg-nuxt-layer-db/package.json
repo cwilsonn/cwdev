@@ -9,7 +9,14 @@
     "./drizzle": "./drizzle.ts",
     "./nuxt.config.ts": "./nuxt.config.ts"
   },
-  "files": ["modules", "server", "src", "drizzle.ts", "nuxt.config.ts", "README.md"],
+  "files": [
+    "modules",
+    "server",
+    "src",
+    "drizzle.ts",
+    "nuxt.config.ts",
+    "README.md"
+  ],
   "scripts": {
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
     "typecheck": "tsc -p tsconfig.json --noEmit"
@@ -26,9 +33,9 @@
     "pg": "*"
   },
   "peerDependenciesMeta": {
-    "@electric-sql/pglite": { "optional": true },
-    "drizzle-kit": { "optional": true },
-    "pg": { "optional": true }
+    "drizzle-kit": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@electric-sql/pglite": "catalog:data",

@@ -1,5 +1,9 @@
-import { join, resolve } from 'node:path'
-import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
+import { mkdirSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { PGlite } from '@electric-sql/pglite'
+import { drizzle as drizzlePg, type NodePgDatabase } from 'drizzle-orm/node-postgres'
+import { drizzle as drizzlePglite } from 'drizzle-orm/pglite'
+import pg from 'pg'
 import * as schema from '#cw/db-schema'
 
 export type Db = NodePgDatabase<typeof schema>
@@ -17,24 +21,25 @@ export interface DbConnection {
  *   unset                     PGlite in `.data/pglite`: a fresh clone runs with no database to install
  * PGlite and Postgres share one dialect, so code and migrations are identical.
  */
-async function connect(): Promise<DbConnection> {
+function connect(): DbConnection {
   const url = process.env.DATABASE_URL?.trim()
   if (url && /^postgres(ql)?:/i.test(url)) {
-    const [{ Pool }, { drizzle }] = await Promise.all([import('pg'), import('drizzle-orm/node-postgres')])
     const pool = new Pool({ connectionString: url })
-    return { db: drizzle(pool, { schema }), kind: 'pg', close: () => pool.end() }
+    return { db: drizzlePg(pool, { schema }), kind: 'pg', close: () => pool.end() }
   }
   const target = url?.replace(/^pglite:(\/\/)?/i, '') || '.data/pglite'
-  const [{ PGlite }, { drizzle }] = await Promise.all([import('@electric-sql/pglite'), import('drizzle-orm/pglite')])
-  const client = target === 'memory' ? new PGlite() : new PGlite(resolve(process.cwd(), target))
+  const dir = target === 'memory' ? null : resolve(process.cwd(), target)
+  if (dir) mkdirSync(dirname(dir), { recursive: true })   // PGlite creates the data directory, not its parents
+  const client = dir ? new PGlite(dir) : new PGlite()
   // The two Drizzle database types share the query API used by server code.
-  return { db: drizzle(client, { schema }) as unknown as Db, kind: 'pglite', close: () => client.close() }
+  return { db: drizzlePglite(client, { schema }) as unknown as Db, kind: 'pglite', close: () => client.close() }
 }
 
 // One connection per process, also across dev hot reloads (a second PGlite on the same directory would corrupt it).
+const { Pool } = pg
 const globalKey = Symbol.for('cw:db')
 const holder = globalThis as unknown as Record<symbol, DbConnection | undefined>
-export const dbConnection: DbConnection = holder[globalKey] ??= await connect()
+export const dbConnection: DbConnection = holder[globalKey] ??= connect()
 
 /** Shared Drizzle client; auto-imported in server code. */
 export const db: Db = dbConnection.db
