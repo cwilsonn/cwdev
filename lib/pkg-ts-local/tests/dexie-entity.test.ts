@@ -59,6 +59,30 @@ describe('createDexieEntityClient', () => {
     }
   })
 
+  it('rich filters (operators, nested objects, rule groups) match the reference implementation', async () => {
+    interface Contact { id: string, name: string, age: number, org: { slug: string }, created: Date }
+    const db = makeDb()
+    ;(db as unknown as { version(n: number): { stores(s: object): void } }).version(2).stores({ notes: 'id, tag', contacts: 'id' })
+    await db.open()
+    const contacts = (db as unknown as { table(n: string): import('dexie').Table<Contact, string> }).table('contacts')
+    const data: Contact[] = [
+      { id: '1', name: 'Ada', age: 36, org: { slug: 'acme' }, created: new Date('2024-01-03') },
+      { id: '2', name: 'Alan', age: 41, org: { slug: 'acme' }, created: new Date('2024-01-01') },
+      { id: '3', name: 'Grace', age: 85, org: { slug: 'navy' }, created: new Date('2024-01-02') },
+    ]
+    await contacts.bulkAdd(data)
+    const c = createDexieEntityClient<Contact>(contacts)
+    const opts = [
+      { filter: { age: { GT: 36 } } },
+      { filter: { org: { slug: 'acme' }, created: { GTE: new Date('2024-01-02') } } },
+      { where: { OR: [{ field: 'name', operator: 'STARTS_WITH', value: 'gr' }, { field: 'age', operator: '<', value: 40 }] } },
+      { filter: { org: { slug: { NE: 'acme' } } }, orderBy: { id: 'desc' as const } },
+    ]
+    for (const o of opts) expect(await c.list(o)).toEqual(applyListOptions(data, o))
+    expect((await c.list(opts[2])).items.map(i => i.id)).toEqual(['1', '3'])
+    await expect(c.list({ where: { AND: [{ field: 'a', operator: 'BOGUS', value: 1 }] } })).rejects.toThrow(/Unknown filter operator/)
+  })
+
   it('beforeWrite can stamp rows on create and update', async () => {
     const db = makeDb()
     const c = createDexieEntityClient<Note>(db.notes, { beforeWrite: (row, op) => ({ ...row, tag: op }) })
