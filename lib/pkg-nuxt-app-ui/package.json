@@ -1,0 +1,22 @@
+{
+  "name": "@cw/pkg-nuxt-app-ui",
+  "version": "0.0.0",
+  "description": "Nuxt layer: dashboard app shell (layout, sidebar, command palette, page chrome) on @nuxt/ui",
+  "type": "module",
+  "main": "./nuxt.config.ts",
+  "files": ["modules", "nuxt.config.ts", "README.md"],
+  "peerDependencies": {
+    "@iconify-json/lucide": "*",
+    "@nuxt/ui": ">=4.6.0 <5",
+    "@vueuse/core": ">=14.0.0",
+    "nuxt": ">=4.4.0 <5"
+  },
+  "devDependencies": {
+    "@iconify-json/lucide": "^1.2.102",
+    "@nuxt/ui": "catalog:nuxt",
+    "@vueuse/core": "catalog:nuxt",
+    "nuxt": "catalog:nuxt",
+    "tailwindcss": "catalog:nuxt",
+    "typescript": "catalog:tooling"
+  }
+}

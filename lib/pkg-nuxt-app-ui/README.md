@@ -1,0 +1,34 @@
+# @cw/pkg-nuxt-app-ui
+
+Nuxt layer with the dashboard app shell shared by mdpm, Satsuma and the `@cw` template app, on `@nuxt/ui` v4.
+Peers: `nuxt` 4, `@nuxt/ui` >= 4.6, `@vueuse/core` >= 14, `@iconify-json/lucide`.
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({ extends: ['@cw/pkg-nuxt-app-ui'] })   // registers @nuxt/ui and the Tailwind css entry
+```
+```vue
+<!-- app.vue -->
+<UApp><NuxtLayout name="dashboard"><NuxtPage /></NuxtLayout></UApp>
+```
+
+Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (currently `shell`; dialogs, split view and toolbar follow). Extend the whole package, or one sub-layer with `'@cw/pkg-nuxt-app-ui/modules/shell/nuxt.config.ts'` (a bare subpath does not resolve).
+
+## modules/shell
+
+- **Layout** `dashboard` = `AppShell` (`UDashboardGroup` + `AppSidebar` + page + `AppCommandPalette`). Use `AppShell` directly from your own layout to keep the default layout name.
+- **Sidebar**: `AppSidebar` (collapse to icons from lg, drawer below; ⌘B does the right one) composed of `AppSidebarHeader` (brand), `AppSidebarMenu` (search button + nav), `AppSidebarFooter` (`AppUserMenu` + `AppColorModeToggle`). Each is an ordinary component, so an app **overrides any of them by declaring a component with the same name** (earlier `extends` entries and the app win, verified in spike S1) and adopts the rest. `AppSidebar` also exposes `#header`, `#default` and `#footer` slots.
+- **Collapsed state is a cookie** (`shell.sidebar.collapsedCookie`, default `cw-sidebar-collapsed`), not localStorage: the server renders the same state the browser has, in SSR and SPA alike. (`UDashboardGroup storage` only persists panel sizes.)
+- **Navigation** is declarative: `app.config` `shell.nav` items are `@nuxt/ui` navigation items plus `permission`. Apps that fetch their navigation (mdpm projects, Satsuma resources) replace `AppSidebarMenu`.
+- **Permissions**: the shell never imports an RBAC model. `useShellPermissions().allows(permission)` gates nav items, page actions and tabs; the default allows everything. An authorization layer provides a composable with the same name (listed before this package in `extends`) and wins.
+- **Command palette**: `useCommandPalette().register(id, () => group | group[])` adds groups from any page or layer; getters are reactive and are removed when the calling scope is disposed. A "Navigate" group is built from the nav automatically.
+- **`AppPageBase`**: superset of the mdpm and Satsuma versions: title/icon (or `route.meta`), breadcrumb with mobile back, `backTo`, `actions` (one button, or a dropdown) plus the `#actions` slot, `mobileActions` + ⋯ menu below md, route-linked `tabs` (with `badge`), `loading`/`loadingMessage`/`error`/`empty` states, `#overlays`, `flush` (no body padding). `permission` on actions and tabs.
+- **Theme**: default palette indigo/zinc in the layer's `app.config`; override `ui.colors` in the app (verified: orange/stone beat the default). `shell.appName`, `shell.brand`, `shell.storageKey` and `shell.sidebar.resizable` are configurable.
+
+## Verified
+
+Nuxt 4.6.1 / @nuxt/ui 4.11.3 in the template app: SSR and SPA (`NUXT_SSR=false`) in dev, `nuxt build` and `nuxt generate`; no hydration warnings in Chrome (wide viewport, expanded and cookie-collapsed); palette override; permission override of nav/tabs/actions; palette registration and cleanup on navigation. Not yet verified: viewports below 1024px (drawer), Nuxt 4.4 / @nuxt/ui 4.6 (mdpm's versions), Safari/Firefox.
+
+## SSR gotcha found while building it
+
+A colour-mode icon chosen from `useColorMode().value` mismatches on hydration (the server cannot know the preference). `AppColorModeToggle` renders both icons and switches them with `dark:` classes.
