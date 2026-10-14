@@ -4,13 +4,13 @@ import type { Project } from '#shared/types/domain'
 export function useProjectActions() {
   const projects = useProjects()
   const tasks = useTasks()
-  const typeToConfirm = useTypeToConfirm()
+  const confirm = useConfirm()
   const toast = useToast()
   const { $entities } = useNuxtApp()
 
   /** Ask (type the name), then delete the project and its tasks. Resolves true only when it was deleted. */
   async function askDelete(p: Project): Promise<boolean> {
-    if (!(await typeToConfirm({ expected: p.name, noun: 'project', message: 'Its tasks are deleted with it.' }))) return false
+    if (!(await confirm({ expected: p.name, noun: 'project', description: 'Its tasks are deleted with it.' }))) return false
     try {
       const own = await $entities.tasks.list({ filter: { projectId: p.id }, perPage: 500 })
       await Promise.all(own.items.map(t => $entities.tasks.remove(t.id)))
