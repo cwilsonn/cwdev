@@ -17,6 +17,8 @@ export default defineNuxtConfig({
   routeRules: dataMode === 'local'
     ? { '/': { ssr: false }, '/projects/**': { ssr: false }, '/tasks/**': { ssr: false }, '/settings': { ssr: false } }
     : {},
+  // The REST routes, seed plugin and entity handlers import the db layer, which only the server profile extends.
+  ignore: dataMode === 'local' ? ['server/**'] : [],
   // Workspace packages carry their own devDependencies; make sure the app's single copy is used (one QueryClient, one Vue).
   vite: { resolve: { dedupe: ['vue', '@tanstack/vue-query', 'dexie'] } },
 })
