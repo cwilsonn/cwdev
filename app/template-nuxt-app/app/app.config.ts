@@ -15,7 +15,6 @@ export default defineAppConfig({
       { label: 'Flush page', icon: 'i-lucide-columns-2', to: '/kitchen/flush' },
       { label: 'Dialogs', icon: 'i-lucide-message-square-warning', to: '/kitchen/dialogs' },
       { label: 'Split view', icon: 'i-lucide-columns-2', to: '/kitchen/split' },
-      { label: 'Toolbar', icon: 'i-lucide-panel-top', to: '/kitchen/toolbar' },
       { label: 'Table', icon: 'i-lucide-table', to: '/kitchen/table' },
     ],
   },

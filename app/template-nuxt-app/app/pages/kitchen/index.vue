@@ -22,8 +22,11 @@ const tabs = [
   <AppPageBase
     :tabs="tabs"
     :actions="[
-      { label: 'Notify', icon: 'i-lucide-bell', onSelect: () => toast.add({ title: 'Hello from the shell' }) },
-      { label: 'Secondary', icon: 'i-lucide-star', color: 'neutral', onSelect: () => {} },
+      { label: 'Notify', icon: 'i-lucide-bell', exposed: true, onSelect: () => toast.add({ title: 'Hello from the shell' }) },
+      { label: 'Export', icon: 'i-lucide-download', exposed: true, onSelect: () => toast.add({ title: 'Export' }) },
+      { label: 'Duplicate', icon: 'i-lucide-copy', onSelect: () => toast.add({ title: 'Duplicate' }) },
+      { label: 'Hidden by permission', icon: 'i-lucide-eye-off', permission: 'secret', onSelect: () => {} },
+      { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error', onSelect: () => toast.add({ title: 'Delete', color: 'error' }) },
     ]"
   >
     <div class="space-y-3 overflow-auto p-2">

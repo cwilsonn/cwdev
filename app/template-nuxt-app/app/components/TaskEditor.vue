@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { PEOPLE, PRIORITIES, PRIORITY_LABELS, TASK_STATUSES, taskSchema, type Task, type TaskInput } from '#shared/types/domain'
 
-/** Edit one task (or a new one when `task` is null). Fields are read-only while `locked`. */
-const props = defineProps<{ task: Task | null, projectId: string, locked?: boolean }>()
+/** Edit one task (or a new one when `task` is null). */
+const props = defineProps<{ task: Task | null, projectId: string }>()
 const emit = defineEmits<{ saved: [Task], deleted: [string], close: [] }>()
 
 const blank = (): TaskInput => ({ title: '', projectId: props.projectId, status: 'todo', priority: 2, assignee: null, due: null, notes: '' })
@@ -57,38 +57,37 @@ async function onDelete() {
     <div class="flex items-center justify-between gap-2">
       <h2 class="truncate text-base font-semibold">{{ task ? 'Edit task' : 'New task' }}</h2>
       <div class="flex items-center gap-1">
-        <UBadge v-if="locked" label="Locked" color="neutral" variant="subtle" icon="i-lucide-lock" />
         <UButton icon="i-lucide-x" color="neutral" variant="ghost" size="xs" aria-label="Close editor" @click="emit('close')" />
       </div>
     </div>
 
     <UFormField label="Title" name="title" required>
-      <UInput v-model="state.title" class="w-full" :disabled="locked" data-1p-ignore autocomplete="off" />
+      <UInput v-model="state.title" class="w-full" data-1p-ignore autocomplete="off" />
     </UFormField>
     <div class="grid grid-cols-2 gap-3">
       <UFormField label="Status" name="status">
-        <USelect v-model="state.status" :items="[...TASK_STATUSES]" class="w-full" :disabled="locked" />
+        <USelect v-model="state.status" :items="[...TASK_STATUSES]" class="w-full" />
       </UFormField>
       <UFormField label="Priority" name="priority">
-        <USelect v-model="state.priority" :items="priorityItems" class="w-full" :disabled="locked" />
+        <USelect v-model="state.priority" :items="priorityItems" class="w-full" />
       </UFormField>
     </div>
     <div class="grid grid-cols-2 gap-3">
       <UFormField label="Assignee" name="assignee">
-        <USelect v-model="assigneeName" :items="assigneeItems" class="w-full" :disabled="locked" />
+        <USelect v-model="assigneeName" :items="assigneeItems" class="w-full" />
       </UFormField>
       <UFormField label="Due" name="due" hint="optional">
-        <UInput :model-value="state.due ?? ''" type="date" class="w-full" :disabled="locked" @update:model-value="(v: string) => { state.due = v || null }" />
+        <UInput :model-value="state.due ?? ''" type="date" class="w-full" @update:model-value="(v: string) => { state.due = v || null }" />
       </UFormField>
     </div>
     <UFormField label="Notes" name="notes">
-      <UTextarea v-model="state.notes" :rows="5" class="w-full" :disabled="locked" />
+      <UTextarea v-model="state.notes" :rows="5" class="w-full" />
     </UFormField>
 
     <div class="mt-auto flex justify-between gap-2">
-      <UButton v-if="task" label="Delete" icon="i-lucide-trash-2" color="error" variant="ghost" :disabled="locked" @click="onDelete" />
+      <UButton v-if="task" label="Delete" icon="i-lucide-trash-2" color="error" variant="ghost" @click="onDelete" />
       <span v-else />
-      <UButton type="submit" :label="task ? 'Save' : 'Create'" :loading="tasks.isSaving.value" :disabled="locked" />
+      <UButton type="submit" :label="task ? 'Save' : 'Create'" :loading="tasks.isSaving.value" />
     </div>
   </UForm>
 </template>
