@@ -38,6 +38,23 @@ const tabs = [
         </p>
         <UButton class="mt-3" label="Primary colour check" />
       </UCard>
+      <UCard>
+        <template #header>
+          <div class="flex items-center justify-between gap-2">
+            <span>AppActions in a card header</span>
+            <AppActions
+              compact
+              size="xs"
+              :actions="[
+                { label: 'Pin', icon: 'i-lucide-pin', exposed: true, onSelect: () => toast.add({ title: 'Pin' }) },
+                { label: 'Archive', icon: 'i-lucide-archive', onSelect: () => toast.add({ title: 'Archive' }) },
+                { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error', onSelect: () => toast.add({ title: 'Delete', color: 'error' }) },
+              ]"
+            />
+          </div>
+        </template>
+        <p class="text-sm text-muted">The same component as the page header, in compact form: icon-only exposed buttons, the rest behind ⋯.</p>
+      </UCard>
     </div>
   </AppPageBase>
 </template>

@@ -70,10 +70,11 @@ const columns: TableColumn<Project>[] = [
   { id: 'open', header: 'Open tasks' },
   { id: 'actions', header: '' },
 ]
-const rowMenu = (p: Project) => [[
+const rowActions = (p: Project) => [
   { label: 'Open', icon: 'i-lucide-arrow-up-right', to: `/projects/${p.id}` },
   { label: 'Edit', icon: 'i-lucide-pencil', onSelect: () => openForm(p) },
-], [{ label: 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: () => askDelete(p) }]]
+  { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: () => askDelete(p) },
+]
 </script>
 
 <template>
@@ -103,9 +104,7 @@ const rowMenu = (p: Project) => [[
         <template #due-cell="{ row }"><span :class="row.original.due && row.original.due < today && row.original.status !== 'done' ? 'text-error' : ''">{{ row.original.due ?? '—' }}</span></template>
         <template #open-cell="{ row }">{{ openCount.get(row.original.id) ?? 0 }}</template>
         <template #actions-cell="{ row }">
-          <UDropdownMenu :items="rowMenu(row.original)" :content="{ align: 'end' }">
-            <UButton icon="i-lucide-ellipsis" color="neutral" variant="ghost" size="xs" aria-label="Row actions" />
-          </UDropdownMenu>
+          <AppActions :actions="rowActions(row.original)" compact size="xs" />
         </template>
       </AppTable>
     </div>

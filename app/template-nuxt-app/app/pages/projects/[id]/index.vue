@@ -55,7 +55,7 @@ const editingTask = computed<Task | null>(() => (creating.value ? null : selecte
     <!-- Overriding the slot: extra content next to the default cluster. -->
     <template #actions="{ actions }">
       <StatusBadge v-if="project.data.value" :status="project.data.value.status" />
-      <AppPageActions :actions="actions" />
+      <AppActions :actions="actions" fold-below="md" />
     </template>
 
     <div class="flex min-h-0 flex-1 flex-col">
