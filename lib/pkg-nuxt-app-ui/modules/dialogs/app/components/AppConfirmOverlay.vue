@@ -1,14 +1,8 @@
 <script setup lang="ts">
-import type { ButtonProps } from '@nuxt/ui'
+import type { ConfirmOptions } from '../composables/useConfirm'
 
 /** Overlay body for `useConfirm()`; do not place it in a template (use AppConfirmDialog for that). */
-const props = defineProps<{
-  title?: string
-  description?: string
-  confirmLabel?: string
-  cancelLabel?: string
-  color?: ButtonProps['color']
-}>()
+const props = defineProps<ConfirmOptions>()
 const emit = defineEmits<{ close: [confirmed: boolean] }>()
 
 const open = ref(true)
@@ -23,6 +17,8 @@ watch(open, (v) => { if (!v) emit('close', false) })
     :confirm-label="props.confirmLabel"
     :cancel-label="props.cancelLabel"
     :confirm-color="props.color"
+    :expected="props.expected"
+    :noun="props.noun"
     @confirm="emit('close', true)"
   />
 </template>

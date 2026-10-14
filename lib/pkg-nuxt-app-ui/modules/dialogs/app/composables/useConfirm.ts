@@ -1,6 +1,5 @@
 import type { ButtonProps } from '@nuxt/ui'
 import AppConfirmOverlay from '../components/AppConfirmOverlay.vue'
-import AppTypeToConfirmOverlay from '../components/AppTypeToConfirmOverlay.vue'
 
 export interface ConfirmOptions {
   title?: string
@@ -8,15 +7,10 @@ export interface ConfirmOptions {
   confirmLabel?: string
   cancelLabel?: string
   color?: ButtonProps['color']
-}
-
-export interface TypeToConfirmOptions {
-  /** Exact text the user must type. */
-  expected: string
-  /** "table", "project"... used in the title. */
+  /** Type-to-confirm: the user must type exactly this text before the confirm button enables. */
+  expected?: string
+  /** "table", "project"... names the thing in the default title when `expected` is set. */
   noun?: string
-  message?: string
-  confirmLabel?: string
 }
 
 /**
@@ -24,23 +18,15 @@ export interface TypeToConfirmOptions {
  *
  *   const confirm = useConfirm()
  *   if (await confirm({ title: 'Discard changes?' })) { ... }
+ *   if (await confirm({ expected: project.name, noun: 'project', description: 'Its tasks are deleted too.' })) { ... }
  *
- * Needs `<UApp>` (the overlay provider). For dialogs that carry state of their own, mount
- * `AppConfirmDialog` with `v-model:open` instead.
+ * Needs `<UApp>` (the overlay provider). For dialogs that carry state of their own (a loading flag, a form body),
+ * mount `AppConfirmDialog` with `v-model:open` instead.
  */
 export function useConfirm() {
   const overlay = useOverlay()
   return async function confirm(options: ConfirmOptions = {}): Promise<boolean> {
     const modal = overlay.create(AppConfirmOverlay, { props: options })
-    return (await modal.open().result) === true
-  }
-}
-
-/** Promise-style "type the name to confirm" for destructive actions: `await useTypeToConfirm()({ expected: name, noun: 'table' })`. */
-export function useTypeToConfirm() {
-  const overlay = useOverlay()
-  return async function typeToConfirm(options: TypeToConfirmOptions): Promise<boolean> {
-    const modal = overlay.create(AppTypeToConfirmOverlay, { props: options })
     return (await modal.open().result) === true
   }
 }
