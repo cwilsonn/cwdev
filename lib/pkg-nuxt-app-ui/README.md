@@ -17,41 +17,44 @@ Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (`she
 ## modules/shell
 
 - **Layout** `dashboard` = `AppShell` (`UDashboardGroup` + `AppSidebar` + page + `AppCommandPalette`). Use `AppShell` directly from your own layout to keep the default layout name.
-- **Sidebar**: `AppSidebar` (collapse to icons from lg, drawer below; ⌘B does the right one) composed of `AppSidebarHeader` (brand), `AppSidebarMenu` (search button + nav), `AppSidebarFooter` (`AppUserMenu` + `AppColorModeToggle`). Each is an ordinary component, so an app **overrides any of them by declaring a component with the same name** (earlier `extends` entries and the app win, verified in spike S1) and adopts the rest. `AppSidebar` also exposes `#header`, `#default` and `#footer` slots.
+- **Sidebar**: `AppSidebar` (collapse to icons from lg, drawer below; ⌘B does the right one) composed of `AppSidebarHeader` (brand), `AppSidebarMenu` (search button + nav), `AppSidebarFooter` (`AppColorModeToggle`). Each is an ordinary component, so an app **overrides any of them by declaring a component with the same name** (earlier `extends` entries and the app win, verified in spike S1) and adopts the rest. `AppSidebar` exposes `#header`, `#default` and `#footer` slots, and `AppShell` / the `dashboard` layout forward them as `#sidebar-header`, `#sidebar` and `#sidebar-footer` (each with `collapsed`), so an app fills them from `app.vue` (`<NuxtLayout name="dashboard"><template #sidebar-footer="{ collapsed }">…`) without overriding components. A signed-in user menu is such a fill, or an override of `AppSidebarFooter`.
 - **Collapsed state is a cookie** (`shell.sidebar.collapsedCookie`, default `cw-sidebar-collapsed`), not localStorage: the server renders the same state the browser has, in SSR and SPA alike. (`UDashboardGroup storage` only persists panel sizes.)
 - **Navigation** is declarative: `app.config` `shell.nav` items are `@nuxt/ui` navigation items plus `permission`. Apps that fetch their navigation (mdpm projects, Satsuma resources) replace `AppSidebarMenu`.
 - **Permissions**: the shell never imports an RBAC model. `useShellPermissions().allows(permission)` gates nav items, page actions and tabs; the default allows everything. An authorization layer provides a composable with the same name (listed before this package in `extends`) and wins.
 - **Command palette**: `useCommandPalette().register(id, () => group | group[])` adds groups from any page or layer; getters are reactive and are removed when the calling scope is disposed. A "Navigate" group is built from the nav automatically.
 - **`AppPageBase`**: title/icon (or `route.meta`), breadcrumb with mobile back, `backTo`, route-linked `tabs` (with `badge`), `loading`/`loadingMessage`/`error`/`empty` states, `#overlays`, `flush` (no body padding), and the data-driven `actions` prop below. `permission` on actions and tabs.
-- **Page actions**: `actions` is a `PageAction[]` (`label`, `icon`, `to`, `onSelect`, `color`, `variant`, `disabled`, `loading`, `permission`, `exposed`), rendered by `AppPageActions`. After the permission filter: `exposed` actions are buttons (the first solid primary, the rest outline neutral, unless `color`/`variant` say otherwise) and every other action goes in a dropdown. A lone action is always a button; two or more with none exposed put everything in the dropdown. Below `md` everything is one ⋯ menu. Breakpoints are CSS only, so SSR markup matches.
+- **`AppActions`**: the one data-driven action cluster, for page headers (`AppPageBase`'s `actions` prop renders it), table rows, cards. An `AppAction` has `label`, `icon`, `to`, `onSelect`, `color`, `variant`, `disabled`, `loading`, `permission` and `exposed`. After the permission filter: `exposed` actions are buttons (the first solid primary, the rest outline neutral, unless `color`/`variant` say otherwise) and every other action goes in a dropdown. A lone action is always a button; two or more with none exposed put everything in the dropdown.
   ```vue
   <AppPageBase :actions="[
     { label: 'New task', icon: 'i-lucide-plus', exposed: true, onSelect: start },
     { label: 'Export', icon: 'i-lucide-download', onSelect: exportAll },
     { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error', permission: 'x', onSelect: remove },
   ]" />
+
+  <!-- a table row: icon-only exposed buttons / a bare ⋯ -->
+  <template #actions-cell="{ row }"><AppActions :actions="rowActions(row.original)" compact size="xs" /></template>
   ```
-  The `#actions` slot replaces the whole cluster at every breakpoint and receives the raw `actions`; put the default back with `AppPageActions` (it applies the permission filter and layout, so overrides keep both): `<template #actions="{ actions }"><StatusBadge /><AppPageActions :actions="actions" /></template>`. Overrides are responsible for their own small-screen behaviour.
+  Props: `actions`, `size` (`xs`/`sm`/`md`), `compact` (dense: ghost icon-only buttons with the label as tooltip, bare ⋯ trigger), `fold-below` (`sm`/`md`/`lg`: below it the whole cluster is one ⋯ menu; the page header uses `md`), `menuLabel`. Breakpoints are CSS only, so SSR markup matches. `AppPageBase`'s `#actions` slot replaces the whole cluster at every breakpoint and receives the raw `actions`; put the default back with `AppActions` (it applies the permission filter and layout, so overrides keep both): `<template #actions="{ actions }"><StatusBadge /><AppActions :actions="actions" fold-below="md" /></template>`. Overrides own their small-screen behaviour.
 - **Theme**: default palette indigo/zinc in the layer's `app.config`; override `ui.colors` in the app (verified: orange/stone beat the default). `shell.appName`, `shell.brand`, `shell.storageKey` and `shell.sidebar.resizable` are configurable.
 
 ## modules/dialogs
 
-- `AppConfirmDialog` (`v-model:open`, `title`, `message`, `confirmLabel`, `cancelLabel`, `confirmColor`, `loading`, `@confirm`, `@cancel`, default slot for a body) and `AppTypeToConfirmDialog` (`expected`, `noun`, `message`, `confirmLabel`, `loading`, `@confirm`): the mdpm/Satsuma components, mounted once per page. `AppConfirmDialog` is byte-identical in mdpm and Satsuma; the only change is the additive `cancelLabel` and any button colour for `confirmColor`.
-- `useConfirm()` / `useTypeToConfirm()`: promise-style wrappers over the same components (Nuxt UI `useOverlay`, needs `<UApp>`): `if (await useConfirm()({ title: 'Discard changes?' })) ...`, `await useTypeToConfirm()({ expected: name, noun: 'table' })`. Resolve `true` only on confirm. Use the declarative components when a dialog carries state (loading, form body).
+- `AppConfirmDialog` (`v-model:open`, `title`, `message`, `confirmLabel`, `cancelLabel`, `confirmColor`, `loading`, `@confirm`, `@cancel`, default slot for a body). Set **`expected`** (and `noun`) and it becomes a type-to-confirm: the confirm button stays disabled until the user types that exact text, the default title is `Delete <noun> “<expected>”?` and the default label `Delete`. Mounted once per page when it carries state.
+- `useConfirm()`: promise-style over the same component (Nuxt UI `useOverlay`, needs `<UApp>`), resolving `true` only on confirm: `if (await confirm({ title: 'Discard changes?' })) ...`, `await confirm({ expected: name, noun: 'project', description: 'Its tasks are deleted too.' })`. Options: `title`, `description`, `confirmLabel`, `cancelLabel`, `color`, `expected`, `noun`.
 
 ## modules/split
 
-`AppSplitView`: two panels with a draggable divider, nothing else.
+`AppSplitView`: two side-by-side panels with a draggable divider, nothing else.
 
 ```vue
-<AppSplitView id="editor" orientation="horizontal" :default-size="55">
-  <template #first="{ collapsed }">...</template>
-  <template #second="{ collapsed, collapse, expand }">...</template>
+<AppSplitView id="editor" :default-size="55">
+  <template #first>...</template>
+  <template #second>...</template>
 </AppSplitView>
 ```
 
-- Props: `id` (required: stable id for SSR; also the localStorage key of the saved layout), `orientation` (`horizontal` side by side, `vertical` stacked), `defaultSize` (first panel's percent, default 50; the second gets the rest; "restore" returns to it), `minSize` (percent, default 20), `collapsible` (default true), `persist` (default true), `disabled`. Events: `layout`, `collapse`, `expand` (`'first' | 'second'`). Exposed: `reset()`, `collapse(panel)`, `collapsed`.
-- Drag the divider to an edge (or press an arrow/End key on it) and the panel on that side collapses. The grip then shows an arrow towards the way it will open (right/left, or down/up when vertical); clicking it restores the default split. Double-clicking the grip resets at any time. Grip and handle are keyboard accessible.
+- Props: `id` (required: stable id for SSR; also the localStorage key of the saved layout), `defaultSize` (first panel's percent, default 50; the second gets the rest; "restore" returns to it), `minSize` (percent, default 20), `collapsible` (default true), `persist` (default true).
+- Drag the divider to an edge (or press an arrow/End key on it) and the panel on that side collapses. The grip then shows an arrow towards the way it will open; clicking it restores the default split. Double-clicking the grip resets at any time. Grip and handle are keyboard accessible.
 - **Narrow screens are the consumer's job** (tabs, stacking, hiding a pane): the component has no breakpoint logic. Switch with CSS breakpoints (`hidden md:flex`), not a `useMediaQuery` `v-if`: the server cannot know the viewport, so that mismatches on hydration (found while building the demo).
 - SSR: every panel gets a default size and the splitter a stable id, as Nuxt UI requires; a saved layout is applied after hydration without warnings.
 
@@ -60,12 +63,19 @@ Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (`she
 Data-display pieces that speak the shared list contract (`@cw/pkg-ts-core`'s `ListOptions`; peer dependency, types only).
 
 - **`AppTable`**: UTable plus the list contract. Bind `v-model:list-options` and `:total`: header clicks write `orderBy` (click = asc, desc, off for that column alone; Shift+click adds to a multi-column sort, with priority badges), the debounced search box (`searchable`) writes `keyword`, the pager writes `page` ("11–20 of 137"), each resetting to page 1 where it should. Omit `list-options` for a plain table sorted by UTable in the browser. Skeleton rows only while there is nothing to show yet (afterwards UTable's loading bar keeps the rows), `error`, an empty state that knows about filters, `v-model:selected` / `v-model:expanded` with default checkbox/chevron cells for columns with id `select` / `expand`, `row-id`, `bordered`/`rounded`/`striped`, a `#toolbar` slot, and every UTable prop/slot passes through.
-- `AppTableLoader`, `AppEmptyState` (UEmpty naked), `AppStatCard`, `AppModalForm` (UForm in a modal; `schema` is any Standard Schema), `AppSortSelect` ("Sort by" for card lists), `useWithToast(fn, success, error)`.
+- `AppTableLoader`, `AppEmptyState` (UEmpty naked), `AppStatCard`, `AppModalForm` (UForm in a modal; `schema` is any Standard Schema).
 - Origin and decisions (task P2.5): echosys `PTable` was the richer base (multi-sort, selection, expansion, skeleton, pager props), the template's `AppTable` contributed the search box and dual list/plain mode; `PTable`'s icon enum and `Dtos` imports were replaced by lucide names and `@cw/pkg-ts-core`, and sort-by-click was changed from additive to replace-by-default.
 
 ## Verified
 
-Nuxt 4.6.1 / @nuxt/ui 4.11.3 in the template app: SSR and SPA (`NUXT_SSR=false`) in dev, `nuxt build` and `nuxt generate`; no hydration warnings in Chrome (wide viewport, expanded and cookie-collapsed); palette override; permission override of nav/tabs/actions; palette registration and cleanup on navigation. Dialogs: all four flows (declarative and promise, confirm and type-to-confirm, confirm and cancel) clicked through in Chrome, no console warnings. Split view: collapse by button/keyboard, grip click restore, double-click reset, vertical and nested, persisted collapsed layout restored on reload, all without console warnings (a synthetic pointer drag does not move Reka's handle in automation; the keyboard path exercises the same collapse logic). Data table (dev, SSR, Chrome): sort/multi-sort badges, paging and range text, debounced search, empty state, simple filter and `where` OR rules through `applyListOptions`, selection and expansion, error and loading states, no console warnings after fixing a prop leak found by the hydration check. Not yet verified: real viewports below 1024px (fold is verified through the `fold` prop, not a resized window) (drawer), Nuxt 4.4 / @nuxt/ui 4.6 (mdpm's versions), Safari/Firefox.
+Nuxt 4.6.1 / @nuxt/ui 4.11.3 in the template app. Built up over P2.1–P2.6 (SSR and SPA in dev, no hydration warnings in the shell, palette and permission overrides, the table's sort/paging/search/selection) and re-checked after the P2.8 simplification: `nuxt build` and `nuxt generate`; every route returns 200 in the local and server profiles; the server profile applies migrations and serves list/filter requests. In Chrome (dev, local profile), with no console warnings or errors on the pages checked:
+
+- **`AppActions`**: page header (exposed buttons in order, the first solid primary, the rest outline neutral; dropdown holds only the unexposed ones; a permission-denied action absent), below `md` (a 596px same-origin iframe: the cluster is hidden and one ⋯ lists every permitted action, exposed ones included), a lone action, the `#actions` slot override, a table row (`compact`: bare ⋯ with Open/Edit/Delete) and a card header.
+- **Dialogs**: `AppConfirmDialog` declarative and `useConfirm()` promise forms, with and without `expected`: a partial match keeps the confirm button disabled, an exact match enables it, Enter submits, confirm resolves `true`.
+- **Shell**: `#sidebar-footer` filled from `app.vue` through the layout reaches the sidebar with `collapsed` (checked in SSR output).
+- Tasks page: the status select round-trips through the URL (`?filter[status][]=done` shows only done rows and the total).
+
+Not verified: real browser windows below 1024px (the Chrome window cannot be resized from automation; narrow checks use an iframe), Nuxt 4.4 / @nuxt/ui 4.6 (mdpm's versions), Safari/Firefox, the split view's pointer drag (a synthetic drag does not move Reka's handle; keyboard collapse and the grip are the exercised paths), and the project detail page under SSR (server profile), which logs a hydration mismatch because it branches on `useMediaQuery` (a known pre-existing issue, tracked in mdpm).
 
 ## SSR gotcha found while building it
 
