@@ -12,7 +12,7 @@ export default defineNuxtConfig({ extends: ['@cw/pkg-nuxt-app-ui'] })   // regis
 <UApp><NuxtLayout name="dashboard"><NuxtPage /></NuxtLayout></UApp>
 ```
 
-Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (`shell`, `dialogs`, `split`, `toolbar`, `data`). Extend the whole package, or one sub-layer with `'@cw/pkg-nuxt-app-ui/modules/shell/nuxt.config.ts'` (a bare subpath does not resolve).
+Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (`shell`, `dialogs`, `split`, `data`). Extend the whole package, or one sub-layer with `'@cw/pkg-nuxt-app-ui/modules/shell/nuxt.config.ts'` (a bare subpath does not resolve).
 
 ## modules/shell
 
@@ -22,7 +22,16 @@ Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (`she
 - **Navigation** is declarative: `app.config` `shell.nav` items are `@nuxt/ui` navigation items plus `permission`. Apps that fetch their navigation (mdpm projects, Satsuma resources) replace `AppSidebarMenu`.
 - **Permissions**: the shell never imports an RBAC model. `useShellPermissions().allows(permission)` gates nav items, page actions and tabs; the default allows everything. An authorization layer provides a composable with the same name (listed before this package in `extends`) and wins.
 - **Command palette**: `useCommandPalette().register(id, () => group | group[])` adds groups from any page or layer; getters are reactive and are removed when the calling scope is disposed. A "Navigate" group is built from the nav automatically.
-- **`AppPageBase`**: superset of the mdpm and Satsuma versions: title/icon (or `route.meta`), breadcrumb with mobile back, `backTo`, `actions` (one button, or a dropdown) plus the `#actions` slot, `mobileActions` + ⋯ menu below md, route-linked `tabs` (with `badge`), `loading`/`loadingMessage`/`error`/`empty` states, `#overlays`, `flush` (no body padding). `permission` on actions and tabs.
+- **`AppPageBase`**: title/icon (or `route.meta`), breadcrumb with mobile back, `backTo`, route-linked `tabs` (with `badge`), `loading`/`loadingMessage`/`error`/`empty` states, `#overlays`, `flush` (no body padding), and the data-driven `actions` prop below. `permission` on actions and tabs.
+- **Page actions**: `actions` is a `PageAction[]` (`label`, `icon`, `to`, `onSelect`, `color`, `variant`, `disabled`, `loading`, `permission`, `exposed`), rendered by `AppPageActions`. After the permission filter: `exposed` actions are buttons (the first solid primary, the rest outline neutral, unless `color`/`variant` say otherwise) and every other action goes in a dropdown. A lone action is always a button; two or more with none exposed put everything in the dropdown. Below `md` everything is one ⋯ menu. Breakpoints are CSS only, so SSR markup matches.
+  ```vue
+  <AppPageBase :actions="[
+    { label: 'New task', icon: 'i-lucide-plus', exposed: true, onSelect: start },
+    { label: 'Export', icon: 'i-lucide-download', onSelect: exportAll },
+    { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error', permission: 'x', onSelect: remove },
+  ]" />
+  ```
+  The `#actions` slot replaces the whole cluster at every breakpoint and receives the raw `actions`; put the default back with `AppPageActions` (it applies the permission filter and layout, so overrides keep both): `<template #actions="{ actions }"><StatusBadge /><AppPageActions :actions="actions" /></template>`. Overrides are responsible for their own small-screen behaviour.
 - **Theme**: default palette indigo/zinc in the layer's `app.config`; override `ui.colors` in the app (verified: orange/stone beat the default). `shell.appName`, `shell.brand`, `shell.storageKey` and `shell.sidebar.resizable` are configurable.
 
 ## modules/dialogs
@@ -46,27 +55,6 @@ Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (`she
 - **Narrow screens are the consumer's job** (tabs, stacking, hiding a pane): the component has no breakpoint logic. Switch with CSS breakpoints (`hidden md:flex`), not a `useMediaQuery` `v-if`: the server cannot know the viewport, so that mismatches on hydration (found while building the demo).
 - SSR: every panel gets a default size and the splitter a stable id, as Nuxt UI requires; a saved layout is applied after hydration without warnings.
 
-## modules/toolbar
-
-`AppToolbar`: the navbar cluster every page of an app shares, in a fixed order, so pages stay consistent. Put it in `AppPageBase`'s `#right` slot (and pass `:mobile-actions="[]"` so the page chrome does not add a second ⋯).
-
-```vue
-<AppPageBase :mobile-actions="[]">
-  <template #actions><UButton label="Run" /></template>           <!-- page-specific actions, left of the cluster -->
-  <template #right>
-    <AppToolbar :items="items" :menu="menu" :mobile-items="mobileItems">
-      <template #status><UBadge label="Synced" /></template>      <!-- badges, sync chip -->
-    </AppToolbar>
-  </template>
-</AppPageBase>
-```
-
-- **Order**: `items` (icon buttons with tooltips; `active` highlights, `pressed` marks toggles for assistive tech, `to` or `onSelect`) -> divider -> `#status` -> the trailing **⋯ menu** (`menu`: groups of entries, a divider between groups, destructive last with `color: 'error'`).
-- **Small screens**: below `md` the buttons are hidden and the same items lead the ⋯ menu, after the page's own `mobileItems`. `fold="true"` forces this, `fold="false"` disables it (`auto` default).
-- `permission` on any item or menu entry is checked with `useShellPermissions().allows()`; empty groups disappear.
-- Types `ToolbarItem` / `ToolbarMenuItem` are exported from the component.
-- Origin: Satsuma's `ProjectToolbar`, minus everything project-specific (the app computes its items; for example Satsuma's Diagram/SQL/Data/Query set and the database chip become `items` and `#status`).
-
 ## modules/data
 
 Data-display pieces that speak the shared list contract (`@cw/pkg-ts-core`'s `ListOptions`; peer dependency, types only).
@@ -77,7 +65,7 @@ Data-display pieces that speak the shared list contract (`@cw/pkg-ts-core`'s `Li
 
 ## Verified
 
-Nuxt 4.6.1 / @nuxt/ui 4.11.3 in the template app: SSR and SPA (`NUXT_SSR=false`) in dev, `nuxt build` and `nuxt generate`; no hydration warnings in Chrome (wide viewport, expanded and cookie-collapsed); palette override; permission override of nav/tabs/actions; palette registration and cleanup on navigation. Dialogs: all four flows (declarative and promise, confirm and type-to-confirm, confirm and cancel) clicked through in Chrome, no console warnings. Split view: collapse by button/keyboard, grip click restore, double-click reset, vertical and nested, persisted collapsed layout restored on reload, all without console warnings (a synthetic pointer drag does not move Reka's handle in automation; the keyboard path exercises the same collapse logic). Toolbar: items/toggles update labels, `aria-pressed` and highlight; permission-guarded item and menu entry hidden and empty group dropped; forced fold moves page items + view items into the ⋯ menu in the right order and the entries work; no console warnings. Data table (dev, SSR, Chrome): sort/multi-sort badges, paging and range text, debounced search, empty state, simple filter and `where` OR rules through `applyListOptions`, selection and expansion, error and loading states, no console warnings after fixing a prop leak found by the hydration check. Not yet verified: real viewports below 1024px (fold is verified through the `fold` prop, not a resized window) (drawer), Nuxt 4.4 / @nuxt/ui 4.6 (mdpm's versions), Safari/Firefox.
+Nuxt 4.6.1 / @nuxt/ui 4.11.3 in the template app: SSR and SPA (`NUXT_SSR=false`) in dev, `nuxt build` and `nuxt generate`; no hydration warnings in Chrome (wide viewport, expanded and cookie-collapsed); palette override; permission override of nav/tabs/actions; palette registration and cleanup on navigation. Dialogs: all four flows (declarative and promise, confirm and type-to-confirm, confirm and cancel) clicked through in Chrome, no console warnings. Split view: collapse by button/keyboard, grip click restore, double-click reset, vertical and nested, persisted collapsed layout restored on reload, all without console warnings (a synthetic pointer drag does not move Reka's handle in automation; the keyboard path exercises the same collapse logic). Data table (dev, SSR, Chrome): sort/multi-sort badges, paging and range text, debounced search, empty state, simple filter and `where` OR rules through `applyListOptions`, selection and expansion, error and loading states, no console warnings after fixing a prop leak found by the hydration check. Not yet verified: real viewports below 1024px (fold is verified through the `fold` prop, not a resized window) (drawer), Nuxt 4.4 / @nuxt/ui 4.6 (mdpm's versions), Safari/Firefox.
 
 ## SSR gotcha found while building it
 
