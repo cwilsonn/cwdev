@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import type { PageAction, PageBreadcrumbItem, PageTab } from '../types/shell'
+import type { AppAction, PageBreadcrumbItem, PageTab } from '../types/shell'
 
 const props = withDefaults(defineProps<{
   title?: string
   icon?: string
   breadcrumb?: PageBreadcrumbItem[]
   backTo?: string
-  /** Data-driven page actions, see `PageAction`. Override the `#actions` slot to take over the whole cluster. */
-  actions?: PageAction[]
+  /** Data-driven page actions, see `AppAction`. Override the `#actions` slot to take over the whole cluster. */
+  actions?: AppAction[]
   tabs?: PageTab[]
   loading?: boolean
   loadingMessage?: string
@@ -29,7 +29,7 @@ const props = withDefaults(defineProps<{
 const route = useRoute()
 const { allows } = useShellPermissions()
 
-// Permission-filtered tabs; everything below reads this, never props.tabs. Actions are filtered in AppPageActions.
+// Permission-filtered tabs; everything below reads this, never props.tabs. Actions are filtered in AppActions.
 const permittedTabs = computed(() =>
   props.tabs.filter(t => allows(t.permission)).map(({ permission: _permission, ...tab }) => tab),
 )
@@ -111,7 +111,7 @@ const normalizedEmptyProps = computed(() => ({
         <template #right>
           <!-- One slot for the whole cluster; the default renders `actions`. Make an override responsive yourself. -->
           <slot name="actions" :actions="actions">
-            <AppPageActions :actions="actions" />
+            <AppActions :actions="actions" fold-below="md" />
           </slot>
         </template>
       </UDashboardNavbar>
