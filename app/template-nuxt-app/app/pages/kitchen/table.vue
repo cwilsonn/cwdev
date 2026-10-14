@@ -34,7 +34,6 @@ const columns: TableColumn<Person>[] = [
       </div>
 
       <div class="flex flex-wrap items-center gap-2 text-sm">
-        <AppSortSelect v-model:list-options="options" :sortable="[{ key: 'name', label: 'Name' }, { key: 'age', label: 'Age' }]" />
         <UButton id="t-loading" :label="loading ? 'loading: on' : 'loading: off'" size="xs" color="neutral" variant="outline" @click="loading = !loading" />
         <UButton id="t-error" :label="failing ? 'error: on' : 'error: off'" size="xs" color="neutral" variant="outline" @click="failing = !failing" />
         <UButton id="t-filter" label="role = admin" size="xs" color="neutral" variant="outline" @click="options = { ...options, page: 1, filter: { role: 'admin' } }" />
