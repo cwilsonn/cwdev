@@ -8,6 +8,7 @@ definePageMeta({ title: 'Tasks', icon: 'i-lucide-list-checks' })
 const tasks = useTasks()
 const projects = useProjects()
 const toast = useToast()
+const { askDelete } = useTaskActions()
 const today = new Date().toISOString().slice(0, 10)
 
 // Search, sort and page live in the URL (and so in the query); the status select writes the simple `filter` map.
@@ -26,6 +27,14 @@ const statusFilter = computed<Task['status'][]>({
 const projectList = projects.getAll({ orderBy: { name: 'asc' } })
 const projectName = computed(() => new Map((projectList.data.value ?? []).map(p => [p.id, p.name])))
 
+// ---- row actions: edit in a modal, delete behind a confirm ---------------------------------------
+const editing = ref<Task | null>(null)
+const editOpen = computed({ get: () => !!editing.value, set: (v) => { if (!v) editing.value = null } })
+const rowActions = (t: Task) => [
+  { label: 'Edit', icon: 'i-lucide-pencil', exposed: true, onSelect: () => { editing.value = t } },
+  { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: () => { void askDelete(t) } },
+]
+
 async function copyLink() {
   await navigator.clipboard?.writeText(location.href)
   toast.add({ title: 'Link copied', description: 'This view (search, filter, sort, page) is in the URL.' })
@@ -38,6 +47,7 @@ const columns: TableColumn<Task>[] = [
   { accessorKey: 'priority', header: 'Priority', enableSorting: true },
   { id: 'assignee', header: 'Assignee' },
   { accessorKey: 'due', header: 'Due', enableSorting: true },
+  { id: 'actions', header: '' },
 ]
 </script>
 
@@ -70,7 +80,14 @@ const columns: TableColumn<Task>[] = [
         <template #due-cell="{ row }">
           <span :class="row.original.due && row.original.due < today && row.original.status !== 'done' ? 'text-error' : ''">{{ row.original.due ?? '—' }}</span>
         </template>
+        <template #actions-cell="{ row }"><AppActions :actions="rowActions(row.original)" compact size="xs" /></template>
       </AppTable>
     </div>
+
+    <UModal v-model:open="editOpen" title="Edit task" description="Changes are saved to the task list.">
+      <template #body>
+        <TaskEditor v-if="editing" :key="editing.id" :task="editing" :project-id="editing.projectId" bare @saved="editing = null" @deleted="editing = null" />
+      </template>
+    </UModal>
   </AppPageBase>
 </template>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { PEOPLE, PRIORITIES, PRIORITY_LABELS, TASK_STATUSES, taskSchema, type Task, type TaskInput } from '#shared/types/domain'
 
-/** Edit one task (or a new one when `task` is null). */
-const props = defineProps<{ task: Task | null, projectId: string }>()
+/** Edit one task (or a new one when `task` is null). `bare` drops the title row and close button (a modal supplies its own). */
+const props = defineProps<{ task: Task | null, projectId: string, bare?: boolean }>()
 const emit = defineEmits<{ saved: [Task], deleted: [string], close: [] }>()
 
 const blank = (): TaskInput => ({ title: '', projectId: props.projectId, status: 'todo', priority: 2, assignee: null, due: null, notes: '' })
@@ -25,7 +25,6 @@ const assigneeName = computed({
 const dueModel = computed({ get: () => state.due ?? '', set: (v: string) => { state.due = v || null } })
 
 const tasks = useTasks()
-const confirm = useConfirm()
 const toast = useToast()
 
 async function onSubmit() {
@@ -39,22 +38,15 @@ async function onSubmit() {
   }
 }
 
+const { askDelete } = useTaskActions()
 async function onDelete() {
-  if (!props.task) return
-  if (!(await confirm({ title: 'Delete task?', description: props.task.title, confirmLabel: 'Delete' }))) return
-  try {
-    await tasks.deleteAsync(props.task.id)
-    toast.add({ title: 'Task deleted', color: 'success' })
-    emit('deleted', props.task.id)
-  } catch {
-    toast.add({ title: 'Could not delete the task', color: 'error' })
-  }
+  if (props.task && await askDelete(props.task)) emit('deleted', props.task.id)
 }
 </script>
 
 <template>
   <UForm :schema="taskSchema" :state="state" class="flex h-full flex-col gap-4 overflow-auto p-4" data-testid="task-editor" @submit="onSubmit">
-    <div class="flex items-center justify-between gap-2">
+    <div v-if="!bare" class="flex items-center justify-between gap-2">
       <h2 class="truncate text-base font-semibold">{{ task ? 'Edit task' : 'New task' }}</h2>
       <div class="flex items-center gap-1">
         <UButton icon="i-lucide-x" color="neutral" variant="ghost" size="xs" aria-label="Close editor" @click="emit('close')" />
