@@ -1,0 +1,23 @@
+{
+  "name": "@cw/pkg-standards",
+  "version": "0.0.0",
+  "description": "The cw conventions (naming, UI, architecture, workflow) as importable CLAUDE.md files, plus a zero-dependency checker that enforces the mechanical ones",
+  "type": "module",
+  "bin": {
+    "cw-standards-check": "./bin/check.mjs"
+  },
+  "exports": {
+    "./check": "./src/check.mjs"
+  },
+  "files": [
+    "CLAUDE.md",
+    "standards",
+    "src",
+    "bin",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "check": "node bin/check.mjs ../.."
+  }
+}
