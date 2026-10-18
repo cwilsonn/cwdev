@@ -16,6 +16,13 @@ const props = withDefaults(defineProps<{
   emptyState?: Record<string, unknown>
   /** No body padding: content (e.g. a split view) runs edge to edge under the header/tabs. */
   flush?: boolean
+  /** With a `#detail` slot: whether the detail pane (see `AppDetailPane`) is open. */
+  detailOpen?: boolean
+  detailTitle?: string
+  /** Route of the full-page view of the open record. */
+  detailTo?: string
+  /** Docked width of the detail pane from `lg` up. */
+  detailWidth?: string
 }>(), {
   actions: () => [],
   tabs: () => [],
@@ -24,7 +31,14 @@ const props = withDefaults(defineProps<{
   empty: false,
   emptyState: () => ({}),
   flush: false,
+  detailOpen: false,
 })
+const emit = defineEmits<{ closeDetail: [] }>()
+
+// A `#detail` slot turns the page into master/detail: the pane sits beside the tab bar and the content, under
+// the navbar, so its border runs up alongside the tabs. The page is flush then (the content brings its own padding).
+const hasDetail = !!useSlots().detail
+const flat = computed(() => props.flush || hasDetail)
 
 const route = useRoute()
 const { allows } = useShellPermissions()
@@ -55,7 +69,7 @@ const normalizedEmptyProps = computed(() => ({
 </script>
 
 <template>
-  <UDashboardPanel :ui="{ root: 'w-full min-w-0 flex-1 max-w-none', body: ['flex flex-col flex-1 overflow-hidden', flush ? 'p-0 sm:p-0 gap-0' : ''] }">
+  <UDashboardPanel :ui="{ root: 'w-full min-w-0 flex-1 max-w-none', body: ['flex flex-col flex-1 overflow-hidden', flat ? 'p-0 sm:p-0 gap-0' : ''] }">
     <template #header>
       <UDashboardNavbar :ui="{ left: 'flex-1', title: 'flex flex-1 items-center gap-1.5 font-semibold text-highlighted min-w-0 overflow-hidden' }">
         <template #leading>
@@ -117,7 +131,7 @@ const normalizedEmptyProps = computed(() => ({
       </UDashboardNavbar>
 
       <UNavigationMenu
-        v-if="permittedTabs.length"
+        v-if="permittedTabs.length && !hasDetail"
         :items="permittedTabs"
         highlight
         pill
@@ -126,45 +140,62 @@ const normalizedEmptyProps = computed(() => ({
     </template>
 
     <template #body>
-      <slot
-        v-if="loading"
-        name="loading"
-      >
-        <div class="flex flex-col items-center justify-center gap-3 py-12 text-center">
-          <UIcon
-            name="i-lucide-loader-2"
-            class="size-6 animate-spin text-muted"
+      <!-- Without a detail slot both wrappers are `contents`, so the layout is unchanged. -->
+      <div :class="hasDetail ? 'relative flex min-h-0 flex-1' : 'contents'">
+        <div :class="hasDetail ? 'flex min-w-0 flex-1 flex-col' : 'contents'">
+          <!-- With a detail pane the tabs live here, so the pane can run up beside them. -->
+          <UNavigationMenu
+            v-if="permittedTabs.length && hasDetail"
+            :items="permittedTabs"
+            highlight
+            pill
+            class="h-10 shrink-0 border-b border-default px-2 sm:px-4"
           />
-          <p class="text-sm text-muted">
-            {{ loadingMessage ?? 'Loading…' }}
-          </p>
+        <slot
+          v-if="loading"
+          name="loading"
+        >
+          <div class="flex flex-col items-center justify-center gap-3 py-12 text-center">
+            <UIcon
+              name="i-lucide-loader-2"
+              class="size-6 animate-spin text-muted"
+            />
+            <p class="text-sm text-muted">
+              {{ loadingMessage ?? 'Loading…' }}
+            </p>
+          </div>
+        </slot>
+
+        <slot
+          v-else-if="error"
+          name="error"
+        >
+          <div class="">
+            <UAlert
+              title="Something went wrong"
+              :description="error"
+              color="error"
+              variant="subtle"
+              icon="i-lucide-triangle-alert"
+            />
+          </div>
+        </slot>
+
+        <slot
+          v-else-if="empty"
+          name="empty"
+        >
+          <UEmpty v-bind="normalizedEmptyProps" />
+        </slot>
+
+        <div v-else class="flex flex-col flex-1 min-h-0 overflow-hidden" :class="flat ? '' : 'p-2'">
+          <slot />
         </div>
-      </slot>
 
-      <slot
-        v-else-if="error"
-        name="error"
-      >
-        <div class="">
-          <UAlert
-            title="Something went wrong"
-            :description="error"
-            color="error"
-            variant="subtle"
-            icon="i-lucide-triangle-alert"
-          />
         </div>
-      </slot>
-
-      <slot
-        v-else-if="empty"
-        name="empty"
-      >
-        <UEmpty v-bind="normalizedEmptyProps" />
-      </slot>
-
-      <div v-else class="flex flex-col flex-1 min-h-0 overflow-hidden" :class="flush ? '' : 'p-2'">
-        <slot />
+        <AppDetailPane v-if="hasDetail" :open="detailOpen" :title="detailTitle" :to="detailTo" :width="detailWidth" @close="emit('closeDetail')">
+          <slot name="detail" />
+        </AppDetailPane>
       </div>
 
       <slot name="overlays" />

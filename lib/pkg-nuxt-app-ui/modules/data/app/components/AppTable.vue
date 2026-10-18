@@ -15,6 +15,13 @@ import type { ListOptions } from '@cw/pkg-ts-core'
  * multi-column sort.
  * Every other UTable prop, event and slot passes through. Columns with id `select` / `expand` get default
  * checkbox / chevron cells (`v-model:selected`, `v-model:expanded`).
+ *
+ * **Clickable rows**: listen to `@select="(event, row) => ..."`. Nuxt UI then makes every row keyboard
+ * focusable (Tab) and activatable (Enter / Space), and ignores clicks on buttons, links and inputs inside the
+ * row. AppTable adds the pointer cursor and a visible keyboard focus ring, and, with `selected-row-id` (needs
+ * `row-id`), highlights the row that is open elsewhere (for example in a detail pane). Nuxt UI offers no way
+ * to put `aria-selected` on a row, so put the same information in the row's text if it matters to a screen
+ * reader, and keep a real link in a cell when the record also has its own page (middle click, open in a tab).
  */
 defineOptions({ inheritAttrs: false })
 defineSlots<TableSlots<T> & { toolbar?: () => unknown }>()
@@ -34,6 +41,8 @@ const props = withDefaults(defineProps<Omit<TableProps<T>, 'data' | 'columns'> &
   paginationProps?: Omit<Partial<PaginationProps>, 'page' | 'itemsPerPage' | 'total'>
   /** Field whose value identifies a row (translated to getRowId). */
   rowId?: string
+  /** Value of `rowId` for the row to highlight as the open one (with `@select` rows). */
+  selectedRowId?: string | null
   bordered?: boolean
   rounded?: boolean
   striped?: boolean
@@ -122,10 +131,19 @@ const tableBind = computed(() => {
   // Everything this component owns is taken out here; the rest is plain UTable props.
   const {
     data: _d, columns: _c, loading: _l, error: _e, total: _t, searchable: _s, searchPlaceholder: _sp, emptyProps: _ep, errorProps: _er,
-    paginationProps: _pp, listOptions: _lo, selected: _sel, expanded: _exp, rowId, bordered, rounded, striped, disableSorting, ...rest
+    paginationProps: _pp, listOptions: _lo, selected: _sel, expanded: _exp, rowId, selectedRowId, bordered, rounded, striped, disableSorting, ...rest
   } = props as typeof props & { listOptions?: unknown, selected?: unknown, expanded?: unknown }
+  // `@select` rows are clickable: pointer, keyboard focus ring, and the open row highlighted.
+  const clickable = !!rest.onSelect
+  const consumerTr = rest.meta?.class?.tr
+  const trClass = (row: { original: T }) => [
+    clickable ? 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary' : '',
+    rowId && selectedRowId != null && String(row.original[rowId]) === selectedRowId ? 'bg-primary/10' : '',
+    typeof consumerTr === 'function' ? consumerTr(row as never) : consumerTr,
+  ]
   return {
     ...rest,
+    meta: { ...rest.meta, class: { ...rest.meta?.class, tr: trClass } },
     ...(rowId ? { getRowId: (row: T) => String(row[rowId]) } : {}),
     sortingOptions: { ...(listMode.value ? { manualSorting: true } : {}), ...props.sortingOptions, ...(disableSorting ? { enableSorting: false } : {}) },
     ui: {

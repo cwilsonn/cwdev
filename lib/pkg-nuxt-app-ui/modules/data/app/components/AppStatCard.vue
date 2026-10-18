@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Dashboard stat tile: icon + value + label, optionally linking somewhere. */
+/** Dashboard stat tile: icon + value + label, optionally linking somewhere. Flat and bordered like `AppSection`. */
 defineProps<{
   label: string
   value: string | number
@@ -9,17 +9,15 @@ defineProps<{
 </script>
 
 <template>
-  <UCard :ui="{ body: to ? 'p-0' : undefined }">
-    <component :is="to ? 'ULink' : 'div'" :to="to" class="flex items-center gap-4" :class="to && 'p-4 sm:p-6'">
-      <UIcon v-if="icon" :name="icon" class="size-8 shrink-0 text-primary" />
-      <div class="min-w-0">
-        <p class="text-2xl font-bold">
-          {{ value }}
-        </p>
-        <p class="truncate text-sm text-muted">
-          {{ label }}
-        </p>
-      </div>
-    </component>
-  </UCard>
+  <component :is="to ? 'ULink' : 'div'" :to="to" class="flex items-center gap-4 border border-default bg-default p-4" :class="to && 'transition-colors hover:bg-elevated/50'">
+    <UIcon v-if="icon" :name="icon" class="size-8 shrink-0 text-primary" />
+    <div class="min-w-0">
+      <p class="text-2xl font-bold">
+        {{ value }}
+      </p>
+      <p class="truncate text-sm text-muted">
+        {{ label }}
+      </p>
+    </div>
+  </component>
 </template>
