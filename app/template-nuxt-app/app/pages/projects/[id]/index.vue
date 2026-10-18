@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useMediaQuery } from '@vueuse/core'
 import type { Task } from '#shared/types/domain'
 
 // One page instance per project, so every query below can read the id once.
@@ -34,8 +33,8 @@ const closeEditor = () => setQuery({ task: undefined, new: undefined })
 watch(() => !!selectedId.value && selected.isSuccess.value && selected.data.value === null, (gone) => { if (gone) void router.replace({ query: { ...route.query, task: undefined } }) })
 
 // ---- layout ---------------------------------------------------------------------------------------------
-// This route is client-only (local data), so a media query is safe to branch on.
-const wide = useMediaQuery('(min-width: 1024px)')
+// The route SSRs in the server profile and is client-only in the local one; the composable is correct in both.
+const wide = useHydrationSafeMediaQuery('(min-width: 1024px)')
 // Mount the editor only once its task is loaded, so the form starts from the real values (no blank flash).
 const hasEditor = computed(() => creating.value || !!selected.data.value)
 const editorOpen = computed({ get: () => (creating.value || !!selectedId.value) && !wide.value, set: (v) => { if (!v) closeEditor() } })
