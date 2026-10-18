@@ -9,9 +9,12 @@ const allowAll: ShellPermissions = { allows: () => true }
 
 /**
  * Permission gate used by the nav, page actions and tabs. An authorization layer registers its resolver as the
- * `shellPermissions` Nuxt plugin provide (`$shellPermissions`), so it applies wherever that layer sits in
- * `extends`. Without one this allows everything, so the shell works without auth.
+ * `shellPermissions` Nuxt plugin provide (`$shellPermissions`). It is looked up on every check, not once, so it
+ * applies wherever that layer sits in `extends` and whenever its plugin runs. Without one this allows
+ * everything, so the shell works without auth. Do not shadow this composable in an app: the app wins over
+ * layers and the registered resolver would be ignored.
  */
 export function useShellPermissions(): ShellPermissions {
-  return (useNuxtApp().$shellPermissions as ShellPermissions | undefined) ?? allowAll
+  const nuxtApp = useNuxtApp()
+  return { allows: permission => ((nuxtApp.$shellPermissions as ShellPermissions | undefined) ?? allowAll).allows(permission) }
 }

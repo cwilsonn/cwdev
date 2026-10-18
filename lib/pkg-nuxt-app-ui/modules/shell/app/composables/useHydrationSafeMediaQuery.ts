@@ -10,7 +10,7 @@ import type { MaybeRefOrGetter } from 'vue'
 export function useHydrationSafeMediaQuery(query: MaybeRefOrGetter<string>) {
   const nuxtApp = useNuxtApp()
   const matches = useMediaQuery(query)
-  const settled = ref(!(nuxtApp.isHydrating && nuxtApp.payload.serverRendered))
-  onMounted(() => { settled.value = true })
-  return computed(() => settled.value && matches.value)
+  const hydrated = ref(!(nuxtApp.isHydrating && nuxtApp.payload.serverRendered))
+  onMounted(() => { hydrated.value = true })
+  return computed(() => hydrated.value && matches.value)
 }
