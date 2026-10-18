@@ -25,6 +25,13 @@ Docked beside the tab bar from `lg`, covering the content below it; width animat
 - Optional dates: the input speaks `''`, the model speaks `null`. Reka selects reject `''` as a value: use a sentinel for "none".
 - Name/identifier inputs: `data-1p-ignore autocomplete="off"`.
 
+## Where a record is edited
+Pick by what the page is for, not by habit:
+- **From a list** → the detail pane (the list stays as context; see Listings).
+- **On the record's own settings page** → the page *is* the editor: an always-editable form (`FormProjectEdit inline`) with **Save and Reset disabled until something changed**. No view/edit toggle (it renders the same data twice and shifts the layout when it flips), no pane or modal on top of a page that already shows the same fields. Read-only facts (created date) go in the section description.
+- **A single value** that is read far more than edited (a title, a status) may toggle to an input in place; a whole record never does.
+- **No edit modals.** A modal is for a decision (confirm), not for a form.
+
 ## Destructive actions
 Confirm with `useConfirm({ expected, noun })` (type-to-confirm); toast the outcome; delete a parent's children first when the data layer does not cascade.
 
