@@ -29,8 +29,8 @@ const columns: TableColumn<Person>[] = [
   <AppPageBase>
     <div class="space-y-3 overflow-auto p-2">
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <AppStatCard label="Total rows" :value="result.totalCount" icon="i-lucide-users" />
-        <AppStatCard label="Selected" :value="Object.keys(selected).length" icon="i-lucide-check-square" />
+        <AppCardStat label="Total rows" :value="result.totalCount" icon="i-lucide-users" />
+        <AppCardStat label="Selected" :value="Object.keys(selected).length" icon="i-lucide-check-square" />
       </div>
 
       <div class="flex flex-wrap items-center gap-2 text-sm">

@@ -54,7 +54,7 @@ const tabs = [
       </AppSection>
       <AppSection title="Properties" flush>
         <AppPropertyList>
-          <AppProperty label="Status"><StatusBadge status="active" /></AppProperty>
+          <AppProperty label="Status"><BadgeStatus status="active" /></AppProperty>
           <AppProperty label="Owner" value="Ada" />
           <AppProperty label="Due" :value="null" />
         </AppPropertyList>

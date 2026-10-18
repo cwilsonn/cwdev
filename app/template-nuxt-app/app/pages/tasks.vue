@@ -27,12 +27,13 @@ const statusFilter = computed<Task['status'][]>({
 const projectList = projects.getAll({ orderBy: { name: 'asc' } })
 const projectName = computed(() => new Map((projectList.data.value ?? []).map(p => [p.id, p.name])))
 
-// ---- row actions: edit in a modal, delete behind a confirm ---------------------------------------
-const editing = ref<Task | null>(null)
-const editOpen = computed({ get: () => !!editing.value, set: (v) => { if (!v) editing.value = null } })
+// ---- the open task (URL: ?task=<id>); a row click opens it in the detail pane ---------------------------------
+const detail = useDetailSelection<Task>({ param: 'task', load: id => tasks.getOne(id) })
+const open = computed(() => detail.shown.value?.record ?? null)
+const fullPage = (t: Task) => `/projects/${t.projectId}/tasks/${t.id}`
 const rowActions = (t: Task) => [
-  { label: 'Edit', icon: 'i-lucide-pencil', exposed: true, onSelect: () => { editing.value = t } },
-  { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: () => { void askDelete(t) } },
+  { label: 'Open', icon: 'i-lucide-arrow-up-right', to: fullPage(t) },
+  { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: async () => { if (await askDelete(t) && detail.selectedId.value === t.id) detail.close() } },
 ]
 
 async function copyLink() {
@@ -52,8 +53,15 @@ const columns: TableColumn<Task>[] = [
 </script>
 
 <template>
-  <AppPageBase :actions="[{ label: 'Copy link', icon: 'i-lucide-link', color: 'neutral', variant: 'outline', onSelect: copyLink }]">
-    <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-2">
+  <AppPageBase
+    flush
+    :actions="[{ label: 'Copy link', icon: 'i-lucide-link', color: 'neutral', variant: 'outline', onSelect: copyLink }]"
+    :detail-open="detail.open.value"
+    detail-title="Task"
+    :detail-to="detail.selectedId.value && open?.id === detail.selectedId.value ? fullPage(open) : undefined"
+    @close-detail="detail.close"
+  >
+    <div class="min-w-0 flex-1 overflow-auto p-4 sm:p-6">
       <AppTable
         v-model:list-options="options"
         :data="list.data.value?.items ?? []"
@@ -62,18 +70,20 @@ const columns: TableColumn<Task>[] = [
         :loading="list.isPending.value"
         :error="list.error.value?.message"
         row-id="id"
+        :selected-row-id="detail.selectedId.value"
         searchable
         search-placeholder="Search title or notes…"
         bordered
+        @select="(_e: Event, row: { original: Task }) => detail.select(row.original)"
       >
         <template #toolbar>
           <USelectMenu v-model="statusFilter" :items="[...TASK_STATUSES]" multiple placeholder="Status" class="w-40" data-testid="task-status-filter" />
         </template>
         <template #title-cell="{ row }">
-          <NuxtLink :to="`/projects/${row.original.projectId}?task=${row.original.id}`" class="font-medium hover:underline">{{ row.original.title }}</NuxtLink>
+          <NuxtLink :to="fullPage(row.original)" class="font-medium hover:underline">{{ row.original.title }}</NuxtLink>
         </template>
         <template #project-cell="{ row }">{{ projectName.get(row.original.projectId) ?? row.original.projectId }}</template>
-        <template #status-cell="{ row }"><StatusBadge :status="row.original.status" /></template>
+        <template #status-cell="{ row }"><BadgeStatus :status="row.original.status" /></template>
         <template #priority-cell="{ row }">{{ PRIORITY_LABELS[row.original.priority] }}</template>
         <template #assignee-cell="{ row }">{{ row.original.assignee ? `${row.original.assignee.name} · ${row.original.assignee.team}` : '—' }}</template>
         <template #due-cell="{ row }">
@@ -83,10 +93,8 @@ const columns: TableColumn<Task>[] = [
       </AppTable>
     </div>
 
-    <UModal v-model:open="editOpen" title="Edit task" description="Changes are saved to the task list.">
-      <template #body>
-        <TaskEditor v-if="editing" :key="editing.id" :task="editing" :project-id="editing.projectId" bare @saved="editing = null" @deleted="editing = null" />
-      </template>
-    </UModal>
+    <template #detail>
+      <FormTaskEdit v-if="open" :key="detail.shownKey.value!" :task="open" :project-id="open.projectId" bare @saved="detail.close" @deleted="detail.close" @close="detail.close" />
+    </template>
   </AppPageBase>
 </template>

@@ -50,7 +50,7 @@ const columns: TableColumn<Task>[] = [
         <USelectMenu v-model="statusFilter" :items="[...TASK_STATUSES]" multiple placeholder="Status" class="w-36" data-testid="task-status-filter" />
       </template>
       <template #title-cell="{ row }"><span class="font-medium">{{ row.original.title }}</span></template>
-      <template #status-cell="{ row }"><StatusBadge :status="row.original.status" /></template>
+      <template #status-cell="{ row }"><BadgeStatus :status="row.original.status" /></template>
       <template #priority-cell="{ row }">{{ PRIORITY_LABELS[row.original.priority] }}</template>
       <template #assignee-cell="{ row }">{{ row.original.assignee?.name ?? '—' }}</template>
       <template #due-cell="{ row }">

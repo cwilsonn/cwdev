@@ -26,7 +26,7 @@ const formOpen = ref(false)
       <AppSection title="Details" flush>
         <AppPropertyList>
           <AppProperty label="Name" :value="project.data.value.name" />
-          <AppProperty label="Status"><StatusBadge :status="project.data.value.status" /></AppProperty>
+          <AppProperty label="Status"><BadgeStatus :status="project.data.value.status" /></AppProperty>
           <AppProperty label="Owner" :value="project.data.value.owner" />
           <AppProperty label="Due" :value="project.data.value.due" />
           <AppProperty label="Created" :value="project.data.value.createdAt" />
@@ -37,10 +37,6 @@ const formOpen = ref(false)
         <UButton label="Delete project" icon="i-lucide-trash-2" color="error" variant="soft" @click="async () => { if (await askDelete(project.data.value!)) await navigateTo('/projects') }" />
       </AppSection>
     </AppPageContent>
-    <UModal v-model:open="formOpen" title="Edit project" description="Name, status, owner and due date">
-      <template #body>
-        <ProjectEditor :project="project.data.value ?? null" @saved="formOpen = false" @deleted="navigateTo('/projects')" />
-      </template>
-    </UModal>
+    <FormProjectEditModal v-model:open="formOpen" :project="project.data.value ?? null" @deleted="navigateTo('/projects')" />
   </AppPageBase>
 </template>

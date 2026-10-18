@@ -35,11 +35,11 @@ const toList = () => navigateTo(back)
     <AppPageContent v-if="current" width="lg">
       <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
         <AppSection title="Task" flush>
-          <TaskEditor bare :task="current" :project-id="id" @deleted="toList" />
+          <FormTaskEdit bare :task="current" :project-id="id" @deleted="toList" />
         </AppSection>
         <AppSection title="Details" flush>
           <AppPropertyList>
-            <AppProperty label="Status"><StatusBadge :status="current.status" /></AppProperty>
+            <AppProperty label="Status"><BadgeStatus :status="current.status" /></AppProperty>
             <AppProperty label="Project" :value="project.data.value?.name ?? id" />
             <AppProperty label="Created" :value="current.createdAt" />
             <AppProperty label="ID"><span class="font-mono text-xs">{{ current.id }}</span></AppProperty>

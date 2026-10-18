@@ -30,7 +30,7 @@ async function promiseType() {
       </ul>
     </div>
 
-    <AppConfirmDialog v-model:open="confirmOpen" title="Delete row?" message="This cannot be undone." confirm-label="Delete" @confirm="note('declarative confirm -> true'); confirmOpen = false" @cancel="note('declarative confirm -> false')" />
-    <AppConfirmDialog v-model:open="typeOpen" expected="orders" noun="table" @confirm="note('declarative type-to-confirm -> true'); typeOpen = false" />
+    <AppDialogConfirm v-model:open="confirmOpen" title="Delete row?" message="This cannot be undone." confirm-label="Delete" @confirm="note('declarative confirm -> true'); confirmOpen = false" @cancel="note('declarative confirm -> false')" />
+    <AppDialogConfirm v-model:open="typeOpen" expected="orders" noun="table" @confirm="note('declarative type-to-confirm -> true'); typeOpen = false" />
   </AppPageBase>
 </template>

@@ -31,11 +31,11 @@ const columns: TableColumn<Task>[] = [
   <AppPageBase flush :loading="projectCount.isPending.value" :error="projectCount.error.value?.message ?? null">
     <AppPageContent>
       <div class="grid grid-cols-2 gap-4 lg:grid-cols-5" data-testid="stats">
-        <AppStatCard label="Projects" :value="projectCount.data.value?.totalCount ?? 0" icon="i-lucide-folder-kanban" to="/projects" />
-        <AppStatCard label="Active projects" :value="activeProjects.data.value?.totalCount ?? 0" icon="i-lucide-activity" to="/projects" />
-        <AppStatCard label="Open tasks" :value="openTasks.data.value?.totalCount ?? 0" icon="i-lucide-list-checks" to="/tasks" />
-        <AppStatCard label="Overdue" :value="overdue.data.value?.totalCount ?? 0" icon="i-lucide-alarm-clock" to="/tasks" />
-        <AppStatCard label="Urgent" :value="urgent.data.value?.totalCount ?? 0" icon="i-lucide-flame" to="/tasks" />
+        <AppCardStat label="Projects" :value="projectCount.data.value?.totalCount ?? 0" icon="i-lucide-folder-kanban" to="/projects" />
+        <AppCardStat label="Active projects" :value="activeProjects.data.value?.totalCount ?? 0" icon="i-lucide-activity" to="/projects" />
+        <AppCardStat label="Open tasks" :value="openTasks.data.value?.totalCount ?? 0" icon="i-lucide-list-checks" to="/tasks" />
+        <AppCardStat label="Overdue" :value="overdue.data.value?.totalCount ?? 0" icon="i-lucide-alarm-clock" to="/tasks" />
+        <AppCardStat label="Urgent" :value="urgent.data.value?.totalCount ?? 0" icon="i-lucide-flame" to="/tasks" />
       </div>
 
       <AppSection title="Recently created tasks" flush>
@@ -46,7 +46,7 @@ const columns: TableColumn<Task>[] = [
           <template #project-cell="{ row }">
             <NuxtLink :to="`/projects/${row.original.projectId}`" class="hover:underline">{{ projectName.get(row.original.projectId) ?? row.original.projectId }}</NuxtLink>
           </template>
-          <template #status-cell="{ row }"><StatusBadge :status="row.original.status" /></template>
+          <template #status-cell="{ row }"><BadgeStatus :status="row.original.status" /></template>
           <template #priority-cell="{ row }">{{ PRIORITY_LABELS[row.original.priority] }}</template>
           <template #due-cell="{ row }"><span :class="row.original.due && row.original.due < today && row.original.status !== 'done' ? 'text-error' : ''">{{ row.original.due ?? '—' }}</span></template>
         </AppTable>

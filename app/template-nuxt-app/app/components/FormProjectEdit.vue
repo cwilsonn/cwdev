@@ -34,7 +34,7 @@ async function onDelete() {
 </script>
 
 <template>
-  <UForm :schema="projectSchema" :state="state" class="flex h-full flex-col gap-4 overflow-auto p-4" data-testid="project-editor" @submit="onSubmit">
+  <UForm :schema="projectSchema" :state="state" class="flex h-full flex-col gap-4 overflow-auto p-4" data-testid="form-project-edit" @submit="onSubmit">
     <UFormField label="Name" name="name" required>
       <UInput v-model="state.name" class="w-full" data-1p-ignore autocomplete="off" />
     </UFormField>

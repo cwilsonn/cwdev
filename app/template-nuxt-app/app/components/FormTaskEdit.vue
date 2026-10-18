@@ -45,7 +45,7 @@ async function onDelete() {
 </script>
 
 <template>
-  <UForm :schema="taskSchema" :state="state" class="flex h-full flex-col gap-4 overflow-auto p-4" data-testid="task-editor" @submit="onSubmit">
+  <UForm :schema="taskSchema" :state="state" class="flex h-full flex-col gap-4 overflow-auto p-4" data-testid="form-task-edit" @submit="onSubmit">
     <div v-if="!bare" class="flex items-center justify-between gap-2">
       <h2 class="truncate text-base font-semibold">{{ task ? 'Edit task' : 'New task' }}</h2>
       <div class="flex items-center gap-1">

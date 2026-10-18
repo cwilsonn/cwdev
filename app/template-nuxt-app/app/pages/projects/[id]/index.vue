@@ -38,16 +38,16 @@ const detail = useDetailSelection<Task>({ param: 'task', load: taskId => tasks.g
   >
     <!-- Overriding the slot: extra content next to the default cluster. -->
     <template #actions="{ actions }">
-      <StatusBadge v-if="project.data.value" :status="project.data.value.status" />
+      <BadgeStatus v-if="project.data.value" :status="project.data.value.status" />
       <AppActions :actions="actions" fold-below="md" />
     </template>
 
     <div class="min-w-0 flex-1 overflow-auto p-4 sm:p-6">
-      <TaskList v-model:options="options" :data="list.data.value?.items ?? []" :total="list.data.value?.totalCount ?? 0" :loading="list.isPending.value" :error="list.error.value?.message" :selected-id="detail.selectedId.value" @select="detail.select" />
+      <TableTask v-model:options="options" :data="list.data.value?.items ?? []" :total="list.data.value?.totalCount ?? 0" :loading="list.isPending.value" :error="list.error.value?.message" :selected-id="detail.selectedId.value" @select="detail.select" />
     </div>
 
     <template #detail>
-      <TaskEditor v-if="detail.shown.value" bare :key="detail.shownKey.value!" :task="detail.shown.value.record" :project-id="id" @saved="detail.close" @deleted="detail.close" @close="detail.close" />
+      <FormTaskEdit v-if="detail.shown.value" bare :key="detail.shownKey.value!" :task="detail.shown.value.record" :project-id="id" @saved="detail.close" @deleted="detail.close" @close="detail.close" />
     </template>
   </AppPageBase>
 </template>

@@ -80,7 +80,7 @@ const columns: TableColumn<Task>[] = [
           <UButton v-for="p in presets" :key="p.label" :label="p.label" :icon="p.icon" size="xs" color="neutral" variant="subtle" :data-preset="p.label" @click="applyPreset(p)" />
           <UButton label="Clear" icon="i-lucide-eraser" size="xs" color="neutral" variant="ghost" data-testid="clear-all" @click="clearAll" />
         </div>
-        <TaskFilterBuilder v-model:where="where" :fields="fields" />
+        <FormTaskFilter v-model:where="where" :fields="fields" />
       </AppSection>
 
       <AppTable
@@ -99,7 +99,7 @@ const columns: TableColumn<Task>[] = [
           <NuxtLink :to="`/projects/${row.original.projectId}?task=${row.original.id}`" class="font-medium hover:underline">{{ row.original.title }}</NuxtLink>
         </template>
         <template #project-cell="{ row }">{{ projectName.get(row.original.projectId) ?? row.original.projectId }}</template>
-        <template #status-cell="{ row }"><StatusBadge :status="row.original.status" /></template>
+        <template #status-cell="{ row }"><BadgeStatus :status="row.original.status" /></template>
         <template #priority-cell="{ row }">{{ PRIORITY_LABELS[row.original.priority] }}</template>
         <template #assignee-cell="{ row }">{{ row.original.assignee ? `${row.original.assignee.name} · ${row.original.assignee.team}` : '—' }}</template>
         <template #due-cell="{ row }">

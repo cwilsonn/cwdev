@@ -88,7 +88,7 @@ const rowActions = (p: Project) => [
         searchable
         search-placeholder="Search name or owner…"
         bordered
-        @select="(_e: Event, row: { original: Project }) => detail.select(row.original)"
+        @select="(_e: Event, row: { original: Project }) => navigateTo(`/projects/${row.original.id}`)"
       >
         <template #toolbar>
           <USelectMenu v-model="statusFilter" :items="[...PROJECT_STATUSES]" multiple placeholder="Status" class="w-40" data-testid="status-filter" />
@@ -97,7 +97,7 @@ const rowActions = (p: Project) => [
         <template #name-cell="{ row }">
           <NuxtLink :to="`/projects/${row.original.id}`" class="font-medium hover:underline">{{ row.original.name }}</NuxtLink>
         </template>
-        <template #status-cell="{ row }"><StatusBadge :status="row.original.status" /></template>
+        <template #status-cell="{ row }"><BadgeStatus :status="row.original.status" /></template>
         <template #due-cell="{ row }"><span :class="row.original.due && row.original.due < today && row.original.status !== 'done' ? 'text-error' : ''">{{ row.original.due ?? '—' }}</span></template>
         <template #open-cell="{ row }">{{ openCount.get(row.original.id) ?? 0 }}</template>
         <template #actions-cell="{ row }">
@@ -107,7 +107,7 @@ const rowActions = (p: Project) => [
     </div>
 
     <template #detail>
-      <ProjectEditor v-if="detail.shown.value" :key="detail.shownKey.value!" :project="detail.shown.value.record" @saved="detail.close" @deleted="detail.close" />
+      <FormProjectEdit v-if="detail.shown.value" :key="detail.shownKey.value!" :project="detail.shown.value.record" @saved="detail.close" @deleted="detail.close" />
     </template>
   </AppPageBase>
 </template>
