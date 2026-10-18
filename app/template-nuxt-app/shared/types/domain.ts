@@ -1,6 +1,8 @@
 import { z } from 'zod'
 
 export const PROJECT_STATUSES = ['planned', 'active', 'paused', 'done'] as const
+/** Colours a project can carry (the demo does not render it yet; it is an editable property). */
+export const PROJECT_COLORS = ['orange', 'sky', 'emerald', 'violet', 'rose', 'amber'] as const
 export const TASK_STATUSES = ['todo', 'doing', 'review', 'done'] as const
 /** 1 = low ... 4 = urgent. */
 export const PRIORITIES = [1, 2, 3, 4] as const
