@@ -1,5 +1,5 @@
 import type { ButtonProps } from '@nuxt/ui'
-import AppConfirmOverlay from '../components/AppConfirmOverlay.vue'
+import AppDialogConfirmOverlay from '../components/AppDialogConfirmOverlay.vue'
 
 export interface ConfirmOptions {
   title?: string
@@ -21,12 +21,12 @@ export interface ConfirmOptions {
  *   if (await confirm({ expected: project.name, noun: 'project', description: 'Its tasks are deleted too.' })) { ... }
  *
  * Needs `<UApp>` (the overlay provider). For dialogs that carry state of their own (a loading flag, a form body),
- * mount `AppConfirmDialog` with `v-model:open` instead.
+ * mount `AppDialogConfirm` with `v-model:open` instead.
  */
 export function useConfirm() {
   const overlay = useOverlay()
   return async function confirm(options: ConfirmOptions = {}): Promise<boolean> {
-    const modal = overlay.create(AppConfirmOverlay, { props: options })
+    const modal = overlay.create(AppDialogConfirmOverlay, { props: options })
     return (await modal.open().result) === true
   }
 }

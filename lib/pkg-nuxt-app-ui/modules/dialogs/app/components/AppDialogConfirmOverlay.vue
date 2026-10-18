@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ConfirmOptions } from '../composables/useConfirm'
 
-/** Overlay body for `useConfirm()`; do not place it in a template (use AppConfirmDialog for that). */
+/** Overlay body for `useConfirm()`; do not place it in a template (use AppDialogConfirm for that). */
 const props = defineProps<ConfirmOptions>()
 const emit = defineEmits<{ close: [confirmed: boolean] }>()
 
@@ -10,7 +10,7 @@ watch(open, (v) => { if (!v) emit('close', false) })
 </script>
 
 <template>
-  <AppConfirmDialog
+  <AppDialogConfirm
     v-model:open="open"
     :title="props.title"
     :message="props.description"
