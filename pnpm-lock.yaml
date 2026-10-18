@@ -89,9 +89,6 @@ importers:
       '@cw/pkg-ts-core':
         specifier: workspace:*
         version: link:../../lib/pkg-ts-core
-      '@cw/pkg-ts-drizzle':
-        specifier: workspace:*
-        version: link:../../lib/pkg-ts-drizzle
       '@cw/pkg-ts-local':
         specifier: workspace:*
         version: link:../../lib/pkg-ts-local
