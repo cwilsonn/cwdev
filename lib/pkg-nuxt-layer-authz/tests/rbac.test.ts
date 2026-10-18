@@ -2,16 +2,18 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   DEFAULT_ROLE,
-  NO_PERMISSIONS,
   OPERATIONS,
+  SIGNED_OUT_PERMISSIONS,
   SUPERADMIN_ROLE,
   SYSTEM_DOMAINS,
-  isPermissionRequest,
-  resolvedHasPermission,
+  decideAccess,
+  effectiveRoleName,
+  isPermissionTuple,
+  hasPermission,
+  isSuperadminRole,
   roleHasPermission,
-  shellAllows,
-  type ResolvedPermissions,
   type RoleWithPermissions,
+  type UserPermissions,
 } from '../src/rbac.ts'
 
 const editor: RoleWithPermissions = {
@@ -23,14 +25,14 @@ const editor: RoleWithPermissions = {
 // Empty on purpose: the bypass must not depend on stored permissions.
 const superadmin: RoleWithPermissions = { id: '2', name: SUPERADMIN_ROLE, description: null, permissions: [] }
 
-const editorResolved: ResolvedPermissions = { role: 'editor', isSuperadmin: false, permissions: editor.permissions }
-const superResolved: ResolvedPermissions = { role: SUPERADMIN_ROLE, isSuperadmin: true, permissions: [] }
+const editorUser: UserPermissions = { role: 'editor', isSuperadmin: false, permissions: editor.permissions }
+const superadminUser: UserPermissions = { role: SUPERADMIN_ROLE, isSuperadmin: true, permissions: [] }
 
 describe('roleHasPermission', () => {
   it('grants an exact (domain, operation) match', () => assert.equal(roleHasPermission(editor, 'users', 'view'), true))
   it('denies an operation the role lacks', () => assert.equal(roleHasPermission(editor, 'users', 'delete'), false))
   it('denies an unknown domain', () => assert.equal(roleHasPermission(editor, 'billing', 'view'), false))
-  it('does not match across domains or operations', () => assert.equal(roleHasPermission(editor, 'roles', 'users'), false))
+  it('does not match a swapped domain and operation', () => assert.equal(roleHasPermission(editor, 'view', 'users'), false))
   it('lets the superadmin role do anything, even with no stored permissions', () => {
     assert.equal(roleHasPermission(superadmin, 'billing', 'delete'), true)
   })
@@ -40,39 +42,82 @@ describe('roleHasPermission', () => {
   })
 })
 
-describe('resolvedHasPermission (client side of the same rule)', () => {
-  it('agrees with roleHasPermission for the editor', () => {
+describe('hasPermission (the browser side of the same rule, and what the shell asks)', () => {
+  it('agrees with roleHasPermission for the editor on every system domain and operation', () => {
     for (const domain of [...SYSTEM_DOMAINS, 'billing']) {
-      for (const op of OPERATIONS) {
-        assert.equal(resolvedHasPermission(editorResolved, domain, op), roleHasPermission(editor, domain, op), `${domain}:${op}`)
+      for (const operation of OPERATIONS) {
+        assert.equal(hasPermission(editorUser, { domain, operation }), roleHasPermission(editor, domain, operation), `${domain}:${operation}`)
       }
     }
   })
-  it('agrees for the superadmin', () => assert.equal(resolvedHasPermission(superResolved, 'billing', 'delete'), roleHasPermission(superadmin, 'billing', 'delete')))
-  it('grants nothing to nobody', () => {
-    assert.equal(resolvedHasPermission(NO_PERMISSIONS, 'users', 'view'), false)
-    assert.equal(resolvedHasPermission(null, 'users', 'view'), false)
+  it('agrees for the superadmin', () => {
+    assert.equal(hasPermission(superadminUser, { domain: 'billing', operation: 'delete' }), roleHasPermission(superadmin, 'billing', 'delete'))
   })
-})
-
-describe('shellAllows', () => {
-  it('allows an unguarded item', () => assert.equal(shellAllows(NO_PERMISSIONS), true))
-  it('checks a (domain, operation) pair', () => {
-    assert.equal(shellAllows(editorResolved, { domain: 'users', operation: 'view' }), true)
-    assert.equal(shellAllows(editorResolved, { domain: 'users', operation: 'delete' }), false)
+  it('grants nothing to nobody', () => {
+    assert.equal(hasPermission(SIGNED_OUT_PERMISSIONS, { domain: 'users', operation: 'view' }), false)
+    assert.equal(hasPermission(null, { domain: 'users', operation: 'view' }), false)
+  })
+  it('is true when nothing is required, even for nobody', () => {
+    assert.equal(hasPermission(SIGNED_OUT_PERMISSIONS), true)
+    assert.equal(hasPermission(null), true)
   })
   it('denies what is not a pair, even for the superadmin', () => {
-    assert.equal(shellAllows(superResolved, 'secret'), false)
-    assert.equal(shellAllows(superResolved, null), false)
-    assert.equal(shellAllows(superResolved, { domain: 'users' }), false)
-    assert.equal(shellAllows(superResolved, 42), false)
+    assert.equal(hasPermission(superadminUser, 'secret'), false)
+    assert.equal(hasPermission(superadminUser, null), false)
+    assert.equal(hasPermission(superadminUser, { domain: 'users' }), false)
+    assert.equal(hasPermission(superadminUser, 42), false)
   })
 })
 
-describe('constants', () => {
-  it('keeps the model stable', () => {
-    assert.equal(isPermissionRequest({ domain: 'a', operation: 'b' }), true)
-    assert.deepEqual([...OPERATIONS], ['view', 'create', 'edit', 'delete'])
-    assert.equal(DEFAULT_ROLE, 'user')
+describe('role names', () => {
+  it('falls back to the default role when none is assigned', () => {
+    assert.equal(effectiveRoleName(undefined), DEFAULT_ROLE)
+    assert.equal(effectiveRoleName(null), DEFAULT_ROLE)
+    assert.equal(effectiveRoleName(''), DEFAULT_ROLE)
+    assert.equal(effectiveRoleName('editor'), 'editor')
+  })
+  it('knows the superadmin role', () => {
+    assert.equal(isSuperadminRole(SUPERADMIN_ROLE), true)
+    assert.equal(isSuperadminRole('editor'), false)
+    assert.equal(isSuperadminRole(null), false)
+  })
+  it('does not give a signed-out visitor the default role', () => assert.equal(SIGNED_OUT_PERMISSIONS.role, null))
+})
+
+describe('isPermissionTuple', () => {
+  it('accepts a pair and rejects the rest', () => {
+    assert.equal(isPermissionTuple({ domain: 'a', operation: 'b' }), true)
+    assert.equal(isPermissionTuple({ domain: 'a' }), false)
+    assert.equal(isPermissionTuple('a:b'), false)
+    assert.equal(isPermissionTuple(null), false)
+  })
+})
+
+describe('decideAccess (what requirePermission enforces)', () => {
+  const roles: Record<string, RoleWithPermissions> = { editor }
+  const loaded: string[] = []
+  const loadRole = async (name: string) => { loaded.push(name); return roles[name] ?? null }
+
+  it('answers 401 when nobody is signed in, without loading a role', async () => {
+    loaded.length = 0
+    assert.deepEqual(await decideAccess(null, 'users', 'view', loadRole), { allowed: false, status: 401, message: 'Unauthorized' })
+    assert.deepEqual(loaded, [])
+  })
+  it('allows a role that has the permission', async () => {
+    assert.deepEqual(await decideAccess({ role: 'editor' }, 'users', 'view', loadRole), { allowed: true })
+  })
+  it('answers 403 naming the missing permission', async () => {
+    assert.deepEqual(await decideAccess({ role: 'editor' }, 'users', 'delete', loadRole), { allowed: false, status: 403, message: 'Forbidden: missing users:delete permission' })
+  })
+  it('answers 403 for a role that has no row, and for a user with no role (the default role has none either)', async () => {
+    assert.equal((await decideAccess({ role: 'ghost' }, 'users', 'view', loadRole)).allowed, false)
+    loaded.length = 0
+    assert.equal((await decideAccess({ role: null }, 'users', 'view', loadRole)).allowed, false)
+    assert.deepEqual(loaded, [DEFAULT_ROLE])
+  })
+  it('lets the superadmin through without a lookup', async () => {
+    loaded.length = 0
+    assert.deepEqual(await decideAccess({ role: SUPERADMIN_ROLE }, 'billing', 'delete', loadRole), { allowed: true })
+    assert.deepEqual(loaded, [])
   })
 })

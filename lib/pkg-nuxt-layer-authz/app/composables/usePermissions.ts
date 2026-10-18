@@ -1,26 +1,41 @@
-import { NO_PERMISSIONS, resolvedHasPermission, type Operation, type ResolvedPermissions } from '../../src/rbac'
+import { SIGNED_OUT_PERMISSIONS, hasPermission, type Domain, type Operation, type UserPermissions } from '../../src/rbac'
 
-const KEY = 'authz:me'
+// Shared by the plugin, `usePermissions` and `refreshPermissions`. `loaded` rides the SSR payload, so the
+// browser knows whether the server already answered and only fetches when it did not (SPA, `ssr: false` routes).
+const useUserPermissionsState = () => useState<UserPermissions>('authz:user-permissions', () => SIGNED_OUT_PERMISSIONS)
+export const usePermissionsLoaded = () => useState<boolean>('authz:loaded', () => false)
 
-/** The signed-in user's resolved permissions (own slice only), filled by the plugin and by `refreshPermissions`. */
+/** The signed-in user's permissions (own slice only), with `can(domain, operation)` to check one. */
 export function usePermissions() {
-  const me = useState<ResolvedPermissions>(KEY, () => NO_PERMISSIONS)
-  const role = computed(() => me.value.role)
-  const isSuperadmin = computed(() => me.value.isSuperadmin)
+  const permissions = useUserPermissionsState()
+  const role = computed(() => permissions.value.role)
+  const isSuperadmin = computed(() => permissions.value.isSuperadmin)
   /** Mirrors the server's `roleHasPermission`: superadmin short-circuits, otherwise an exact match. */
-  function can(domain: string, operation: Operation | (string & {})): boolean {
-    return resolvedHasPermission(me.value, domain, operation)
+  function can(domain: Domain, operation: Operation | (string & {})): boolean {
+    return hasPermission(permissions.value, { domain, operation })
   }
-  return { me, role, isSuperadmin, can }
+  return { permissions, role, isSuperadmin, can }
 }
 
-/** Re-read the current user's permissions (after sign-in, sign-out or a role change). Signed out = no permissions. */
+/**
+ * Re-read the signed-in user's permissions (after sign-in, sign-out or a role change). A 401 means signed
+ * out and resolves to no permissions. Any other failure keeps what is there, is logged, and leaves
+ * `loaded` false so the browser tries again instead of treating an outage as "signed out".
+ */
 export async function refreshPermissions() {
-  const me = useState<ResolvedPermissions>(KEY, () => NO_PERMISSIONS)
+  const permissions = useUserPermissionsState()
+  const loaded = usePermissionsLoaded()
   try {
-    me.value = await useRequestFetch()<ResolvedPermissions>('/api/me/permissions')
+    permissions.value = await useRequestFetch()<UserPermissions>('/api/me/permissions')
+    loaded.value = true
   }
-  catch {
-    me.value = NO_PERMISSIONS
+  catch (error) {
+    if ((error as { statusCode?: number }).statusCode === 401) {
+      permissions.value = SIGNED_OUT_PERMISSIONS
+      loaded.value = true
+    }
+    else {
+      console.error('[authz] could not load the current user\'s permissions', error)
+    }
   }
 }

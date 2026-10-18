@@ -1,5 +1,5 @@
 import type { H3Event } from 'h3'
-import { DEFAULT_ROLE, SUPERADMIN_ROLE, roleHasPermission } from '../../src/rbac'
+import { decideAccess, effectiveRoleName, type Domain, type Operation } from '../../src/rbac'
 
 /**
  * The session contract between authn and authz: the authn layer sets `event.context.auth` for a signed-in
@@ -24,20 +24,16 @@ export function requireSessionUser(event: H3Event): AuthContext['user'] {
 
 /** Role name of the signed-in user (`DEFAULT_ROLE` when none is assigned), or a 401. */
 export function requireRoleName(event: H3Event): string {
-  return requireSessionUser(event).role || DEFAULT_ROLE
+  return effectiveRoleName(requireSessionUser(event).role)
 }
 
 /**
  * Require that the signed-in user's role grants `operation` on `domain`: 401 when nobody is signed in, 403
- * otherwise. The superadmin role skips the lookup. Returns the user so handlers can chain on it.
+ * when the role lacks it. Returns the user so handlers can chain on it.
  */
-export async function requirePermission(event: H3Event, domain: string, operation: string) {
-  const user = requireSessionUser(event)
-  const roleName = user.role || DEFAULT_ROLE
-  if (roleName === SUPERADMIN_ROLE) return user
-  const found = await getRoleByName(roleName)
-  if (!roleHasPermission(found, domain, operation)) {
-    throw createError({ statusCode: 403, statusMessage: `Forbidden: missing ${domain}:${operation} permission` })
-  }
-  return user
+export async function requirePermission(event: H3Event, domain: Domain, operation: Operation | (string & {})) {
+  const user = event.context.auth?.user
+  const decision = await decideAccess(user, domain, operation, findRoleWithPermissions)
+  if (!decision.allowed) throw createError({ statusCode: decision.status, statusMessage: decision.message })
+  return user!
 }
