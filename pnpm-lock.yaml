@@ -235,6 +235,8 @@ importers:
         specifier: catalog:tooling
         version: 5.9.3
 
+  lib/pkg-standards: {}
+
   lib/pkg-ts-core:
     dependencies:
       qs:
