@@ -21,7 +21,6 @@
     "@cw/pkg-nuxt-layer-authz": "workspace:*",
     "@cw/pkg-nuxt-layer-db": "workspace:*",
     "@cw/pkg-ts-core": "workspace:*",
-    "@cw/pkg-ts-drizzle": "workspace:*",
     "@cw/pkg-ts-local": "workspace:*",
     "@cw/pkg-ts-web": "workspace:*",
     "@electric-sql/pglite": "catalog:data",

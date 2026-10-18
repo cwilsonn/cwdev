@@ -5,7 +5,7 @@ import { PRIORITY_LABELS, TASK_STATUSES, type Task } from '#shared/types/domain'
 
 /** Tasks as a list-mode AppTable with a status filter; used by the project page, whose detail pane shows the selected one. */
 const options = defineModel<ListOptions<Task, any>>('options', { required: true })
-defineProps<{ data: Task[], total: number, loading?: boolean, error?: string, selectedId?: string | null, showProject?: boolean }>()
+defineProps<{ data: Task[], total: number, loading?: boolean, error?: string, selectedId?: string | null }>()
 const emit = defineEmits<{ select: [Task] }>()
 
 const today = new Date().toISOString().slice(0, 10)

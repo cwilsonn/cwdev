@@ -35,9 +35,6 @@ export const OPERATORS: Record<FieldType, OperatorChoice[]> = {
   ],
 }
 
-export const operatorLabel = (type: FieldType, op: string): string =>
-  OPERATORS[type].find(o => o.op === normalizeOperator(op))?.label ?? op
-
 /** Plain-language summary of a rule, for chips and the "what am I looking at" line. */
 export function describeRule(fields: FilterField[], rule: FilterRule): string {
   const field = fields.find(f => f.key === rule.field)

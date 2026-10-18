@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import type { Task } from '#shared/types/domain'
-
 // The full-page view of one task (the project page shows the same editor in a docked pane).
 definePageMeta({ key: route => `task-${route.params.id}-${route.params.taskId}` })
 

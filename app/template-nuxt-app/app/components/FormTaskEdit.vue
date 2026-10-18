@@ -21,9 +21,6 @@ const assigneeName = computed({
   set: (name: string) => { state.assignee = PEOPLE.find(p => p.name === name) ?? null },
 })
 
-// Native date inputs speak '' for "no date"; the model speaks null.
-const dueModel = computed({ get: () => state.due ?? '', set: (v: string) => { state.due = v || null } })
-
 const tasks = useTasks()
 const toast = useToast()
 
