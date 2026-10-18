@@ -1,20 +1,36 @@
 {
   "name": "@cw/pkg-nuxt-layer-authz",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "version": "0.0.0",
+  "description": "Nuxt layer: RBAC (roles and (domain, operation) permissions), server guards, and the permission resolver the app shell consumes",
+  "type": "module",
+  "main": "./nuxt.config.ts",
+  "exports": {
+    ".": "./nuxt.config.ts",
+    "./rbac": "./src/rbac.ts",
+    "./nuxt.config.ts": "./nuxt.config.ts"
+  },
+  "files": [
+    "app",
+    "server",
+    "src",
+    "nuxt.config.ts",
+    "README.md"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --import tsx --test \"tests/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "^11.22.0",
-      "onFail": "download"
-    }
+  "peerDependencies": {
+    "@cw/pkg-nuxt-layer-db": "*",
+    "drizzle-orm": ">=0.44.0 <1",
+    "nuxt": ">=4.4.0 <5"
   },
-  "type": "module"
+  "devDependencies": {
+    "@cw/pkg-nuxt-layer-db": "workspace:*",
+    "@types/node": "catalog:tooling",
+    "drizzle-orm": "catalog:data",
+    "nuxt": "catalog:nuxt",
+    "tsx": "catalog:tooling",
+    "typescript": "catalog:tooling"
+  }
 }
