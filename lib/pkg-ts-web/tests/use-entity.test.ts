@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import { applyListOptions, type ListOptions, type ListResponse } from '@cw/pkg-ts-core'
 import { describe, expect, it, vi } from 'vitest'
 import { createApi, FetchHttpClient, RestApiService, useEntity, useRestResource, type EntityClient } from '../src/index.ts'
-import { fakeFetch, json, withApp } from './helpers.ts'
+import { json, withApp } from './helpers.ts'
 
 interface Item { id: string, name: string, role: string }
 
@@ -155,7 +155,7 @@ describe('server rendering option', () => {
 describe('useRestResource', () => {
   it('lists through the registered api service and refetches after a mutation', async () => {
     let rows = [{ id: '1', name: 'A', role: 'user' }]
-    const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
+    const fetchImpl = (async (_url: string | URL | Request, init?: RequestInit) => {
       const method = init?.method ?? 'GET'
       if (method === 'POST') { rows = [...rows, { id: '2', ...JSON.parse(String(init!.body)) }]; return json(rows[1]) }
       return json({ items: rows, totalCount: rows.length, page: 1, perPage: 15 })
