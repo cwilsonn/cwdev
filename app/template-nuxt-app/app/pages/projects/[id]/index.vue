@@ -4,9 +4,7 @@ import type { Task } from '#shared/types/domain'
 // One page instance per project, so every query below can read the id once.
 definePageMeta({ key: route => `project-${route.params.id}` })
 
-const route = useRoute()
-const router = useRouter()
-const id = String(route.params.id)
+const id = String(useRoute().params.id)
 
 const projects = useProjects()
 const tasks = useTasks()
@@ -20,29 +18,8 @@ const openTasks = tasks.getList({ perPage: 1, filter: { projectId: id, status: {
 
 const tabs = useProjectTabs(id, () => openTasks.data.value?.totalCount)
 
-// ---- selection lives in the URL (?task=<id> or ?new=1) so it survives reloads and can be linked --------
-const selectedId = computed(() => (route.query.task ? String(route.query.task) : null))
-const creating = computed(() => route.query.new === '1')
-const selected = tasks.getOne(selectedId)
-const setQuery = (patch: Record<string, string | undefined>) => router.push({ query: { ...route.query, ...patch } })
-const select = (t: Task) => setQuery({ task: t.id, new: undefined })
-const startNew = () => setQuery({ task: undefined, new: '1' })
-const closeEditor = () => setQuery({ task: undefined, new: undefined })
-// A selected task that no longer exists (deleted here or elsewhere) must not linger in the URL. This is handled
-// here, not in the editor's `deleted` event, because the editor unmounts as soon as the list refetches.
-watch(() => !!selectedId.value && selected.isSuccess.value && selected.data.value === null, (gone) => { if (gone) void router.replace({ query: { ...route.query, task: undefined } }) })
-
-// ---- task pane -------------------------------------------------------------------------------------------
-// The editor sits in AppPageBase's detail pane; the full-page view of a task is /projects/:id/tasks/:taskId.
-// Mount the editor only once its task is loaded, so the form starts from the real values (no blank flash).
-const paneOpen = computed(() => creating.value || !!selectedId.value)
-const loadedTask = computed(() => (creating.value ? { key: 'new', task: null } : selected.data.value ? { key: selected.data.value.id, task: selected.data.value } : null))
-// The pane slides shut: keep showing the record that was open until it is gone, instead of emptying it mid-slide.
-const shown = shallowRef<{ key: string, task: Task | null } | null>(null)
-watch(loadedTask, (v) => { if (v) shown.value = v }, { immediate: true })
-// Each opening starts a fresh form (a new-task form must not keep what was typed last time) and never shows the previous record.
-const openings = ref(0)
-watch(paneOpen, (open) => { if (open) { openings.value++; if (!loadedTask.value) shown.value = null } })
+// ---- the open task (URL: ?task=<id> or ?new=1) ----------------------------------------------------------------
+const detail = useDetailSelection<Task>({ param: 'task', load: taskId => tasks.getOne(taskId) })
 </script>
 
 <template>
@@ -51,13 +28,13 @@ watch(paneOpen, (open) => { if (open) { openings.value++; if (!loadedTask.value)
     :breadcrumb="[{ label: 'Projects', to: '/projects', icon: 'i-lucide-folder-kanban' }, { label: project.data.value?.name ?? '…' }]"
     back-to="/projects"
     :tabs="tabs"
-    :detail-open="paneOpen"
-    :detail-title="creating ? 'New task' : 'Task'"
-    :detail-to="selectedId ? `/projects/${id}/tasks/${selectedId}` : undefined"
-    @close-detail="closeEditor"
-    :actions="[{ label: 'New task', icon: 'i-lucide-plus', onSelect: startNew }]"
+    :detail-open="detail.open.value"
+    :detail-title="detail.creating.value ? 'New task' : 'Task'"
+    :detail-to="detail.selectedId.value ? `/projects/${id}/tasks/${detail.selectedId.value}` : undefined"
+    :actions="[{ label: 'New task', icon: 'i-lucide-plus', onSelect: detail.startNew }]"
     :loading="project.isPending.value"
     :error="project.isSuccess.value && !project.data.value ? 'Project not found' : (project.error.value?.message ?? null)"
+    @close-detail="detail.close"
   >
     <!-- Overriding the slot: extra content next to the default cluster. -->
     <template #actions="{ actions }">
@@ -66,11 +43,11 @@ watch(paneOpen, (open) => { if (open) { openings.value++; if (!loadedTask.value)
     </template>
 
     <div class="min-w-0 flex-1 overflow-auto p-4 sm:p-6">
-      <TaskList v-model:options="options" :data="list.data.value?.items ?? []" :total="list.data.value?.totalCount ?? 0" :loading="list.isPending.value" :error="list.error.value?.message" :selected-id="selectedId" @select="select" />
+      <TaskList v-model:options="options" :data="list.data.value?.items ?? []" :total="list.data.value?.totalCount ?? 0" :loading="list.isPending.value" :error="list.error.value?.message" :selected-id="detail.selectedId.value" @select="detail.select" />
     </div>
 
     <template #detail>
-      <TaskEditor v-if="shown" bare :key="`${shown.key}:${openings}`" :task="shown.task" :project-id="id" @saved="closeEditor" @deleted="closeEditor" @close="closeEditor" />
+      <TaskEditor v-if="detail.shown.value" bare :key="detail.shownKey.value!" :task="detail.shown.value.record" :project-id="id" @saved="detail.close" @deleted="detail.close" @close="detail.close" />
     </template>
   </AppPageBase>
 </template>

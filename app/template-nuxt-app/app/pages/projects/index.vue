@@ -47,19 +47,8 @@ const openCount = computed(() => {
   return counts
 })
 
-// ---- create / edit / delete -------------------------------------------------------------------
-const formOpen = ref(false)
-const editing = ref<Project | null>(null)
-const openForm = (p: Project | null) => { editing.value = p; formOpen.value = true }
-// "New project" in the command palette arrives as /projects?new=1
-const route = useRoute()
-onMounted(() => {
-  if (route.query.new === '1') {
-    openForm(null)
-    void useRouter().replace({ query: { ...route.query, new: undefined } })
-  }
-})
-
+// ---- the open project (URL: ?project=<id> or ?new=1; "New project" in the command palette arrives as ?new=1) --
+const detail = useDetailSelection<Project>({ param: 'project', load: id => projects.getOne(id) })
 const { askDelete } = useProjectActions()
 
 const columns: TableColumn<Project>[] = [
@@ -71,15 +60,22 @@ const columns: TableColumn<Project>[] = [
   { id: 'actions', header: '' },
 ]
 const rowActions = (p: Project) => [
+  { label: 'Edit', icon: 'i-lucide-pencil', exposed: true, onSelect: () => detail.select(p) },
   { label: 'Open', icon: 'i-lucide-arrow-up-right', to: `/projects/${p.id}` },
-  { label: 'Edit', icon: 'i-lucide-pencil', onSelect: () => openForm(p) },
-  { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: () => askDelete(p) },
+  { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: async () => { if (await askDelete(p) && detail.selectedId.value === p.id) detail.close() } },
 ]
 </script>
 
 <template>
-  <AppPageBase :actions="[{ label: 'New project', icon: 'i-lucide-plus', onSelect: () => openForm(null) }]">
-    <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-2">
+  <AppPageBase
+    flush
+    :actions="[{ label: 'New project', icon: 'i-lucide-plus', onSelect: detail.startNew }]"
+    :detail-open="detail.open.value"
+    :detail-title="detail.creating.value ? 'New project' : 'Project'"
+    :detail-to="detail.selectedId.value ? `/projects/${detail.selectedId.value}` : undefined"
+    @close-detail="detail.close"
+  >
+    <div class="min-w-0 flex-1 overflow-auto p-4 sm:p-6">
       <AppTable
         v-model:list-options="options"
         :data="list.data.value?.items ?? []"
@@ -88,9 +84,11 @@ const rowActions = (p: Project) => [
         :loading="list.isPending.value"
         :error="list.error.value?.message"
         row-id="id"
+        :selected-row-id="detail.selectedId.value"
         searchable
         search-placeholder="Search name or owner…"
         bordered
+        @select="(_e: Event, row: { original: Project }) => detail.select(row.original)"
       >
         <template #toolbar>
           <USelectMenu v-model="statusFilter" :items="[...PROJECT_STATUSES]" multiple placeholder="Status" class="w-40" data-testid="status-filter" />
@@ -108,6 +106,8 @@ const rowActions = (p: Project) => [
       </AppTable>
     </div>
 
-    <ProjectFormModal v-model:open="formOpen" :project="editing" />
+    <template #detail>
+      <ProjectEditor v-if="detail.shown.value" :key="detail.shownKey.value!" :project="detail.shown.value.record" @saved="detail.close" @deleted="detail.close" />
+    </template>
   </AppPageBase>
 </template>

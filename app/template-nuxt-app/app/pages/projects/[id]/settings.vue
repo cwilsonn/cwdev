@@ -37,6 +37,10 @@ const formOpen = ref(false)
         <UButton label="Delete project" icon="i-lucide-trash-2" color="error" variant="soft" @click="async () => { if (await askDelete(project.data.value!)) await navigateTo('/projects') }" />
       </AppSection>
     </AppPageContent>
-    <ProjectFormModal v-model:open="formOpen" :project="project.data.value ?? null" />
+    <UModal v-model:open="formOpen" title="Edit project" description="Name, status, owner and due date">
+      <template #body>
+        <ProjectEditor :project="project.data.value ?? null" @saved="formOpen = false" @deleted="navigateTo('/projects')" />
+      </template>
+    </UModal>
   </AppPageBase>
 </template>
