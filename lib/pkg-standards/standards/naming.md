@@ -12,11 +12,11 @@ The file name is the component name, PascalCase, one component per file. Library
 
 **Name = [App] Kind Subject [Variant]**: what it *is* first, then what it is about, then how it differs.
 
-- **Forms: `Form<Domain><Action>[<Modifier>]`.** `FormTaskEdit`, `FormProjectEdit`, `FormTaskFilter`, `FormProjectEditModal`.
+- **Forms: `Form<Domain><Action>[<Modifier>]`.** `FormTaskEdit`, `FormProjectEdit`, `FormTaskFilter`.
   - `Domain` is the noun the form is about (Task, Project). `Action` is what submitting does (Edit, Create, Filter, Invite, Reset).
   - One form serves create **and** edit when the fields are the same: call it `…Edit` and pass `null` for a new record. Split into `FormTaskCreate` only when the fields differ.
-  - `Modifier` is a presentation wrapper around the form, a separate component: `Modal`. The form itself stays presentation-free (a `bare` prop drops its own title row when a container supplies one).
-  - Library forms with no domain are `AppForm<Modifier>` (`AppFormModal`).
+  - `Modifier` is a presentation wrapper around the form, a separate component (`FormTaskEditModal` would be `FormTaskEdit` in a modal). The form itself stays presentation-free (a `bare` prop drops its own title row when a container supplies one). Edits open in the detail pane or inline, not in a modal, so there are none yet.
+  - A library form with no domain is `AppForm<Modifier>`.
 - **Tables: `Table<Domain>`** (`TableTask`): a domain table built on `AppTable`. Library: `AppTable`, `AppTableLoader`.
 - **Badges: `Badge<Subject>`** (`BadgeStatus`). **Cards: `AppCard<Subject>`** (`AppCardStat`). **Dialogs: `AppDialog<Action>`** (`AppDialogConfirm`, `AppDialogConfirmOverlay`).
 - The kind-first rule covers exactly these kinds: **Form, Table, Dialog, Card, Badge**. Other components keep descriptive names (`AppSection`, `AppPageBase`, `AppDetailPane`, `AppSplitView`, `AppEmptyState`, `AppSidebarFooter`, `AppColorModeToggle`): parent first, then the part (`AppSidebar` → `AppSidebarFooter`; `AppProperty` → `AppPropertyList`).
