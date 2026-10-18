@@ -11,6 +11,7 @@ export default defineNuxtConfig({
   ssr: process.env.NUXT_SSR !== 'false',
   compatibilityDate: '2026-01-01',
   devServer: { port: 3710 },
+  app: { head: { link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }] } },
   devtools: { enabled: false },
   runtimeConfig: { public: { dataMode } },
   // IndexedDB does not exist on the server, so pages that read local data render in the browser only.
