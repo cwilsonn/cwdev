@@ -91,7 +91,6 @@ const rowActions = (p: Project) => [
         searchable
         search-placeholder="Search name or owner…"
         bordered
-        rounded
       >
         <template #toolbar>
           <USelectMenu v-model="statusFilter" :items="[...PROJECT_STATUSES]" multiple placeholder="Status" class="w-40" data-testid="status-filter" />

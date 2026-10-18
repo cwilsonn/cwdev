@@ -20,6 +20,7 @@ const tabs = [
 
 <template>
   <AppPageBase
+    flush
     :tabs="tabs"
     :actions="[
       { label: 'Notify', icon: 'i-lucide-bell', exposed: true, onSelect: () => toast.add({ title: 'Hello from the shell' }) },
@@ -29,32 +30,35 @@ const tabs = [
       { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error', onSelect: () => toast.add({ title: 'Delete', color: 'error' }) },
     ]"
   >
-    <div class="space-y-3 overflow-auto p-2">
-      <p id="mode">rendered on: {{ renderedOn }}</p>
-      <UCard>
-        <template #header>Shell overview</template>
+    <AppPageContent>
+      <p id="mode" class="text-sm text-muted">rendered on: {{ renderedOn }}</p>
+      <AppSection title="Shell overview">
         <p class="text-sm text-muted">
-          Sidebar, command palette (⌘K), colour toggle and page chrome come from @cw/pkg-nuxt-app-ui.
+          Sidebar, command palette (⌘K), colour toggle and page chrome come from @cw/pkg-nuxt-app-ui. Page content is composed from AppPageContent, AppSection and AppPropertyList: one border, no radius.
         </p>
         <UButton class="mt-3" label="Primary colour check" />
-      </UCard>
-      <UCard>
-        <template #header>
-          <div class="flex items-center justify-between gap-2">
-            <span>AppActions in a card header</span>
-            <AppActions
-              compact
-              size="xs"
-              :actions="[
-                { label: 'Pin', icon: 'i-lucide-pin', exposed: true, onSelect: () => toast.add({ title: 'Pin' }) },
-                { label: 'Archive', icon: 'i-lucide-archive', onSelect: () => toast.add({ title: 'Archive' }) },
-                { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error', onSelect: () => toast.add({ title: 'Delete', color: 'error' }) },
-              ]"
-            />
-          </div>
+      </AppSection>
+      <AppSection title="AppActions in a section header">
+        <template #actions>
+          <AppActions
+            compact
+            size="xs"
+            :actions="[
+              { label: 'Pin', icon: 'i-lucide-pin', exposed: true, onSelect: () => toast.add({ title: 'Pin' }) },
+              { label: 'Archive', icon: 'i-lucide-archive', onSelect: () => toast.add({ title: 'Archive' }) },
+              { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error', onSelect: () => toast.add({ title: 'Delete', color: 'error' }) },
+            ]"
+          />
         </template>
         <p class="text-sm text-muted">The same component as the page header, in compact form: icon-only exposed buttons, the rest behind ⋯.</p>
-      </UCard>
-    </div>
+      </AppSection>
+      <AppSection title="Properties" flush>
+        <AppPropertyList>
+          <AppProperty label="Status"><StatusBadge status="active" /></AppProperty>
+          <AppProperty label="Owner" value="Ada" />
+          <AppProperty label="Due" :value="null" />
+        </AppPropertyList>
+      </AppSection>
+    </AppPageContent>
   </AppPageBase>
 </template>

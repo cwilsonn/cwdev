@@ -72,16 +72,16 @@ const columns: TableColumn<Task>[] = [
 </script>
 
 <template>
-  <AppPageBase :actions="[{ label: 'Copy link', icon: 'i-lucide-link', color: 'neutral', variant: 'outline', onSelect: copyLink }]">
-    <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-2">
-      <UCard :ui="{ body: 'space-y-3' }">
-        <div class="flex flex-wrap items-center gap-2">
+  <AppPageBase flush :actions="[{ label: 'Copy link', icon: 'i-lucide-link', color: 'neutral', variant: 'outline', onSelect: copyLink }]">
+    <AppPageContent>
+      <AppSection title="Filters">
+        <div class="mb-3 flex flex-wrap items-center gap-2">
           <span class="text-sm text-muted">Views</span>
           <UButton v-for="p in presets" :key="p.label" :label="p.label" :icon="p.icon" size="xs" color="neutral" variant="subtle" :data-preset="p.label" @click="applyPreset(p)" />
           <UButton label="Clear" icon="i-lucide-eraser" size="xs" color="neutral" variant="ghost" data-testid="clear-all" @click="clearAll" />
         </div>
         <TaskFilterBuilder v-model:where="where" :fields="fields" />
-      </UCard>
+      </AppSection>
 
       <AppTable
         v-model:list-options="options"
@@ -94,7 +94,6 @@ const columns: TableColumn<Task>[] = [
         searchable
         search-placeholder="Search title or notes…"
         bordered
-        rounded
       >
         <template #title-cell="{ row }">
           <NuxtLink :to="`/projects/${row.original.projectId}?task=${row.original.id}`" class="font-medium hover:underline">{{ row.original.title }}</NuxtLink>
@@ -107,6 +106,6 @@ const columns: TableColumn<Task>[] = [
           <span :class="row.original.due && row.original.due < today && row.original.status !== 'done' ? 'text-error' : ''">{{ row.original.due ?? '—' }}</span>
         </template>
       </AppTable>
-    </div>
+    </AppPageContent>
   </AppPageBase>
 </template>

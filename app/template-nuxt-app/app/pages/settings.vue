@@ -40,43 +40,38 @@ async function reset() {
 </script>
 
 <template>
-  <AppPageBase>
-    <div class="max-w-2xl space-y-4 overflow-auto p-2">
-      <UCard>
-        <template #header><span class="font-semibold">Data</span></template>
-        <dl class="grid grid-cols-[10rem_1fr] gap-y-2 text-sm">
-          <dt class="text-muted">Mode</dt>
-          <dd data-testid="data-mode"><UBadge :label="mode" variant="subtle" /> <span class="text-muted">{{ mode === 'local' ? 'stored in this browser (IndexedDB), no server' : 'served by the API' }}</span></dd>
-          <dt class="text-muted">Projects</dt><dd data-testid="count-projects">{{ projectCount.data.value?.totalCount ?? '…' }}</dd>
-          <dt class="text-muted">Tasks</dt><dd data-testid="count-tasks">{{ taskCount.data.value?.totalCount ?? '…' }}</dd>
-        </dl>
+  <AppPageBase flush>
+    <AppPageContent width="md">
+      <AppSection title="Data" flush>
+        <AppPropertyList>
+          <AppProperty label="Mode">
+            <span data-testid="data-mode"><UBadge :label="mode" variant="subtle" /> <span class="text-muted">{{ mode === 'local' ? 'stored in this browser (IndexedDB), no server' : 'served by the API' }}</span></span>
+          </AppProperty>
+          <AppProperty label="Projects"><span data-testid="count-projects">{{ projectCount.data.value?.totalCount ?? '…' }}</span></AppProperty>
+          <AppProperty label="Tasks"><span data-testid="count-tasks">{{ taskCount.data.value?.totalCount ?? '…' }}</span></AppProperty>
+        </AppPropertyList>
         <template #footer>
           <UButton label="Reset demo data…" icon="i-lucide-rotate-ccw" color="error" variant="soft" data-testid="reset-data" @click="reset" />
         </template>
-      </UCard>
+      </AppSection>
 
-      <UCard v-if="mode === 'local'">
-        <template #header><span class="font-semibold">Browser storage</span></template>
-        <dl class="grid grid-cols-[10rem_1fr] gap-y-2 text-sm">
-          <dt class="text-muted">Persistence</dt>
-          <dd data-testid="persisted">
-            <UBadge :label="persisted === null ? 'unknown' : persisted ? 'persistent' : 'best-effort'" :color="persisted ? 'success' : 'neutral'" variant="subtle" />
-          </dd>
-          <dt class="text-muted">Used</dt>
-          <dd data-testid="usage">{{ usage ? `${mb(usage.used)} of ${mb(usage.quota)}` : 'n/a' }}</dd>
-        </dl>
-        <p class="mt-3 text-sm text-muted">Best-effort storage can be cleared by the browser under disk pressure. Persistent storage is kept until you clear site data.</p>
+      <AppSection v-if="mode === 'local'" title="Browser storage" description="Best-effort storage can be cleared by the browser under disk pressure. Persistent storage is kept until you clear site data." flush>
+        <AppPropertyList class="border-t border-default">
+          <AppProperty label="Persistence">
+            <span data-testid="persisted"><UBadge :label="persisted === null ? 'unknown' : persisted ? 'persistent' : 'best-effort'" :color="persisted ? 'success' : 'neutral'" variant="subtle" /></span>
+          </AppProperty>
+          <AppProperty label="Used"><span data-testid="usage">{{ usage ? `${mb(usage.used)} of ${mb(usage.quota)}` : 'n/a' }}</span></AppProperty>
+        </AppPropertyList>
         <template #footer>
           <UButton label="Ask the browser to keep it" icon="i-lucide-hard-drive" color="neutral" variant="outline" :disabled="persisted === true" data-testid="persist" @click="persist" />
         </template>
-      </UCard>
+      </AppSection>
 
-      <UCard>
-        <template #header><span class="font-semibold">Appearance</span></template>
+      <AppSection title="Appearance">
         <UFormField label="Color mode">
           <USelect v-model="colorMode.preference" :items="['system', 'light', 'dark']" class="w-40" />
         </UFormField>
-      </UCard>
-    </div>
+      </AppSection>
+    </AppPageContent>
   </AppPageBase>
 </template>

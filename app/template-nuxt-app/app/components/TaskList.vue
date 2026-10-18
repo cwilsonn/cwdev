@@ -3,7 +3,7 @@ import type { TableColumn } from '@nuxt/ui'
 import type { ListOptions } from '@cw/pkg-ts-core'
 import { PRIORITY_LABELS, TASK_STATUSES, type Task } from '#shared/types/domain'
 
-/** Tasks as a list-mode AppTable with a status filter; used by the project workbench. */
+/** Tasks as a list-mode AppTable with a status filter; used by the project page, whose detail pane shows the selected one. */
 const options = defineModel<ListOptions<Task, any>>('options', { required: true })
 defineProps<{ data: Task[], total: number, loading?: boolean, error?: string, selectedId?: string | null, showProject?: boolean }>()
 const emit = defineEmits<{ select: [Task] }>()
@@ -43,7 +43,7 @@ const columns: TableColumn<Task>[] = [
       row-id="id"
       searchable
       search-placeholder="Search tasks…"
-      :meta="{ class: { tr: (row: { original: Task }) => (row.original.id === selectedId ? 'bg-primary/10' : 'cursor-pointer') } }"
+      :selected-row-id="selectedId"
       @select="(_e: Event, row: { original: Task }) => emit('select', row.original)"
     >
       <template #toolbar>

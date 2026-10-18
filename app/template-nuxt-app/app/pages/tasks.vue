@@ -65,7 +65,6 @@ const columns: TableColumn<Task>[] = [
         searchable
         search-placeholder="Search title or notes…"
         bordered
-        rounded
       >
         <template #toolbar>
           <USelectMenu v-model="statusFilter" :items="[...TASK_STATUSES]" multiple placeholder="Status" class="w-40" data-testid="task-status-filter" />

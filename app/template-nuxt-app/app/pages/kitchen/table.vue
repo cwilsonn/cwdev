@@ -54,7 +54,6 @@ const columns: TableColumn<Person>[] = [
         searchable
         search-placeholder="Search name or role…"
         bordered
-        rounded
       >
         <template #expanded="{ row }">
           <div class="p-3 text-sm text-muted">Details for {{ row.original.name }}</div>

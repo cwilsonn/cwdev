@@ -28,9 +28,9 @@ const columns: TableColumn<Task>[] = [
 </script>
 
 <template>
-  <AppPageBase :loading="projectCount.isPending.value" :error="projectCount.error.value?.message ?? null">
-    <div class="space-y-4 overflow-auto p-2">
-      <div class="grid grid-cols-2 gap-3 lg:grid-cols-5" data-testid="stats">
+  <AppPageBase flush :loading="projectCount.isPending.value" :error="projectCount.error.value?.message ?? null">
+    <AppPageContent>
+      <div class="grid grid-cols-2 gap-4 lg:grid-cols-5" data-testid="stats">
         <AppStatCard label="Projects" :value="projectCount.data.value?.totalCount ?? 0" icon="i-lucide-folder-kanban" to="/projects" />
         <AppStatCard label="Active projects" :value="activeProjects.data.value?.totalCount ?? 0" icon="i-lucide-activity" to="/projects" />
         <AppStatCard label="Open tasks" :value="openTasks.data.value?.totalCount ?? 0" icon="i-lucide-list-checks" to="/tasks" />
@@ -38,12 +38,9 @@ const columns: TableColumn<Task>[] = [
         <AppStatCard label="Urgent" :value="urgent.data.value?.totalCount ?? 0" icon="i-lucide-flame" to="/tasks" />
       </div>
 
-      <UCard :ui="{ body: 'p-0 sm:p-0' }">
-        <template #header>
-          <div class="flex items-center justify-between">
-            <span class="font-semibold">Recently created tasks</span>
-            <UButton label="All tasks" to="/tasks" variant="link" color="neutral" size="sm" trailing-icon="i-lucide-arrow-right" />
-          </div>
+      <AppSection title="Recently created tasks" flush>
+        <template #actions>
+          <UButton label="All tasks" to="/tasks" variant="link" color="neutral" size="sm" trailing-icon="i-lucide-arrow-right" />
         </template>
         <AppTable :data="recent.data.value?.items ?? []" :columns="columns" :loading="recent.isPending.value" row-id="id" :striped="false">
           <template #project-cell="{ row }">
@@ -53,7 +50,7 @@ const columns: TableColumn<Task>[] = [
           <template #priority-cell="{ row }">{{ PRIORITY_LABELS[row.original.priority] }}</template>
           <template #due-cell="{ row }"><span :class="row.original.due && row.original.due < today && row.original.status !== 'done' ? 'text-error' : ''">{{ row.original.due ?? '—' }}</span></template>
         </AppTable>
-      </UCard>
-    </div>
+      </AppSection>
+    </AppPageContent>
   </AppPageBase>
 </template>
