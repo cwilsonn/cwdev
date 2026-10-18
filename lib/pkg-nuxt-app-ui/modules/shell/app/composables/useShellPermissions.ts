@@ -5,11 +5,13 @@ export interface ShellPermissions {
   allows: (permission?: ShellPermission) => boolean
 }
 
+const allowAll: ShellPermissions = { allows: () => true }
+
 /**
- * Permission gate used by the nav, page actions and tabs. This default allows everything so the shell
- * works without auth. An authorization layer listed BEFORE this one in `extends` provides a composable
- * with the same name and wins (verified in spike S1: earlier extends entries override later ones).
+ * Permission gate used by the nav, page actions and tabs. An authorization layer registers its resolver as the
+ * `shellPermissions` Nuxt plugin provide (`$shellPermissions`), so it applies wherever that layer sits in
+ * `extends`. Without one this allows everything, so the shell works without auth.
  */
 export function useShellPermissions(): ShellPermissions {
-  return { allows: () => true }
+  return (useNuxtApp().$shellPermissions as ShellPermissions | undefined) ?? allowAll
 }
