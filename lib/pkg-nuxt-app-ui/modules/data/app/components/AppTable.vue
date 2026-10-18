@@ -131,14 +131,15 @@ const tableBind = computed(() => {
   // Everything this component owns is taken out here; the rest is plain UTable props.
   const {
     data: _d, columns: _c, loading: _l, error: _e, total: _t, searchable: _s, searchPlaceholder: _sp, emptyProps: _ep, errorProps: _er,
-    paginationProps: _pp, listOptions: _lo, selected: _sel, expanded: _exp, rowId, selectedRowId, bordered, rounded, striped, disableSorting, ...rest
+    paginationProps: _pp, listOptions: _lo, selected: _sel, expanded: _exp, rowId, selectedRowId: _srid, bordered, rounded, striped, disableSorting, ...rest
   } = props as typeof props & { listOptions?: unknown, selected?: unknown, expanded?: unknown }
   // `@select` rows are clickable: pointer, keyboard focus ring, and the open row highlighted.
   const clickable = !!rest.onSelect
   const consumerTr = rest.meta?.class?.tr
   const trClass = (row: { original: T }) => [
     clickable ? 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary' : '',
-    rowId && selectedRowId != null && String(row.original[rowId]) === selectedRowId ? 'bg-primary/10' : '',
+    // Read at render time (not captured above): UTable calls this while rendering, which is what re-renders rows when the selection moves.
+    rowId && props.selectedRowId != null && String(row.original[rowId]) === props.selectedRowId ? 'bg-primary/10' : '',
     typeof consumerTr === 'function' ? consumerTr(row as never) : consumerTr,
   ]
   return {
