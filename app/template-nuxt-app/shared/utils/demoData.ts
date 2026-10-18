@@ -1,6 +1,6 @@
-import { PEOPLE, type Project, type Task } from '../types/domain'
+import { PEOPLE, PROJECT_COLORS, type Project, type Task } from '../types/domain'
 
-const COLORS = ['orange', 'sky', 'emerald', 'violet', 'rose', 'amber']
+const COLORS = PROJECT_COLORS
 const NOUNS = ['sign-in flow', 'billing page', 'search index', 'onboarding', 'audit log', 'import tool', 'dark mode', 'report export', 'webhooks', 'rate limits']
 const VERBS = ['Design', 'Implement', 'Review', 'Test', 'Document', 'Fix', 'Refactor', 'Ship']
 

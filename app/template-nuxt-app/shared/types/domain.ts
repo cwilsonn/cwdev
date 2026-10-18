@@ -20,7 +20,7 @@ export const projectSchema = z.object({
   status: z.enum(PROJECT_STATUSES),
   owner: z.string().trim().min(1, 'Required'),
   due: isoDate.nullable(),
-  color: z.string(),
+  color: z.enum(PROJECT_COLORS),
 })
 export type ProjectInput = z.infer<typeof projectSchema>
 export interface Project extends ProjectInput { id: string, createdAt: string }
