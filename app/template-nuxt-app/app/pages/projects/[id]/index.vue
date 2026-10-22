@@ -31,7 +31,7 @@ const detail = useDetailSelection<Task>({ param: 'task', load: taskId => tasks.g
     :detail-open="detail.open.value"
     :detail-title="detail.creating.value ? 'New task' : 'Task'"
     :detail-to="detail.selectedId.value ? `/projects/${id}/tasks/${detail.selectedId.value}` : undefined"
-    :actions="[{ label: 'New task', icon: 'i-lucide-plus', onSelect: detail.startNew }]"
+    :actions="[{ label: 'New task', icon: 'i-lucide-plus', permission: { domain: 'tasks', operation: 'create' }, onSelect: detail.startNew }]"
     :loading="project.isPending.value"
     :error="project.isSuccess.value && !project.data.value ? 'Project not found' : (project.error.value?.message ?? null)"
     @close-detail="detail.close"

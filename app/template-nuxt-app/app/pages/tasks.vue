@@ -33,7 +33,7 @@ const open = computed(() => detail.shown.value?.record ?? null)
 const fullPage = (t: Task) => `/projects/${t.projectId}/tasks/${t.id}`
 const rowActions = (t: Task) => [
   { label: 'Open', icon: 'i-lucide-arrow-up-right', to: fullPage(t) },
-  { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, onSelect: async () => { if (await askDelete(t) && detail.selectedId.value === t.id) detail.close() } },
+  { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, permission: { domain: 'tasks', operation: 'delete' }, onSelect: async () => { if (await askDelete(t) && detail.selectedId.value === t.id) detail.close() } },
 ]
 
 async function copyLink() {

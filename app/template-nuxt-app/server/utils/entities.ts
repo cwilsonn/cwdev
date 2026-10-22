@@ -1,6 +1,13 @@
 import { eq } from 'drizzle-orm'
+import type { H3Event } from 'h3'
 import { projects as projectsTable, tasks as tasksTable } from '#cw/db-schema'
 import { projectSchema, taskSchema, type Project, type Task } from '#shared/types/domain'
+
+// Entity operations are guarded by the authz layer: reading is `view`, writing is `create`/`edit`/`delete`.
+const PERMISSION_OPERATION = { list: 'view', get: 'view', create: 'create', update: 'edit', delete: 'delete' } as const
+const authorizeFor = (domain: string) => async (event: H3Event, operation: keyof typeof PERMISSION_OPERATION) => {
+  await requirePermission(event, domain, PERMISSION_OPERATION[operation])
+}
 
 type ProjectRow = typeof projectsTable.$inferSelect
 type TaskRow = typeof tasksTable.$inferSelect
@@ -17,6 +24,7 @@ export const projectsApi = defineEntity({
   },
   search: [projectsTable.name, projectsTable.owner],
   toApi: (r: ProjectRow): Project => ({ id: r.id, name: r.name, status: r.status as Project['status'], owner: r.owner, due: r.due, color: r.color, createdAt: r.createdAt }),
+  authorize: authorizeFor('projects'),
   create: projectSchema,
   update: projectSchema.partial(),
   toInsert: (input, id) => ({ ...input, id, createdAt: today() }),
@@ -38,6 +46,7 @@ export const tasksApi = defineEntity({
     assignee: r.assigneeName && r.assigneeTeam ? { name: r.assigneeName, team: r.assigneeTeam } : null,
     due: r.due, notes: r.notes, createdAt: r.createdAt
   }),
+  authorize: authorizeFor('tasks'),
   create: taskSchema,
   update: taskSchema.partial(),
   toInsert: (input, id) => ({ id, projectId: input.projectId, title: input.title, status: input.status, priority: input.priority, assigneeName: input.assignee?.name ?? null, assigneeTeam: input.assignee?.team ?? null, due: input.due, notes: input.notes, createdAt: today() }),

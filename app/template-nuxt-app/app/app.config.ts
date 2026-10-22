@@ -6,8 +6,8 @@ export default defineAppConfig({
     brand: { icon: 'i-lucide-boxes' },
     nav: [
       { label: 'Dashboard', icon: 'i-lucide-layout-dashboard', to: '/' },
-      { label: 'Projects', icon: 'i-lucide-folder-kanban', to: '/projects' },
-      { label: 'Tasks', icon: 'i-lucide-list-checks', to: '/tasks' },
+      { label: 'Projects', icon: 'i-lucide-folder-kanban', to: '/projects', permission: { domain: 'projects', operation: 'view' } },
+      { label: 'Tasks', icon: 'i-lucide-list-checks', to: '/tasks', permission: { domain: 'tasks', operation: 'view' } },
       { label: 'Settings', icon: 'i-lucide-settings', to: '/settings' },
       { label: 'Components', type: 'label' },
       { label: 'Overview', icon: 'i-lucide-layout-template', to: '/kitchen', exact: true },

@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@cw/pkg-nuxt-app-ui": "workspace:*",
+    "@cw/pkg-nuxt-layer-authn": "workspace:*",
     "@cw/pkg-nuxt-layer-authz": "workspace:*",
     "@cw/pkg-nuxt-layer-db": "workspace:*",
     "@cw/pkg-ts-core": "workspace:*",
@@ -28,6 +29,7 @@
     "@nuxt/ui": "catalog:nuxt",
     "@tanstack/vue-query": "catalog:vue",
     "@vueuse/core": "catalog:nuxt",
+    "better-auth": "catalog:data",
     "dexie": "catalog:data",
     "drizzle-orm": "catalog:data",
     "nuxt": "catalog:nuxt",

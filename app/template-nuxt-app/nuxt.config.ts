@@ -4,8 +4,8 @@ const dataMode = process.env.NUXT_PUBLIC_DATA_MODE ?? 'local'
 export default defineNuxtConfig({
   extends: [
     '@cw/pkg-nuxt-app-ui',
-    // The server profile adds the database layer and authorization (and, as they arrive, authn and storage).
-    ...(dataMode === 'server' ? ['@cw/pkg-nuxt-layer-db', '@cw/pkg-nuxt-layer-authz'] : [])
+    // The server profile adds the database layer, authentication and authorization (and storage, as it arrives).
+    ...(dataMode === 'server' ? ['@cw/pkg-nuxt-layer-db', '@cw/pkg-nuxt-layer-authn', '@cw/pkg-nuxt-layer-authz'] : [])
   ],
   // The same code runs as SSR (default) or SPA: NUXT_SSR=false.
   ssr: process.env.NUXT_SSR !== 'false',
