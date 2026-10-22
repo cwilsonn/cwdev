@@ -29,10 +29,6 @@ export default defineNuxtConfig({
     : {},
   // The REST routes, seed plugin and entity handlers import the db layer, which only the server profile extends.
   ignore: dataMode === 'local' ? ['server/**'] : [],
-  // Workspace packages carry their own devDependencies; make sure the app's single copy is used (one QueryClient, one Vue).
-  vite: {
-    resolve: { dedupe: ['vue', '@tanstack/vue-query', 'dexie'] },
-    // Vite refuses unknown Host headers; allow a local alias such as cw-template.local (see README, "Dev URL").
-    server: { allowedHosts: ['.local', '.test'] },
-  },
+  // Workspace packages carry their own devDependencies; make sure the app's single copy of dexie is used (the layers dedupe vue and vue-query).
+  vite: { resolve: { dedupe: ['dexie'] } },
 })

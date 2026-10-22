@@ -22,7 +22,7 @@ declare module '#app' {
  */
 export default defineNuxtPlugin({
   name: 'entities',
-  dependsOn: [],
+  dependsOn: ['cw-vue-query'],
   async setup(nuxtApp) {
     const mode = useRuntimeConfig().public.dataMode as 'local' | 'server'
 
