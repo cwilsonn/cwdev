@@ -18,6 +18,7 @@ export default defineAppConfig({
       { label: 'Table', icon: 'i-lucide-table', to: '/kitchen/table' },
       { label: 'Rich filters', icon: 'i-lucide-list-filter', to: '/kitchen/filters' },
       { label: 'Access', icon: 'i-lucide-shield-check', to: '/kitchen/access' },
+      { label: 'Restricted', icon: 'i-lucide-lock', to: '/kitchen/restricted', permission: { domain: 'users', operation: 'view' } },
     ],
   },
 })

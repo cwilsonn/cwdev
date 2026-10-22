@@ -39,7 +39,14 @@ async function probe() {
     }
   }
 }
-onMounted(() => { if (server) probe() })
+// Probe on arrival, and again whenever the signed-in user changes in place (another tab, a role change).
+let stopWatching: (() => void) | undefined
+onMounted(() => {
+  if (!server) return
+  probe()
+  stopWatching = useNuxtApp().hook('auth:changed', probe)
+})
+onBeforeUnmount(() => stopWatching?.())
 
 const cell = (domain: string, operation: Operation) => {
   const shown = ui(domain, operation)
@@ -53,7 +60,7 @@ const cell = (domain: string, operation: Operation) => {
     <AppPageContent width="md">
       <AppSection
         title="Who am I"
-        :description="server ? 'Sign out (user menu, bottom left) and use another demo account from the sign-in page to compare.' : 'Local profile: there is no sign-in; the demo resolver allows everything.'"
+        :description="server ? 'The signed-in account\'s permissions. Switch accounts (user menu, Sign out, then a demo account) to compare; this page updates itself when the user changes, also from another tab.' : 'Local profile: there is no sign-in; the demo resolver allows everything.'"
       >
         <template v-if="server" #actions>
           <UButton label="Refresh" icon="i-lucide-refresh-cw" color="neutral" variant="ghost" size="sm" data-testid="access-refresh" @click="probe" />
