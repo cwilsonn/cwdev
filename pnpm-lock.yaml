@@ -162,6 +162,9 @@ importers:
       '@nuxt/ui':
         specifier: catalog:nuxt
         version: 4.11.3(78dcef77a5c5fdd688f328ab6fecead6)
+      '@tanstack/vue-query':
+        specifier: catalog:vue
+        version: 5.104.1(vue@3.5.43(typescript@5.9.3))
       '@vueuse/core':
         specifier: catalog:nuxt
         version: 15.0.0(vue@3.5.43(typescript@5.9.3))
