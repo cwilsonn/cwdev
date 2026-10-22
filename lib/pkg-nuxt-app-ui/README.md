@@ -46,6 +46,7 @@ Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (`she
   Props: `actions`, `size` (`xs`/`sm`/`md`), `compact` (dense: ghost icon-only buttons with the label as tooltip, bare ⋯ trigger), `fold-below` (`sm`/`md`/`lg`: below it the whole cluster is one ⋯ menu; the page header uses `md`), `menuLabel`. Breakpoints are CSS only, so SSR markup matches. `AppPageBase`'s `#actions` slot replaces the whole cluster at every breakpoint and receives the raw `actions`; put the default back with `AppActions` (it applies the permission filter and layout, so overrides keep both): `<template #actions="{ actions }"><BadgeStatus /><AppActions :actions="actions" fold-below="md" /></template>`. Overrides own their small-screen behaviour.
 - **Theme**: default palette indigo/zinc in the layer's `app.config`; override `ui.colors` in the app (verified: orange/stone beat the default). `shell.appName`, `shell.brand`, `shell.storageKey` and `shell.sidebar.resizable` are configurable.
 
+- **User menu**: the dashboard layout renders a component registered as `$shellUserMenu` (an authentication layer does that) in the sidebar footer, before the colour toggle, so the app needs no wiring; a `#sidebar-footer` slot passed to the layout replaces it. Without one there is none.
 - `error.vue`: the app-wide error page (401, 403, 404, 500): status, title, message and a button back to `/`, flat like the rest and outside the dashboard layout.
 
 ## modules/dialogs
