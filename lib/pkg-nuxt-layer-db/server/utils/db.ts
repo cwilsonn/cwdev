@@ -46,3 +46,23 @@ export const db: Db = dbConnection.db
 /** Every table contributed by the app and its layers (also importable as `#cw/db-schema`). */
 export { schema }
 export const migrationsFolder = () => process.env.CW_DB_MIGRATIONS ?? join(process.cwd(), 'db/migrations')
+
+// Readiness of the schema: resolved by the migrate plugin once its step is over, whether it applied migrations,
+// skipped them (a real Postgres in production migrates as a deploy step) or failed (the error is thrown there).
+// Kept on `globalThis` like the connection, so a dev hot reload does not create a second one.
+const readyKey = Symbol.for('cw:db:ready')
+interface Ready { promise: Promise<void>, resolve: () => void }
+const ready = (holder as unknown as Record<symbol, Ready | undefined>)[readyKey] ??= (() => {
+  let resolve!: () => void
+  const promise = new Promise<void>((r) => { resolve = r })
+  return { promise, resolve }
+})()
+
+/**
+ * Resolves when the database schema is ready to use. Code that touches tables at startup (seeds) chains on it with
+ * `.then(...)`. **Do not `await` it at the top level of a Nitro plugin**: plugins run one after another, so waiting
+ * for the migrate plugin from one that runs before it would never finish.
+ */
+export const dbReady: Promise<void> = ready.promise
+/** Called by the migrate plugin when its step is over. */
+export const markDbReady = () => ready.resolve()

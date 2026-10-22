@@ -7,6 +7,14 @@ import { join } from 'node:path'
  * (run `pnpm db:migrate` as a deploy step there).
  */
 export default defineNitroPlugin(async () => {
+  try {
+    await migrateIfEnabled()
+  } finally {
+    markDbReady()
+  }
+})
+
+async function migrateIfEnabled() {
   const setting = process.env.CW_DB_MIGRATE
   const enabled = setting ? setting === 'on' : dbConnection.kind === 'pglite' || process.env.NODE_ENV !== 'production'
   if (!enabled) return
@@ -23,4 +31,4 @@ export default defineNitroPlugin(async () => {
     await migrate(dbConnection.db as never, { migrationsFolder: folder })
   }
   console.info(`[cw-db] migrations applied (${dbConnection.kind})`)
-})
+}
