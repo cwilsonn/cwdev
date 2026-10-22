@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '@nuxt/ui'
+import { carryRedirect } from '../../../src/access'
 
 definePageMeta({ layout: 'auth' })
 
+const route = useRoute()
 const toast = useToast()
+const schemas = useAuthSchemas()
 const loading = ref(false)
 const sent = ref(false)
 const state = reactive({ email: '' })
 
-async function onSubmit(event: FormSubmitEvent<ForgotPasswordSchema>) {
+async function onSubmit(event: FormSubmitEvent<{ email: string }>) {
   loading.value = true
   // `requestPasswordReset`, not the legacy forget-password route (404 in better-auth 1.6+).
   const { error } = await useAuthClient().requestPasswordReset({ email: event.data.email, redirectTo: '/auth/reset-password' })
@@ -41,7 +44,7 @@ async function onSubmit(event: FormSubmitEvent<ForgotPasswordSchema>) {
       title="Check your email"
       description="If an account exists for that address, a reset link is on its way."
     />
-    <UForm v-else :schema="forgotPasswordSchema" :state="state" class="space-y-4" @submit="onSubmit">
+    <UForm v-else :schema="schemas.forgotPassword" :state="state" class="space-y-4" @submit="onSubmit">
       <UFormField label="Email" name="email" required>
         <UInput v-model="state.email" type="email" autocomplete="email" class="w-full" />
       </UFormField>
@@ -50,7 +53,7 @@ async function onSubmit(event: FormSubmitEvent<ForgotPasswordSchema>) {
 
     <div class="space-y-2 text-center text-sm text-muted">
       <p>
-        <ULink to="/auth/login">
+        <ULink :to="{ path: '/auth/login', query: carryRedirect(route.query.redirect) }">
           Back to sign in
         </ULink>
       </p>

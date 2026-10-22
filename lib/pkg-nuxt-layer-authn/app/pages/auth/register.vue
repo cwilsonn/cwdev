@@ -1,24 +1,22 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '@nuxt/ui'
-import { safeRedirect } from '../../../src/access'
+import { carryRedirect } from '../../../src/access'
 
 definePageMeta({ layout: 'auth' })
 
 const route = useRoute()
 const toast = useToast()
+const { signUp } = useAuth()
+const schemas = useAuthSchemas()
+
 const loading = ref(false)
 const state = reactive({ name: '', email: '', password: '' })
 
-async function onSubmit(event: FormSubmitEvent<RegisterSchema>) {
+async function onSubmit(event: FormSubmitEvent<{ name: string, email: string, password: string }>) {
   loading.value = true
-  // better-auth signs the new user in, so the next page load is already authenticated.
-  const { error } = await useAuthClient().signUp.email({ name: event.data.name, email: event.data.email, password: event.data.password })
-  if (error) {
-    loading.value = false
-    toast.add({ title: error.message || 'Could not create the account', color: 'error' })
-    return
-  }
-  await navigateTo(safeRedirect(route.query.redirect), { external: true })
+  const { error } = await signUp(event.data.name, event.data.email, event.data.password, route.query.redirect)
+  loading.value = false
+  if (error) toast.add({ title: error, color: 'error' })
 }
 </script>
 
@@ -30,7 +28,7 @@ async function onSubmit(event: FormSubmitEvent<RegisterSchema>) {
       </h2>
     </div>
 
-    <UForm :schema="registerSchema" :state="state" class="space-y-4" @submit="onSubmit">
+    <UForm :schema="schemas.register" :state="state" class="space-y-4" @submit="onSubmit">
       <UFormField label="Name" name="name" required>
         <UInput v-model="state.name" autocomplete="name" class="w-full" />
       </UFormField>
@@ -46,7 +44,7 @@ async function onSubmit(event: FormSubmitEvent<RegisterSchema>) {
     <div class="space-y-2 text-center text-sm text-muted">
       <p>
         Already have an account?
-        <ULink :to="{ path: '/auth/login', query: route.query.redirect ? { redirect: route.query.redirect } : undefined }">
+        <ULink :to="{ path: '/auth/login', query: carryRedirect(route.query.redirect) }">
           Sign in
         </ULink>
       </p>

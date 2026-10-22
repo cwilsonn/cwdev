@@ -1,38 +1,84 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { accessFor, redirectFor, safeRedirect } from '../src/access.ts'
+import { accessFor, carryRedirect, matchesRoute, redirectFor, safeRedirect } from '../src/access.ts'
 
-const base = { fullPath: '/projects?x=1', path: '/projects', signedIn: false, defaultAccess: 'required' as const }
+const off = { requireGlobalAuth: false, publicRoutes: [] as string[], homePath: '/', signUp: true }
+const global = { ...off, requireGlobalAuth: true }
+
+describe('matchesRoute', () => {
+  it('matches exact paths and ignores a trailing slash', () => {
+    assert.equal(matchesRoute('/about', ['/about']), true)
+    assert.equal(matchesRoute('/about/', ['/about']), true)
+  })
+  it('is segment-aware', () => {
+    assert.equal(matchesRoute('/about-us', ['/about']), false)
+    assert.equal(matchesRoute('/documents', ['/docs/**']), false)
+    assert.equal(matchesRoute('/about/team', ['/about']), false)
+  })
+  it('matches a /** pattern on its base and below', () => {
+    assert.equal(matchesRoute('/docs', ['/docs/**']), true)
+    assert.equal(matchesRoute('/docs/a/b', ['/docs/**']), true)
+    assert.equal(matchesRoute('/anything', ['/**']), true)
+  })
+})
 
 describe('accessFor', () => {
-  it('prefers the page meta', () => {
-    assert.equal(accessFor('/about', 'public', 'required'), 'public')
-    assert.equal(accessFor('/auth/login', 'public', 'required'), 'public')
+  it('page meta wins over everything', () => {
+    assert.equal(accessFor('/x', true, off), 'required')
+    assert.equal(accessFor('/x', false, global), 'public')
+    assert.equal(accessFor('/x', 'guest', global), 'guest')
+    assert.equal(accessFor('/auth/login', false, global), 'public')
   })
-  it('treats /auth/** as guest-only unless the page says otherwise', () => {
-    assert.equal(accessFor('/auth/login', undefined, 'required'), 'guest')
-    assert.equal(accessFor('/authors', undefined, 'required'), 'required')
+  it('without meta: open by default, required under requireGlobalAuth', () => {
+    assert.equal(accessFor('/x', undefined, off), 'public')
+    assert.equal(accessFor('/x', undefined, global), 'required')
   })
-  it('ignores a meta value it does not know', () => {
-    assert.equal(accessFor('/x', 'admin', 'public'), 'public')
+  it('publicRoutes keep pages open under requireGlobalAuth', () => {
+    assert.equal(accessFor('/about', undefined, { ...global, publicRoutes: ['/about'] }), 'public')
+    assert.equal(accessFor('/about-us', undefined, { ...global, publicRoutes: ['/about'] }), 'required')
+  })
+  it('the sign-in family is guest-only, but the reset page opens for everyone', () => {
+    assert.equal(accessFor('/auth/login', undefined, off), 'guest')
+    assert.equal(accessFor('/auth/reset-password', undefined, global), 'public')
+    assert.equal(accessFor('/authors', undefined, global), 'required')
+  })
+  it('ignores an unknown meta value', () => {
+    assert.equal(accessFor('/x', 'admin', global), 'required')
   })
 })
 
 describe('redirectFor', () => {
+  const base = { path: '/projects', fullPath: '/projects?x=1', signedIn: false, config: global }
   it('sends a signed-out visitor to sign-in and remembers where they were going', () => {
     assert.equal(redirectFor(base), '/auth/login?redirect=%2Fprojects%3Fx%3D1')
   })
   it('does not remember the home page', () => {
     assert.equal(redirectFor({ ...base, path: '/', fullPath: '/' }), '/auth/login')
+    assert.equal(redirectFor({ ...base, path: '/start', fullPath: '/start', config: { ...global, homePath: '/start' } }), '/auth/login')
   })
-  it('lets a signed-in user through and sends them away from guest pages', () => {
+  it('lets a signed-in user through', () => {
     assert.equal(redirectFor({ ...base, signedIn: true }), null)
-    assert.equal(redirectFor({ ...base, signedIn: true, path: '/auth/login', fullPath: '/auth/login' }), '/')
   })
-  it('lets a signed-out visitor open guest and public pages', () => {
-    assert.equal(redirectFor({ ...base, path: '/auth/login', fullPath: '/auth/login' }), null)
-    assert.equal(redirectFor({ ...base, access: 'public' }), null)
-    assert.equal(redirectFor({ ...base, defaultAccess: 'public' }), null)
+  it('opt-in pages are protected even with global auth off', () => {
+    assert.equal(redirectFor({ ...base, path: '/profile', fullPath: '/profile', meta: true, config: off }), '/auth/login?redirect=%2Fprofile')
+    assert.equal(redirectFor({ ...base, config: off }), null)
+  })
+  it('sends a signed-in user off a guest page to ?redirect, else home', () => {
+    const guest = { ...base, path: '/auth/login', fullPath: '/auth/login', signedIn: true }
+    assert.equal(redirectFor({ ...guest, redirect: '/tasks' }), '/tasks')
+    assert.equal(redirectFor(guest), '/')
+    assert.equal(redirectFor({ ...guest, config: { ...global, homePath: '/projects' } }), '/projects')
+  })
+  it('does not loop: a redirect to an auth page falls back to home', () => {
+    assert.equal(redirectFor({ path: '/auth/login', fullPath: '/auth/login', signedIn: true, redirect: '/auth/login', config: global }), '/')
+  })
+  it('lets a signed-in user open the reset page', () => {
+    assert.equal(redirectFor({ ...base, path: '/auth/reset-password', fullPath: '/auth/reset-password?token=t', signedIn: true }), null)
+  })
+  it('closes /auth/register when sign-up is off', () => {
+    const register = { ...base, path: '/auth/register', fullPath: '/auth/register' }
+    assert.equal(redirectFor({ ...register, config: { ...global, signUp: false } }), '/auth/login')
+    assert.equal(redirectFor(register), null)
   })
 })
 
@@ -40,9 +86,23 @@ describe('safeRedirect', () => {
   it('keeps same-origin paths', () => {
     assert.equal(safeRedirect('/projects?x=1#a'), '/projects?x=1#a')
   })
-  it('falls back to home for anything that could leave the site', () => {
-    for (const bad of ['https://evil.example', '//evil.example', '/\\evil.example', '/\t/evil.example', 'projects', '', undefined, 42, ['/a']]) {
+  it('falls back for anything that could leave the site or loop', () => {
+    for (const bad of ['https://evil.example', '//evil.example', '/\\evil.example', '/\t/evil.example', 'projects', '', undefined, 42, ['/a'], '/auth/login', '/auth/register?x=1', '/auth']) {
       assert.equal(safeRedirect(bad), '/', String(bad))
     }
+  })
+  it('uses the given fallback', () => {
+    assert.equal(safeRedirect('//x', '/home'), '/home')
+  })
+  it('does not mistake a lookalike for an auth page', () => {
+    assert.equal(safeRedirect('/authors'), '/authors')
+  })
+})
+
+describe('carryRedirect', () => {
+  it('passes a valid redirect on and drops an invalid one', () => {
+    assert.deepEqual(carryRedirect('/tasks'), { redirect: '/tasks' })
+    assert.equal(carryRedirect('//evil'), undefined)
+    assert.equal(carryRedirect(undefined), undefined)
   })
 })

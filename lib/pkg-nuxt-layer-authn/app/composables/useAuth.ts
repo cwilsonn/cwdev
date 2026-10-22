@@ -1,3 +1,12 @@
+import { LOGIN_PATH, safeRedirect } from '../../src/access'
+
+declare module '#app' {
+  interface RuntimeNuxtHooks {
+    /** The signed-in user changed (sign-in, sign-up, sign-out). Re-read anything that belongs to the previous user. */
+    'auth:changed': () => void | Promise<void>
+  }
+}
+
 export interface AuthUser {
   id: string
   name: string
@@ -27,18 +36,57 @@ export async function refreshSession() {
   }
 }
 
+export interface AuthResult {
+  /** A message to show the user, or null on success. */
+  error: string | null
+}
+
 /**
- * The signed-in user. Signing in or out is a full page load (`navigateTo(..., { external: true })`) so that
- * everything keyed to the previous user (permissions, cached queries) starts clean.
+ * The signed-in user and the actions that change it. Signing in or out happens in place: the session is
+ * re-read, cached data is cleared, and `auth:changed` is called so other layers (authz permissions, the app's
+ * query cache) drop what belonged to the previous user, all before the next page renders. Other browser tabs
+ * are not told; they notice on their next request (a 401).
  */
 export function useAuth() {
+  const nuxtApp = useNuxtApp()
+  const config = useAuthConfig()
   const user = useSessionUser()
   const isAuthenticated = computed(() => !!user.value)
+  const client = useAuthClient()
+  // The actions below await the network, after which Nuxt's composables need the app context handed back.
+  const inApp = <T>(fn: () => T) => nuxtApp.runWithContext(fn)
 
-  async function signOut() {
-    await useAuthClient().signOut()
-    await navigateTo('/auth/login', { external: true })
+  async function changed() {
+    await inApp(refreshSession)
+    clearNuxtData()
+    await nuxtApp.callHook('auth:changed')
   }
 
-  return { user, isAuthenticated, signOut, refresh: refreshSession }
+  async function signIn(email: string, password: string, redirect?: unknown): Promise<AuthResult> {
+    const { error } = await client.signIn.email({ email, password })
+    if (error) return { error: error.message || 'Could not sign in' }
+    await changed()
+    await inApp(() => navigateTo(safeRedirect(redirect, config.homePath)))
+    return { error: null }
+  }
+
+  async function signUp(name: string, email: string, password: string, redirect?: unknown): Promise<AuthResult> {
+    // better-auth signs the new user in, so the session is there to read.
+    const { error } = await client.signUp.email({ name, email, password })
+    if (error) return { error: error.message || 'Could not create the account' }
+    await changed()
+    await inApp(() => navigateTo(safeRedirect(redirect, config.homePath)))
+    return { error: null }
+  }
+
+  async function signOut() {
+    await client.signOut()
+    user.value = null
+    // Leave the signed-in page first: clearing while it is mounted would refetch, answer 401 and toast.
+    await inApp(() => navigateTo(LOGIN_PATH))
+    clearNuxtData()
+    await nuxtApp.callHook('auth:changed')
+  }
+
+  return { user, isAuthenticated, signIn, signUp, signOut, refresh: refreshSession }
 }

@@ -13,25 +13,53 @@ The app installs `better-auth` (and `zod`); `resend` / `nodemailer` only for the
 
 A server middleware sets `event.context.auth = { user: { id, role } }` for a signed-in request and `null` otherwise. `@cw/pkg-nuxt-layer-authz` only reads it, so the two layers do not import each other; any other identity source can fill the same shape. The `admin()` plugin supplies the `role` column and is configured with the role names in `src/roles.ts` (`user`, `admin`), which a test keeps equal to authz's `DEFAULT_ROLE` / `SUPERADMIN_ROLE`.
 
-## Pages and route access
+## Configuration
 
-`/auth/login`, `/auth/register`, `/auth/forgot-password`, `/auth/reset-password` (layout `auth`: the shell's brand over a flat panel; secondary actions are block-level lines under the submit button) and `/profile` (name and password; Save and Reset enabled only when something changed).
+In the app's `nuxt.config.ts` (`runtimeConfig.public.auth`; each can be overridden per environment, e.g. `NUXT_PUBLIC_AUTH_SIGN_UP=true`). The values are public because the guard runs in the browser too. Defaults are conservative:
 
-A global route middleware decides who may open a page, from `definePageMeta({ auth })`:
+| option | default | meaning |
+|---|---|---|
+| `signUp` | `false` | visitors may create an account. Off: `/auth/register` redirects to sign-in, the link is hidden, and better-auth's sign-up endpoint answers 400 (`EMAIL_PASSWORD_SIGN_UP_DISABLED`). Seeds create accounts through the internal adapter, so they work either way |
+| `requireGlobalAuth` | `false` | every page needs a signed-in user unless it says `auth: false` or matches `publicRoutes` |
+| `publicRoutes` | `[]` | with `requireGlobalAuth`: paths that stay open, `/about` (exact) or `/docs/**` (`/docs` and below, not `/documents`) |
+| `homePath` | `'/'` | where a user lands after signing in when no `?redirect=` says otherwise |
+| `passwordMinLength` | `8` | enforced by the server and by the forms |
+
+```ts
+export default defineNuxtConfig({
+  runtimeConfig: { public: { auth: { requireGlobalAuth: true, publicRoutes: ['/about'], signUp: true } } },
+})
+```
+
+## Pages, route access and redirects
+
+Pages (base path `/auth` is fixed): `/auth/login`, `/auth/register`, `/auth/forgot-password`, `/auth/reset-password` (layout `auth`: the shell's brand over a flat panel; secondary actions are block-level lines under the submit button) and `/profile` (name and password; Save and Reset enabled only when something changed). The API is better-auth's `/api/auth/*`; its origin is `BETTER_AUTH_URL`.
+
+A global route middleware decides who may open a page, from one meta key, `definePageMeta({ auth })`:
 
 | `auth` | meaning |
 |---|---|
-| `'required'` | signed in only; a visitor goes to `/auth/login?redirect=<path>` and comes back after sign-in |
-| `'guest'` | signed out only; a signed-in user goes to `/` (the default for `/auth/**`) |
-| `'public'` | everyone |
+| `true` | signed in only; a visitor goes to `/auth/login?redirect=<path>` and comes back after signing in |
+| `false` | everyone |
+| `'guest'` | signed-out visitors only; a signed-in user is sent on (the default under `/auth/`, except `/auth/reset-password`, which is open so an emailed link works while signed in) |
+| unset | `requireGlobalAuth` / `publicRoutes` decide; with the default config the page is open |
 
-**The default for a page that says nothing is `required`** (`runtimeConfig.public.auth.defaultAccess`, set `'public'` to flip it). The `redirect` parameter is validated as a same-origin path (`src/access.ts`, tested). Both rules are pure functions in `src/access.ts`.
+`/profile` declares `auth: true`. Gating a page by *permission* (not just sign-in) is authz's job, not this layer's.
 
-The session is read once per load by a plugin (on the server for SSR, in the browser for SPA / `ssr: false`), into `useState`, so the first render knows the user. Only user fields enter the payload, never the session token. `useAuth()` gives `user`, `isAuthenticated`, `signOut()`, `refresh()`.
+**Redirects.** After sign-in or sign-up the user goes to `?redirect=` when it is a same-origin path, else `homePath`. A redirect to an auth page, an absolute URL, `//host` or a path with control characters is ignored (so `?redirect=/auth/login` cannot loop). A signed-in user opening a guest page is sent to `?redirect=` or `homePath`. The value is carried from sign-in to register, forgot-password and back. Rules in `src/access.ts` (pure, tested).
 
-**Signing in or out is a full page load** (`navigateTo(..., { external: true })`): permissions (authz) and cached queries belong to the previous user, and one reload resets them all without the layers knowing about each other. `useAuthClient()` is the plain better-auth client, for actions only; do not use its reactive `useSession()` (a module-level store shared by every request on the server).
+## Session and signing in or out in place
 
-`AuthUserMenu` (avatar, Profile, Sign out) is registered as `$authUserMenu`. The template puts it in the sidebar footer when present; an app that builds without this layer finds nothing and renders nothing.
+The session is read once per load by a plugin (on the server for SSR, in the browser for SPA / `ssr: false`) into `useState`, so the first render knows the user. Only user fields enter the payload, never the session token.
+
+`useAuth()` gives `user`, `isAuthenticated`, `signIn(email, password, redirect?)`, `signUp(name, email, password, redirect?)`, `signOut()` (each resolves `{ error }` with a message to show, or null) and `refresh()`. They change the user **in place, without a page load**: the session is re-read, Nuxt's `useFetch`/`useAsyncData` data is cleared, and the runtime hook **`auth:changed`** (no payload) is called and awaited before the next page renders. Anything that belongs to the previous user subscribes to it: the authz layer re-reads permissions, and the app clears its query cache (declare the hook the same way, see `RuntimeNuxtHooks` in `app/composables/useAuth.ts`). On sign-out the app navigates to sign-in first and clears afterwards, so a mounted list does not refetch into 401s. Limitation: other browser tabs are not told; they notice on their next request (401).
+
+`useAuthClient()` is the plain better-auth client, for actions only; do not use its reactive `useSession()` (a module-level store shared by every request on the server).
+
+## Extension points
+
+- `$authUserMenu`: a component (props `collapsed`) the app can render in the sidebar footer: this layer registers its own (avatar, Profile, Sign out). The template renders it when present, so it builds without this layer.
+- `$authLoginExtra`: an app-registered component (prop `signIn(email, password)`) rendered under the sign-in form. The template uses it for demo accounts, so no authn imports leak into app code that also compiles in the local profile.
 
 ## Invariants (carried over from the template this was extracted from)
 
@@ -41,6 +69,6 @@ The session is read once per load by a plugin (on the server for SSR, in the bro
 - **Email** (`server/utils/email.ts`, choice in `src/email.ts`) picks Resend (`RESEND_API_KEY`), then SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`), then a console stub; `EMAIL_FROM` is the sender. The stub prints the whole message, token included, so it is **development only**: in production with no provider, sending throws. Providers are imported on first use.
 - Environment: `BETTER_AUTH_SECRET` (required in production), `BETTER_AUTH_URL`, `TRUSTED_ORIGINS`. See the template's `.env.example`.
 
-Open sign-up is on (anyone can register and gets the default role). Disabling it, avatars (needs storage, P3.3) and user administration (P4.3) are not here.
+Not here: avatars (needs storage, P3.3), user administration (P4.3), email verification, social providers.
 
-Tested: access policy and redirect safety, email provider order, role-name equality with authz (`pnpm test`, node:test). Verified by hand against the template app (curl and Chrome), not by automated tests: sign-up/in/out, session cookie, 401/403/200 by role, the full reset flow, SSR and SPA route protection, the production build.
+Tested (`pnpm test`, node:test): config resolution, access policy, route matching, redirect safety, form schemas, email provider order, role-name equality with authz, and the auth tables against better-auth's own table definitions. Verified by hand against the template app (curl and Chrome), not by automated tests: sign-up/in/out, 401/403/200 by role, the reset flow, in-place account switching, route protection, sign-up enforcement on the built output.

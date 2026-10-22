@@ -2,6 +2,7 @@ import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { admin } from 'better-auth/plugins'
 import { account, session, user, verification } from '#cw/db-schema'
+import { resolveAuthConfig } from '../../src/config'
 import { DEFAULT_ROLE, SUPERADMIN_ROLE } from '../../src/roles'
 
 // Set per environment. TRUSTED_ORIGINS is a comma-separated allow-list for the Origin check (CSRF):
@@ -10,6 +11,8 @@ const trustedOrigins = [...new Set([
   ...(process.env.TRUSTED_ORIGINS?.split(',').map(o => o.trim()) ?? []),
   process.env.BETTER_AUTH_URL || '',
 ].filter(Boolean))]
+
+const config = resolveAuthConfig(useRuntimeConfig().public.auth)
 
 /**
  * The better-auth instance (auto-imported in server code). Email and password; `admin()` adds the `role`
@@ -21,6 +24,9 @@ export const auth = betterAuth({
   trustedOrigins,
   emailAndPassword: {
     enabled: true,
+    // Enforced here, not only by hiding the page: the endpoint itself rejects sign-up when it is off.
+    disableSignUp: !config.signUp,
+    minPasswordLength: config.passwordMinLength,
     // `url` carries the token and redirects to the page passed as `redirectTo` (/auth/reset-password).
     sendResetPassword: async ({ user, url }) => {
       await sendEmail({

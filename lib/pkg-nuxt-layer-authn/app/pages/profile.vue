@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '@nuxt/ui'
 
-definePageMeta({ layout: 'dashboard', title: 'Profile' })
+definePageMeta({ layout: 'dashboard', title: 'Profile', auth: true })
 
 const authClient = useAuthClient()
 const { user, refresh } = useAuth()
 const toast = useToast()
+const schemas = useAuthSchemas()
 
 // ── Profile: Save and Reset stay disabled until the name differs from the saved one ──────────────────────────
 const profile = reactive({ name: '' })
@@ -14,7 +15,7 @@ watch(() => user.value?.name, resetProfile, { immediate: true })
 const profileDirty = computed(() => profile.name !== (user.value?.name ?? ''))
 const savingProfile = ref(false)
 
-async function saveProfile(event: FormSubmitEvent<ProfileSchema>) {
+async function saveProfile(event: FormSubmitEvent<{ name: string }>) {
   savingProfile.value = true
   const { error } = await authClient.updateUser({ name: event.data.name })
   savingProfile.value = false
@@ -32,7 +33,7 @@ const password = reactive(blankPassword())
 const passwordDirty = computed(() => Object.values(password).some(Boolean))
 const savingPassword = ref(false)
 
-async function savePassword(event: FormSubmitEvent<ChangePasswordSchema>) {
+async function savePassword(event: FormSubmitEvent<{ currentPassword: string, newPassword: string, confirmPassword: string }>) {
   savingPassword.value = true
   const { error } = await authClient.changePassword({
     currentPassword: event.data.currentPassword,
@@ -52,7 +53,7 @@ async function savePassword(event: FormSubmitEvent<ChangePasswordSchema>) {
   <AppPageBase title="Profile" icon="i-lucide-user" flush>
     <AppPageContent width="md">
       <AppSection title="Profile" :description="user ? `${user.email}, role ${user.role || 'user'}` : undefined" data-testid="profile-section">
-        <UForm :schema="profileSchema" :state="profile" class="space-y-4" @submit="saveProfile">
+        <UForm :schema="schemas.profile" :state="profile" class="space-y-4" @submit="saveProfile">
           <UFormField label="Name" name="name" required>
             <UInput v-model="profile.name" autocomplete="name" class="w-full" />
           </UFormField>
@@ -64,7 +65,7 @@ async function savePassword(event: FormSubmitEvent<ChangePasswordSchema>) {
       </AppSection>
 
       <AppSection title="Password" data-testid="password-section">
-        <UForm :schema="changePasswordSchema" :state="password" class="space-y-4" @submit="savePassword">
+        <UForm :schema="schemas.changePassword" :state="password" class="space-y-4" @submit="savePassword">
           <UFormField label="Current password" name="currentPassword" required>
             <UInput v-model="password.currentPassword" type="password" autocomplete="current-password" class="w-full" />
           </UFormField>

@@ -8,7 +8,8 @@
     ".": "./nuxt.config.ts",
     "./access": "./src/access.ts",
     "./email": "./src/email.ts",
-    "./nuxt.config.ts": "./nuxt.config.ts"
+    "./nuxt.config.ts": "./nuxt.config.ts",
+    "./config": "./src/config.ts"
   },
   "files": [
     "app",

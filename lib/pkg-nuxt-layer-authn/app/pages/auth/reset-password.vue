@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '@nuxt/ui'
 
-definePageMeta({ layout: 'auth' })
+// Open to everyone: a signed-in user may follow an emailed reset link too.
+definePageMeta({ layout: 'auth', auth: false })
 
 const route = useRoute()
 const toast = useToast()
+const schemas = useAuthSchemas()
 const loading = ref(false)
 const state = reactive({ newPassword: '', confirmPassword: '' })
 
@@ -12,7 +14,7 @@ const state = reactive({ newPassword: '', confirmPassword: '' })
 const token = computed(() => (route.query.token as string | undefined) || '')
 const linkError = computed(() => !token.value || !!route.query.error)
 
-async function onSubmit(event: FormSubmitEvent<ResetPasswordSchema>) {
+async function onSubmit(event: FormSubmitEvent<{ newPassword: string, confirmPassword: string }>) {
   loading.value = true
   const { error } = await useAuthClient().resetPassword({ newPassword: event.data.newPassword, token: token.value })
   loading.value = false
@@ -39,7 +41,7 @@ async function onSubmit(event: FormSubmitEvent<ResetPasswordSchema>) {
       title="Invalid or expired link"
       description="Request a new password reset link and try again."
     />
-    <UForm v-else :schema="resetPasswordSchema" :state="state" class="space-y-4" @submit="onSubmit">
+    <UForm v-else :schema="schemas.resetPassword" :state="state" class="space-y-4" @submit="onSubmit">
       <UFormField label="New password" name="newPassword" required>
         <UInput v-model="state.newPassword" type="password" autocomplete="new-password" class="w-full" />
       </UFormField>

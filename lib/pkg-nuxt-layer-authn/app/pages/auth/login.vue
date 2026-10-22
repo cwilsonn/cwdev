@@ -1,24 +1,26 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '@nuxt/ui'
-import { safeRedirect } from '../../../src/access'
+import { carryRedirect } from '../../../src/access'
 
 definePageMeta({ layout: 'auth' })
 
 const route = useRoute()
 const toast = useToast()
+const { signIn } = useAuth()
+const { signUp: signUpEnabled } = useAuthConfig()
+const schemas = useAuthSchemas()
+// An app can register a block for this page (`$authLoginExtra`), e.g. demo accounts. It gets `signIn`.
+const LoginExtra = useNuxtApp().$authLoginExtra as Component | undefined
+
 const loading = ref(false)
 const state = reactive({ email: '', password: '' })
+const carried = computed(() => carryRedirect(route.query.redirect))
 
-async function onSubmit(event: FormSubmitEvent<LoginSchema>) {
+async function onSubmit(event: FormSubmitEvent<{ email: string, password: string }>) {
   loading.value = true
-  const { error } = await useAuthClient().signIn.email({ email: event.data.email, password: event.data.password })
-  if (error) {
-    loading.value = false
-    toast.add({ title: error.message || 'Could not sign in', color: 'error' })
-    return
-  }
-  // A full load, so permissions and cached queries start from the new user.
-  await navigateTo(safeRedirect(route.query.redirect), { external: true })
+  const { error } = await signIn(event.data.email, event.data.password, route.query.redirect)
+  loading.value = false
+  if (error) toast.add({ title: error, color: 'error' })
 }
 </script>
 
@@ -33,7 +35,7 @@ async function onSubmit(event: FormSubmitEvent<LoginSchema>) {
       </p>
     </div>
 
-    <UForm :schema="loginSchema" :state="state" class="space-y-4" @submit="onSubmit">
+    <UForm :schema="schemas.login" :state="state" class="space-y-4" @submit="onSubmit">
       <UFormField label="Email" name="email" required>
         <UInput v-model="state.email" type="email" autocomplete="email" class="w-full" />
       </UFormField>
@@ -46,16 +48,18 @@ async function onSubmit(event: FormSubmitEvent<LoginSchema>) {
     <!-- Secondary actions: one block-level line each, under the submit button. -->
     <div class="space-y-2 text-center text-sm text-muted">
       <p>
-        <ULink to="/auth/forgot-password">
+        <ULink :to="{ path: '/auth/forgot-password', query: carried }">
           Forgot password?
         </ULink>
       </p>
-      <p>
+      <p v-if="signUpEnabled">
         No account?
-        <ULink :to="{ path: '/auth/register', query: route.query.redirect ? { redirect: route.query.redirect } : undefined }">
+        <ULink :to="{ path: '/auth/register', query: carried }">
           Register
         </ULink>
       </p>
     </div>
+
+    <component :is="LoginExtra" v-if="LoginExtra" :sign-in="(email: string, password: string) => signIn(email, password, route.query.redirect)" />
   </div>
 </template>
