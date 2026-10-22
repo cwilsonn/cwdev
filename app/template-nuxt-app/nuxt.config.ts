@@ -13,7 +13,16 @@ export default defineNuxtConfig({
   devServer: { port: 3710 },
   app: { head: { link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }] } },
   devtools: { enabled: false },
-  runtimeConfig: { public: { dataMode } },
+  runtimeConfig: {
+    public: {
+      dataMode,
+      // Demo mode: demo data, one sign-in account per role (on the sign-in page too), seeded at startup. Off in
+      // production unless NUXT_PUBLIC_DEMO=true.
+      demo: process.env.NODE_ENV !== 'production',
+      // Server profile sign-in (@cw/pkg-nuxt-layer-authn): every page needs a signed-in user, and visitors may register.
+      auth: { requireGlobalAuth: true, signUp: true },
+    },
+  },
   // IndexedDB does not exist on the server, so pages that read local data render in the browser only.
   routeRules: dataMode === 'local'
     ? { '/': { ssr: false }, '/projects/**': { ssr: false }, '/tasks/**': { ssr: false }, '/settings': { ssr: false } }
@@ -21,5 +30,9 @@ export default defineNuxtConfig({
   // The REST routes, seed plugin and entity handlers import the db layer, which only the server profile extends.
   ignore: dataMode === 'local' ? ['server/**'] : [],
   // Workspace packages carry their own devDependencies; make sure the app's single copy is used (one QueryClient, one Vue).
-  vite: { resolve: { dedupe: ['vue', '@tanstack/vue-query', 'dexie'] } },
+  vite: {
+    resolve: { dedupe: ['vue', '@tanstack/vue-query', 'dexie'] },
+    // Vite refuses unknown Host headers; allow a local alias such as cw-template.local (see README, "Dev URL").
+    server: { allowedHosts: ['.local', '.test'] },
+  },
 })

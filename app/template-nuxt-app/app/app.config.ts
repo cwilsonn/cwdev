@@ -17,6 +17,7 @@ export default defineAppConfig({
       { label: 'Split view', icon: 'i-lucide-columns-2', to: '/kitchen/split' },
       { label: 'Table', icon: 'i-lucide-table', to: '/kitchen/table' },
       { label: 'Rich filters', icon: 'i-lucide-list-filter', to: '/kitchen/filters' },
+      { label: 'Access', icon: 'i-lucide-shield-check', to: '/kitchen/access' },
     ],
   },
 })
