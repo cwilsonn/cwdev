@@ -109,3 +109,21 @@ export async function decideAccess(
   }
   return { allowed: true }
 }
+
+export interface PageDenial {
+  status: 401 | 403
+  message: string
+}
+
+/**
+ * May this user open a page whose meta says `permission`? That is one `(domain, operation)` pair or a list of
+ * them (all required). Nothing declared = open; nobody signed in = 401; a missing permission = 403. Fails
+ * closed like the shell does: anything that is not a pair (a bare string, an empty list) denies.
+ */
+export function pageDenial(required: unknown, user: UserPermissions | null | undefined): PageDenial | null {
+  if (required === undefined) return null
+  if (!user || user.role === null) return { status: 401, message: 'Sign in to open this page' }
+  const list = Array.isArray(required) ? required : [required]
+  const allowed = list.length > 0 && list.every(p => isPermissionTuple(p) && hasPermission(user, p))
+  return allowed ? null : { status: 403, message: 'You do not have permission to open this page' }
+}

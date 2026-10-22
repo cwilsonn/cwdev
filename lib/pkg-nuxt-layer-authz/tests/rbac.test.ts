@@ -11,6 +11,7 @@ import {
   isPermissionTuple,
   hasPermission,
   isSuperadminRole,
+  pageDenial,
   roleHasPermission,
   type RoleWithPermissions,
   type UserPermissions,
@@ -119,5 +120,38 @@ describe('decideAccess (what requirePermission enforces)', () => {
     loaded.length = 0
     assert.deepEqual(await decideAccess({ role: SUPERADMIN_ROLE }, 'billing', 'delete', loadRole), { allowed: true })
     assert.deepEqual(loaded, [])
+  })
+})
+
+describe('pageDenial', () => {
+  const viewer: UserPermissions = { role: 'viewer', isSuperadmin: false, permissions: [{ domain: 'projects', operation: 'view' }] }
+  const admin: UserPermissions = { role: 'admin', isSuperadmin: true, permissions: [] }
+  const projectsView = { domain: 'projects', operation: 'view' }
+  const usersView = { domain: 'users', operation: 'view' }
+
+  it('opens a page that declares nothing, for anyone', () => {
+    assert.equal(pageDenial(undefined, viewer), null)
+    assert.equal(pageDenial(undefined, SIGNED_OUT_PERMISSIONS), null)
+  })
+  it('answers 401 when nobody is signed in', () => {
+    assert.equal(pageDenial(projectsView, SIGNED_OUT_PERMISSIONS)?.status, 401)
+    assert.equal(pageDenial(projectsView, null)?.status, 401)
+  })
+  it('answers 403 when the role lacks the permission, and lets a holder in', () => {
+    assert.equal(pageDenial(usersView, viewer)?.status, 403)
+    assert.equal(pageDenial(projectsView, viewer), null)
+  })
+  it('lets the superadmin through every pair', () => {
+    assert.equal(pageDenial(usersView, admin), null)
+  })
+  it('requires every permission of a list', () => {
+    assert.equal(pageDenial([projectsView, usersView], viewer)?.status, 403)
+    assert.equal(pageDenial([projectsView, usersView], admin), null)
+    assert.equal(pageDenial([projectsView], viewer), null)
+  })
+  it('fails closed on anything that is not a pair, even for the superadmin', () => {
+    for (const bad of ['projects', null, 42, [], [undefined], [projectsView, 'x'], { domain: 'projects' }]) {
+      assert.equal(pageDenial(bad, admin)?.status, 403, JSON.stringify(bad))
+    }
   })
 })
