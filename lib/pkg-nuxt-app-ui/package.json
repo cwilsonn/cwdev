@@ -10,20 +10,22 @@
     "README.md"
   ],
   "peerDependencies": {
+    "@cw/pkg-ts-core": "*",
     "@iconify-json/lucide": "*",
     "@nuxt/ui": ">=4.6.0 <5",
+    "@tanstack/vue-query": ">=5 <6",
     "@vueuse/core": ">=14.0.0",
-    "nuxt": ">=4.4.0 <5",
-    "@cw/pkg-ts-core": "*"
+    "nuxt": ">=4.4.0 <5"
   },
   "devDependencies": {
+    "@cw/pkg-ts-core": "workspace:*",
     "@iconify-json/lucide": "^1.2.102",
     "@nuxt/ui": "catalog:nuxt",
+    "@tanstack/vue-query": "catalog:vue",
     "@vueuse/core": "catalog:nuxt",
     "nuxt": "catalog:nuxt",
     "tailwindcss": "catalog:nuxt",
     "typescript": "catalog:tooling",
-    "@cw/pkg-ts-core": "workspace:*",
     "vue-tsc": "catalog:tooling"
   }
 }
