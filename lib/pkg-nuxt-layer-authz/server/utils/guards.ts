@@ -1,5 +1,5 @@
 import type { H3Event } from 'h3'
-import { decideAccess, effectiveRoleName, type Domain, type Operation } from '../../src/rbac'
+import { decideAccess, effectiveRoleName, entityOperationPermission, type Domain, type Operation } from '../../src/rbac'
 
 /**
  * The session contract between authn and authz: the authn layer sets `event.context.auth` for a signed-in
@@ -36,4 +36,17 @@ export async function requirePermission(event: H3Event, domain: Domain, operatio
   const decision = await decideAccess(user, domain, operation, findRoleWithPermissions)
   if (!decision.allowed) throw createError({ statusCode: decision.status, statusMessage: decision.message })
   return user!
+}
+
+/**
+ * `authorize` for a `defineEntity` (db layer): `authorize: entityPermission('projects')` guards all five handlers,
+ * list and get need `projects:view`, create `projects:create`, update `projects:edit`, delete `projects:delete`.
+ * An operation it does not know is denied. This lives here, not in the db layer, which cannot depend on authz.
+ */
+export function entityPermission(domain: Domain) {
+  return async (event: H3Event, entityOperation: string) => {
+    const operation = entityOperationPermission(entityOperation)
+    if (!operation) throw createError({ statusCode: 403, statusMessage: `Forbidden: unknown operation ${entityOperation}` })
+    await requirePermission(event, domain, operation)
+  }
 }

@@ -127,3 +127,11 @@ export function pageDenial(required: unknown, user: UserPermissions | null | und
   const allowed = list.length > 0 && list.every(p => isPermissionTuple(p) && hasPermission(user, p))
   return allowed ? null : { status: 403, message: 'You do not have permission to open this page' }
 }
+
+/** What each `defineEntity` operation needs: reading is `view`, writing is `create` / `edit` / `delete`. */
+const ENTITY_OPERATION_PERMISSION: Record<string, Operation> = { list: 'view', get: 'view', create: 'create', update: 'edit', delete: 'delete' }
+
+/** The permission operation an entity operation needs, or undefined for one we do not know (callers deny). */
+export function entityOperationPermission(entityOperation: string): Operation | undefined {
+  return Object.hasOwn(ENTITY_OPERATION_PERMISSION, entityOperation) ? ENTITY_OPERATION_PERMISSION[entityOperation] : undefined
+}

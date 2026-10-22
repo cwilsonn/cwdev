@@ -12,6 +12,7 @@ import {
   hasPermission,
   isSuperadminRole,
   pageDenial,
+  entityOperationPermission,
   roleHasPermission,
   type RoleWithPermissions,
   type UserPermissions,
@@ -153,5 +154,14 @@ describe('pageDenial', () => {
     for (const bad of ['projects', null, 42, [], [undefined], [projectsView, 'x'], { domain: 'projects' }]) {
       assert.equal(pageDenial(bad, admin)?.status, 403, JSON.stringify(bad))
     }
+  })
+})
+
+describe('entityOperationPermission', () => {
+  it('maps reading to view and writing to create / edit / delete', () => {
+    assert.deepEqual(['list', 'get', 'create', 'update', 'delete'].map(entityOperationPermission), ['view', 'view', 'create', 'edit', 'delete'])
+  })
+  it('knows nothing else, including names that exist on every object', () => {
+    for (const op of ['remove', '', 'toString', '__proto__', 'constructor']) assert.equal(entityOperationPermission(op), undefined, op)
   })
 })
