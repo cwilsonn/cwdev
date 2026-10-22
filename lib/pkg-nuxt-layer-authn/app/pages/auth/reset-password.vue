@@ -1,0 +1,60 @@
+<script setup lang="ts">
+import type { FormSubmitEvent } from '@nuxt/ui'
+
+definePageMeta({ layout: 'auth' })
+
+const route = useRoute()
+const toast = useToast()
+const loading = ref(false)
+const state = reactive({ newPassword: '', confirmPassword: '' })
+
+// better-auth redirects here from the emailed link with ?token=… (or ?error=… when the link is bad or expired).
+const token = computed(() => (route.query.token as string | undefined) || '')
+const linkError = computed(() => !token.value || !!route.query.error)
+
+async function onSubmit(event: FormSubmitEvent<ResetPasswordSchema>) {
+  loading.value = true
+  const { error } = await useAuthClient().resetPassword({ newPassword: event.data.newPassword, token: token.value })
+  loading.value = false
+  if (error) {
+    toast.add({ title: error.message || 'Could not reset the password', color: 'error' })
+    return
+  }
+  toast.add({ title: 'Password reset, sign in with the new one', color: 'success' })
+  await navigateTo('/auth/login')
+}
+</script>
+
+<template>
+  <div class="space-y-4" data-testid="page-reset-password">
+    <h2 class="text-lg font-semibold text-highlighted">
+      Set a new password
+    </h2>
+
+    <UAlert
+      v-if="linkError"
+      icon="i-lucide-triangle-alert"
+      color="error"
+      variant="subtle"
+      title="Invalid or expired link"
+      description="Request a new password reset link and try again."
+    />
+    <UForm v-else :schema="resetPasswordSchema" :state="state" class="space-y-4" @submit="onSubmit">
+      <UFormField label="New password" name="newPassword" required>
+        <UInput v-model="state.newPassword" type="password" autocomplete="new-password" class="w-full" />
+      </UFormField>
+      <UFormField label="Confirm new password" name="confirmPassword" required>
+        <UInput v-model="state.confirmPassword" type="password" autocomplete="new-password" class="w-full" />
+      </UFormField>
+      <UButton type="submit" label="Reset password" block :loading="loading" />
+    </UForm>
+
+    <div class="space-y-2 text-center text-sm text-muted">
+      <p>
+        <ULink to="/auth/login">
+          Back to sign in
+        </ULink>
+      </p>
+    </div>
+  </div>
+</template>

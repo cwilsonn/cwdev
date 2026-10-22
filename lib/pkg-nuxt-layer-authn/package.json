@@ -1,20 +1,57 @@
 {
   "name": "@cw/pkg-nuxt-layer-authn",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "version": "0.0.0",
+  "description": "Nuxt layer: authentication (better-auth sessions, sign-in/up and password-reset pages, email provider selection) that fills the session contract authz reads",
+  "type": "module",
+  "main": "./nuxt.config.ts",
+  "exports": {
+    ".": "./nuxt.config.ts",
+    "./access": "./src/access.ts",
+    "./email": "./src/email.ts",
+    "./nuxt.config.ts": "./nuxt.config.ts"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "^11.22.0",
-      "onFail": "download"
+  "files": [
+    "app",
+    "server",
+    "src",
+    "nuxt.config.ts",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --import tsx --test \"tests/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "@cw/pkg-nuxt-layer-db": "*",
+    "@nuxt/ui": ">=4.6.0 <5",
+    "better-auth": ">=1.6.0 <2",
+    "drizzle-orm": ">=0.44.0 <1",
+    "nodemailer": ">=6",
+    "nuxt": ">=4.4.0 <5",
+    "resend": ">=4",
+    "zod": ">=4 <5"
+  },
+  "peerDependenciesMeta": {
+    "nodemailer": {
+      "optional": true
+    },
+    "resend": {
+      "optional": true
     }
   },
-  "type": "module"
+  "devDependencies": {
+    "@cw/pkg-nuxt-layer-authz": "workspace:*",
+    "@cw/pkg-nuxt-layer-db": "workspace:*",
+    "@nuxt/ui": "catalog:nuxt",
+    "@types/node": "catalog:tooling",
+    "@types/nodemailer": "^7.0.0",
+    "better-auth": "catalog:data",
+    "drizzle-orm": "catalog:data",
+    "nodemailer": "^9.0.3",
+    "nuxt": "catalog:nuxt",
+    "resend": "^6.17.0",
+    "tsx": "catalog:tooling",
+    "typescript": "catalog:tooling",
+    "zod": "catalog:data"
+  }
 }

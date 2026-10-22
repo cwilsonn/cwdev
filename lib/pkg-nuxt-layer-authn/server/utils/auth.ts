@@ -1,0 +1,34 @@
+import { betterAuth } from 'better-auth'
+import { drizzleAdapter } from 'better-auth/adapters/drizzle'
+import { admin } from 'better-auth/plugins'
+import { account, session, user, verification } from '#cw/db-schema'
+import { DEFAULT_ROLE, SUPERADMIN_ROLE } from '../../src/roles'
+
+// Set per environment. TRUSTED_ORIGINS is a comma-separated allow-list for the Origin check (CSRF):
+// BETTER_AUTH_URL is always trusted, anything else must be listed.
+const trustedOrigins = [...new Set([
+  ...(process.env.TRUSTED_ORIGINS?.split(',').map(o => o.trim()) ?? []),
+  process.env.BETTER_AUTH_URL || '',
+].filter(Boolean))]
+
+/**
+ * The better-auth instance (auto-imported in server code). Email and password; `admin()` adds the `role`
+ * column that authz reads; the role names are set explicitly (`src/roles.ts`, tested against authz's model)
+ * instead of relying on the plugin's defaults. Social providers go under `socialProviders`.
+ */
+export const auth = betterAuth({
+  database: drizzleAdapter(db, { provider: 'pg', schema: { user, session, account, verification } }),
+  trustedOrigins,
+  emailAndPassword: {
+    enabled: true,
+    // `url` carries the token and redirects to the page passed as `redirectTo` (/auth/reset-password).
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail({
+        to: user.email,
+        subject: 'Reset your password',
+        text: `Reset your password using the link below:\n\n${url}\n\nIf you didn't request this, you can safely ignore this email.`,
+      })
+    },
+  },
+  plugins: [admin({ defaultRole: DEFAULT_ROLE, adminRoles: [SUPERADMIN_ROLE] })],
+})
