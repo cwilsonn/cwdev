@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '@nuxt/ui'
-import { carryRedirect } from '../../../src/access'
+import { carryRedirect } from '../../src/access'
 
 definePageMeta({ layout: 'auth' })
 
 const route = useRoute()
 const toast = useToast()
 const schemas = useAuthSchemas()
+const { routes } = useAuthConfig()
 const loading = ref(false)
 const sent = ref(false)
 const state = reactive({ email: '' })
@@ -14,7 +15,7 @@ const state = reactive({ email: '' })
 async function onSubmit(event: FormSubmitEvent<{ email: string }>) {
   loading.value = true
   // `requestPasswordReset`, not the legacy forget-password route (404 in better-auth 1.6+).
-  const { error } = await useAuthClient().requestPasswordReset({ email: event.data.email, redirectTo: '/auth/reset-password' })
+  const { error } = await useAuthClient().requestPasswordReset({ email: event.data.email, redirectTo: routes.resetPassword })
   loading.value = false
   if (error) {
     toast.add({ title: error.message || 'Could not send the reset email', color: 'error' })
@@ -53,7 +54,7 @@ async function onSubmit(event: FormSubmitEvent<{ email: string }>) {
 
     <div class="space-y-2 text-center text-sm text-muted">
       <p>
-        <ULink :to="{ path: '/auth/login', query: carryRedirect(route.query.redirect) }">
+        <ULink :to="{ path: routes.login, query: carryRedirect(route.query.redirect, routes) }">
           Back to sign in
         </ULink>
       </p>

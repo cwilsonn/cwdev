@@ -7,6 +7,7 @@ definePageMeta({ layout: 'auth', auth: false })
 const route = useRoute()
 const toast = useToast()
 const schemas = useAuthSchemas()
+const { routes } = useAuthConfig()
 const loading = ref(false)
 const state = reactive({ newPassword: '', confirmPassword: '' })
 
@@ -23,7 +24,7 @@ async function onSubmit(event: FormSubmitEvent<{ newPassword: string, confirmPas
     return
   }
   toast.add({ title: 'Password reset, sign in with the new one', color: 'success' })
-  await navigateTo('/auth/login')
+  await navigateTo(routes.login)
 }
 </script>
 
@@ -53,7 +54,7 @@ async function onSubmit(event: FormSubmitEvent<{ newPassword: string, confirmPas
 
     <div class="space-y-2 text-center text-sm text-muted">
       <p>
-        <ULink to="/auth/login">
+        <ULink :to="routes.login">
           Back to sign in
         </ULink>
       </p>

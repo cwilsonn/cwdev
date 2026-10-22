@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '@nuxt/ui'
-import { carryRedirect } from '../../../src/access'
+import { carryRedirect } from '../../src/access'
 
 definePageMeta({ layout: 'auth' })
 
@@ -8,6 +8,7 @@ const route = useRoute()
 const toast = useToast()
 const { signUp } = useAuth()
 const schemas = useAuthSchemas()
+const { routes } = useAuthConfig()
 
 const loading = ref(false)
 const state = reactive({ name: '', email: '', password: '' })
@@ -44,7 +45,7 @@ async function onSubmit(event: FormSubmitEvent<{ name: string, email: string, pa
     <div class="space-y-2 text-center text-sm text-muted">
       <p>
         Already have an account?
-        <ULink :to="{ path: '/auth/login', query: carryRedirect(route.query.redirect) }">
+        <ULink :to="{ path: routes.login, query: carryRedirect(route.query.redirect, routes) }">
           Sign in
         </ULink>
       </p>

@@ -2,12 +2,12 @@ import AuthUserMenu from '../components/AuthUserMenu.vue'
 
 /**
  * Loads the session before the first navigation (so the route middleware and the first render know who is
- * signed in), and registers the sidebar user menu for apps that also build without this layer.
+ * signed in), and registers the sidebar user menu as `$shellUserMenu`, which the shell's dashboard layout renders in the sidebar footer.
  */
 export default defineNuxtPlugin({
   name: 'cw-authn-session',
   async setup(nuxtApp) {
-    nuxtApp.provide('authUserMenu', markRaw(AuthUserMenu))
+    nuxtApp.provide('shellUserMenu', markRaw(AuthUserMenu))
     if (!useAuthLoaded().value) await refreshSession()
   },
 })

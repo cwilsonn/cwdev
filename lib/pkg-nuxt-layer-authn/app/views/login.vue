@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '@nuxt/ui'
-import { carryRedirect } from '../../../src/access'
+import { carryRedirect } from '../../src/access'
 
 definePageMeta({ layout: 'auth' })
 
 const route = useRoute()
 const toast = useToast()
 const { signIn } = useAuth()
-const { signUp: signUpEnabled } = useAuthConfig()
+const { signUp: signUpEnabled, routes } = useAuthConfig()
 const schemas = useAuthSchemas()
 // An app can register a block for this page (`$authLoginExtra`), e.g. demo accounts. It gets `signIn`.
 const LoginExtra = useNuxtApp().$authLoginExtra as Component | undefined
 
 const loading = ref(false)
 const state = reactive({ email: '', password: '' })
-const carried = computed(() => carryRedirect(route.query.redirect))
+const carried = computed(() => carryRedirect(route.query.redirect, routes))
 
 async function onSubmit(event: FormSubmitEvent<{ email: string, password: string }>) {
   loading.value = true
@@ -48,13 +48,13 @@ async function onSubmit(event: FormSubmitEvent<{ email: string, password: string
     <!-- Secondary actions: one block-level line each, under the submit button. -->
     <div class="space-y-2 text-center text-sm text-muted">
       <p>
-        <ULink :to="{ path: '/auth/forgot-password', query: carried }">
+        <ULink :to="{ path: routes.forgotPassword, query: carried }">
           Forgot password?
         </ULink>
       </p>
       <p v-if="signUpEnabled">
         No account?
-        <ULink :to="{ path: '/auth/register', query: carried }">
+        <ULink :to="{ path: routes.register, query: carried }">
           Register
         </ULink>
       </p>

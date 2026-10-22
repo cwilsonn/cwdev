@@ -1,4 +1,4 @@
-import { LOGIN_PATH, safeRedirect } from '../../src/access'
+import { safeRedirect } from '../../src/access'
 
 declare module '#app' {
   interface RuntimeNuxtHooks {
@@ -74,7 +74,7 @@ export function useAuth() {
     if (error) return { error: error.message || 'Could not sign in' }
     await changed()
     inApp(() => clearError())
-    await inApp(() => navigateTo(safeRedirect(redirect, config.homePath)))
+    await inApp(() => navigateTo(safeRedirect(redirect, config.homePath, config.routes)))
     return { error: null }
   }
 
@@ -84,7 +84,7 @@ export function useAuth() {
     if (error) return { error: error.message || 'Could not create the account' }
     await changed()
     inApp(() => clearError())
-    await inApp(() => navigateTo(safeRedirect(redirect, config.homePath)))
+    await inApp(() => navigateTo(safeRedirect(redirect, config.homePath, config.routes)))
     return { error: null }
   }
 
@@ -93,7 +93,7 @@ export function useAuth() {
     user.value = null
     // Leave the signed-in page first: clearing while it is mounted would refetch, answer 401 and toast.
     inApp(() => clearError())
-    await inApp(() => navigateTo(LOGIN_PATH))
+    await inApp(() => navigateTo(config.routes.login))
     await inApp(notifyAuthChanged)
     sync.announce()
   }

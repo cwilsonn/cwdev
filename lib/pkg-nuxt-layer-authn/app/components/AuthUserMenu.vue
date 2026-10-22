@@ -4,10 +4,11 @@ import type { DropdownMenuItem } from '@nuxt/ui'
 defineProps<{ collapsed?: boolean }>()
 
 const { user, signOut } = useAuth()
+const { routes } = useAuthConfig()
 
 const items = computed<DropdownMenuItem[][]>(() => [
   [{ label: user.value?.email, type: 'label' }],
-  [{ label: 'Profile', icon: 'i-lucide-user', to: '/profile' }],
+  ...(routes.profile ? [[{ label: 'Profile', icon: 'i-lucide-user', to: routes.profile }]] : []),
   [{ label: 'Sign out', icon: 'i-lucide-log-out', onSelect: () => signOut() }],
 ])
 </script>

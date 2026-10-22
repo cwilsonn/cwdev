@@ -24,16 +24,20 @@ In the app's `nuxt.config.ts` (`runtimeConfig.public.auth`; each can be overridd
 | `publicRoutes` | `[]` | with `requireGlobalAuth`: paths that stay open, `/about` (exact) or `/docs/**` (`/docs` and below, not `/documents`) |
 | `homePath` | `'/'` | where a user lands after signing in when no `?redirect=` says otherwise |
 | `passwordMinLength` | `8` | enforced by the server and by the forms |
+| `routes` | `{ login: '/auth/login', register: '/auth/register', forgotPassword: '/auth/forgot-password', resetPassword: '/auth/reset-password', profile: '/profile' }` | where the pages live: links, redirects, the guard and sign-out all use these. `profile: false` = no profile at all (no page, no menu link). **Build time** |
+| `pages` | all `true` | which built-in pages the layer registers at those paths; `false` = the layer adds none there and you bring your own. **Build time** |
 
 ```ts
 export default defineNuxtConfig({
-  runtimeConfig: { public: { auth: { requireGlobalAuth: true, publicRoutes: ['/about'], signUp: true } } },
+  runtimeConfig: { public: { auth: { requireGlobalAuth: true, publicRoutes: ['/about'], signUp: true, routes: { login: '/signin' } } } },
 })
 ```
 
+`routes` and `pages` decide which routes exist, so they are read when the app is built (a Nuxt module registers the pages): set them in `nuxt.config.ts`, never through an environment variable at runtime, or links and pages would drift apart. Name only the ones you change; the rest keep their defaults.
+
 ## Pages, route access and redirects
 
-Pages (base path `/auth` is fixed): `/auth/login`, `/auth/register`, `/auth/forgot-password`, `/auth/reset-password` (layout `auth`: the shell's brand over a flat panel; secondary actions are block-level lines under the submit button) and `/profile` (name and password; Save and Reset enabled only when something changed). The API is better-auth's `/api/auth/*`; its origin is `BETTER_AUTH_URL`.
+Pages (default paths; see `routes`): `/auth/login`, `/auth/register`, `/auth/forgot-password`, `/auth/reset-password` (layout `auth`: the shell's brand over a flat panel; secondary actions are block-level lines under the submit button) and `/profile` (name and password; Save and Reset enabled only when something changed). The built-in pages live in `app/views/` and are registered by a module (`modules/pages.ts`) at the configured paths. The API is better-auth's `/api/auth/*`; its origin is `BETTER_AUTH_URL`.
 
 A global route middleware decides who may open a page, from one meta key, `definePageMeta({ auth })`:
 
@@ -58,10 +62,21 @@ The session is read once per load by a plugin (on the server for SSR, in the bro
 
 `useAuthClient()` is the plain better-auth client, for actions only; do not use its reactive `useSession()` (a module-level store shared by every request on the server).
 
-## Extension points
+## Your own UI
 
-- `$authUserMenu`: a component (props `collapsed`) the app can render in the sidebar footer: this layer registers its own (avatar, Profile, Sign out). The template renders it when present, so it builds without this layer.
-- `$authLoginExtra`: an app-registered component (prop `signIn(email, password)`) rendered under the sign-in form. The template uses it for demo accounts, so no authn imports leak into app code that also compiles in the local profile.
+Everything the layer renders can be replaced; the layer's behaviour (session, guard, redirects, sync) stays.
+
+| to change | do |
+|---|---|
+| where a page lives | `routes: { login: '/signin' }` (build time) |
+| a page's look | `pages: { profile: false }`, then add your own page at that path (`routes.profile`) with `definePageMeta({ auth: true })`; read the user from `useAuth().user`, update it with the better-auth client (`useAuthClient().updateUser(...)`) and call `useAuth().refresh()` |
+| no profile at all | `routes: { profile: false }`: no page and no Profile entry in the user menu |
+| the forms of a custom sign-in page | `useAuth().signIn(email, password, redirect?)` / `signUp(...)` / `signOut()` (each resolves `{ error }` with a message to show), `useAuthSchemas()` (zod schemas with the configured password length), `useAuthConfig()` (options and `routes`), `carryRedirect()` from `@cw/pkg-nuxt-layer-authn/access` |
+| the user menu in the sidebar | pass your own `#sidebar-footer` to the dashboard layout (it replaces the registered menu), or `routes.profile` / `pages` to change its entries |
+| extra content on the sign-in page | register a component as `$authLoginExtra` from a plugin (prop `signIn(email, password)`); the template shows demo accounts this way |
+| who may open a page | `definePageMeta({ auth })`, `requireGlobalAuth`, `publicRoutes` |
+
+Extension points the layer provides: `$shellUserMenu` (a component, props `collapsed`: avatar, Profile, Sign out), which the shell's dashboard layout renders in the sidebar footer when present, so an app that builds without this layer simply has none; and `$authLoginExtra` as above.
 
 ## Invariants (carried over from the template this was extracted from)
 

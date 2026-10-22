@@ -13,6 +13,7 @@
   },
   "files": [
     "app",
+    "modules",
     "server",
     "src",
     "nuxt.config.ts",
@@ -24,6 +25,7 @@
   },
   "peerDependencies": {
     "@cw/pkg-nuxt-layer-db": "*",
+    "@nuxt/kit": ">=4.4.0 <5",
     "@nuxt/ui": ">=4.6.0 <5",
     "better-auth": ">=1.6.0 <2",
     "drizzle-orm": ">=0.44.0 <1",
@@ -43,6 +45,7 @@
   "devDependencies": {
     "@cw/pkg-nuxt-layer-authz": "workspace:*",
     "@cw/pkg-nuxt-layer-db": "workspace:*",
+    "@nuxt/kit": "catalog:nuxt",
     "@nuxt/ui": "catalog:nuxt",
     "@types/node": "catalog:tooling",
     "@types/nodemailer": "^7.0.0",

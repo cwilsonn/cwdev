@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { accessFor, carryRedirect, matchesRoute, redirectFor, safeRedirect } from '../src/access.ts'
+import { AUTH_DEFAULTS } from '../src/config.ts'
 
-const off = { requireGlobalAuth: false, publicRoutes: [] as string[], homePath: '/', signUp: true }
+const routes = AUTH_DEFAULTS.routes
+const off = { requireGlobalAuth: false, publicRoutes: [] as string[], homePath: '/', signUp: true, routes }
 const global = { ...off, requireGlobalAuth: true }
 
 describe('matchesRoute', () => {
@@ -87,7 +89,7 @@ describe('safeRedirect', () => {
     assert.equal(safeRedirect('/projects?x=1#a'), '/projects?x=1#a')
   })
   it('falls back for anything that could leave the site or loop', () => {
-    for (const bad of ['https://evil.example', '//evil.example', '/\\evil.example', '/\t/evil.example', 'projects', '', undefined, 42, ['/a'], '/auth/login', '/auth/register?x=1', '/auth']) {
+    for (const bad of ['https://evil.example', '//evil.example', '/\\evil.example', '/\t/evil.example', 'projects', '', undefined, 42, ['/a'], '/auth/login', '/auth/register?x=1', '/auth/reset-password?token=t']) {
       assert.equal(safeRedirect(bad), '/', String(bad))
     }
   })
@@ -104,5 +106,30 @@ describe('carryRedirect', () => {
     assert.deepEqual(carryRedirect('/tasks'), { redirect: '/tasks' })
     assert.equal(carryRedirect('//evil'), undefined)
     assert.equal(carryRedirect(undefined), undefined)
+  })
+})
+
+describe('custom routes', () => {
+  const custom = { ...global, routes: { login: '/signin', register: '/join', forgotPassword: '/forgot', resetPassword: '/new-password', profile: '/account' as const } }
+  it('uses the configured sign-in path for the redirect and treats it as a guest page', () => {
+    assert.equal(redirectFor({ path: '/projects', fullPath: '/projects', signedIn: false, config: custom }), '/signin?redirect=%2Fprojects')
+    assert.equal(accessFor('/signin', undefined, custom), 'guest')
+    assert.equal(accessFor('/join', undefined, custom), 'guest')
+    assert.equal(accessFor('/forgot', undefined, custom), 'guest')
+    assert.equal(accessFor('/new-password', undefined, custom), 'public')
+  })
+  it('the default auth paths are ordinary pages then', () => {
+    assert.equal(accessFor('/auth/login', undefined, custom), 'required')
+  })
+  it('refuses a redirect to a configured auth page, not to the old default', () => {
+    assert.equal(safeRedirect('/signin', '/', custom.routes), '/')
+    assert.equal(safeRedirect('/auth/login', '/', custom.routes), '/auth/login')
+  })
+  it('closes the configured register page when sign-up is off', () => {
+    assert.equal(redirectFor({ path: '/join', fullPath: '/join', signedIn: false, config: { ...custom, signUp: false } }), '/signin')
+  })
+  it('carries a redirect with the configured routes', () => {
+    assert.equal(carryRedirect('/signin', custom.routes), undefined)
+    assert.deepEqual(carryRedirect('/tasks', custom.routes), { redirect: '/tasks' })
   })
 })
