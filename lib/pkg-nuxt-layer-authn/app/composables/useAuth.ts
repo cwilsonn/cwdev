@@ -17,7 +17,7 @@ export interface AuthUser {
 
 // `loaded` rides the SSR payload, so the browser knows whether the server already answered and only asks when
 // it did not (SPA, `ssr: false` routes). Only user fields are kept: the session token never enters the payload.
-const useSessionUser = () => useState<AuthUser | null>('auth:user', () => null)
+export const useSessionUser = () => useState<AuthUser | null>('auth:user', () => null)
 export const useAuthLoaded = () => useState<boolean>('auth:loaded', () => false)
 
 /** Re-read the session from the server (the auth plugin does it once per load; call it after a profile change). */
@@ -36,6 +36,12 @@ export async function refreshSession() {
   }
 }
 
+/** Drop what belonged to the previous user: Nuxt's fetched data, then everyone listening to `auth:changed`. */
+export async function notifyAuthChanged() {
+  clearNuxtData()
+  await useNuxtApp().callHook('auth:changed')
+}
+
 export interface AuthResult {
   /** A message to show the user, or null on success. */
   error: string | null
@@ -44,8 +50,8 @@ export interface AuthResult {
 /**
  * The signed-in user and the actions that change it. Signing in or out happens in place: the session is
  * re-read, cached data is cleared, and `auth:changed` is called so other layers (authz permissions, the app's
- * query cache) drop what belonged to the previous user, all before the next page renders. Other browser tabs
- * are not told; they notice on their next request (a 401).
+ * query cache) drop what belonged to the previous user, all before the next page renders. Other tabs of the
+ * browser are told (see `useAuthSync`) and do the same.
  */
 export function useAuth() {
   const nuxtApp = useNuxtApp()
@@ -53,19 +59,21 @@ export function useAuth() {
   const user = useSessionUser()
   const isAuthenticated = computed(() => !!user.value)
   const client = useAuthClient()
+  const sync = useAuthSync()
   // The actions below await the network, after which Nuxt's composables need the app context handed back.
   const inApp = <T>(fn: () => T) => nuxtApp.runWithContext(fn)
 
   async function changed() {
     await inApp(refreshSession)
-    clearNuxtData()
-    await nuxtApp.callHook('auth:changed')
+    await inApp(notifyAuthChanged)
+    sync.announce()
   }
 
   async function signIn(email: string, password: string, redirect?: unknown): Promise<AuthResult> {
     const { error } = await client.signIn.email({ email, password })
     if (error) return { error: error.message || 'Could not sign in' }
     await changed()
+    inApp(() => clearError())
     await inApp(() => navigateTo(safeRedirect(redirect, config.homePath)))
     return { error: null }
   }
@@ -75,6 +83,7 @@ export function useAuth() {
     const { error } = await client.signUp.email({ name, email, password })
     if (error) return { error: error.message || 'Could not create the account' }
     await changed()
+    inApp(() => clearError())
     await inApp(() => navigateTo(safeRedirect(redirect, config.homePath)))
     return { error: null }
   }
@@ -83,9 +92,10 @@ export function useAuth() {
     await client.signOut()
     user.value = null
     // Leave the signed-in page first: clearing while it is mounted would refetch, answer 401 and toast.
+    inApp(() => clearError())
     await inApp(() => navigateTo(LOGIN_PATH))
-    clearNuxtData()
-    await nuxtApp.callHook('auth:changed')
+    await inApp(notifyAuthChanged)
+    sync.announce()
   }
 
   return { user, isAuthenticated, signIn, signUp, signOut, refresh: refreshSession }

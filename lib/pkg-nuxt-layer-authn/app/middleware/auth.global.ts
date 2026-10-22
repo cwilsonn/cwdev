@@ -1,4 +1,4 @@
-import { redirectFor, type PageAuth } from '../../src/access'
+import type { PageAuth } from '../../src/access'
 
 declare module '#app' {
   interface PageMeta {
@@ -8,13 +8,6 @@ declare module '#app' {
 }
 
 export default defineNuxtRouteMiddleware((to) => {
-  const target = redirectFor({
-    path: to.path,
-    fullPath: to.fullPath,
-    meta: to.meta.auth,
-    redirect: to.query.redirect,
-    signedIn: useAuth().isAuthenticated.value,
-    config: useAuthConfig(),
-  })
+  const target = useAuthGuard().targetFor(to)
   if (target) return navigateTo(target)
 })
