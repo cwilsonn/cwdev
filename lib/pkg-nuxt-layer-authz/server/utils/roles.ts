@@ -4,6 +4,7 @@ import type { RoleWithPermissions } from '../../src/rbac'
 
 /** Load a role and its permissions by role name; null when no such role exists. */
 export async function findRoleWithPermissions(name: string): Promise<RoleWithPermissions | null> {
+  await rolesReady()
   const [row] = await db.select().from(role).where(eq(role.name, name)).limit(1)
   if (!row) return null
   const permissions = await db.select({ domain: permission.domain, operation: permission.operation })
