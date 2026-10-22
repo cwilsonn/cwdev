@@ -1,22 +1,14 @@
 /**
- * Roles are seeded everywhere (idempotent). The demo data and demo accounts follow `runtimeConfig.public.demo`
- * (on outside production), the same switch that shows the accounts on the sign-in page.
- * Migrations run in their own plugin; wait for the schema to exist before looking.
+ * Demo mode (`runtimeConfig.public.demo`, on outside production): once the schema is ready, seed the demo data and
+ * the demo accounts. Roles are not seeded here: the authz layer does that from `runtimeConfig.authz.roles`.
+ * Chained on `dbReady`, not awaited: plugins run one after another, so waiting on the migrate plugin could deadlock.
  */
-export default defineNitroPlugin(async () => {
-  const { demo } = useRuntimeConfig().public
-  let lastError: unknown
-  for (let i = 0; i < 20; i++) {
-    try {
-      await seedRoles()
-      if (!demo) return
+export default defineNitroPlugin(() => {
+  if (!useRuntimeConfig().public.demo) return
+  dbReady
+    .then(async () => {
       if (!(await hasProjects())) await seedDemoData()
       await seedDemoAccounts()
-      return
-    } catch (error) {
-      lastError = error
-      await new Promise(r => setTimeout(r, 250))
-    }
-  }
-  console.error('[seed] gave up after 20 attempts', lastError)
+    })
+    .catch(error => console.error('[seed] demo seed failed', error))
 })
