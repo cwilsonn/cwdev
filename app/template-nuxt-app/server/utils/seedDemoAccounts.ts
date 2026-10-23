@@ -8,7 +8,7 @@ import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '#shared/demoAccounts'
  * works whether or not public sign-up is enabled. Safe to run again: an account that already exists is
  * brought back to the current demo password (the password is public, and it changes with the password policy).
  * The password is hashed with `hashPassword`, not `ctx.password.hash`: the breach check wraps the latter and it
- * throws outside a request. The roles they hold come from `runtimeConfig.authz.roles` (nuxt.config.ts); the
+ * throws outside a request. The roles they hold come from `runtimeConfig.authz.initialRoles` (nuxt.config.ts); the
  * first production admin is a P4.3 concern.
  */
 export async function seedDemoAccounts() {

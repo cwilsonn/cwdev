@@ -22,11 +22,11 @@ export default defineNuxtConfig({
       // Server profile sign-in (@cw/pkg-nuxt-layer-authn): every page needs a signed-in user, and visitors may register.
       auth: { requireGlobalAuth: true, signUp: true },
     },
-    // Roles and what they may do (@cw/pkg-nuxt-layer-authz), server only. Seeded add-only at startup; `admin` is the
+    // Roles and what they may do (@cw/pkg-nuxt-layer-authz), server only. Seeded on first boot only (an empty role table); `admin` is the
     // superadmin and always exists. Entities and actions are what the entity routes and page meta check.
     ...(dataMode === 'server' && {
       authz: {
-        roles: {
+        initialRoles: {
           user: { description: 'Reads and edits the demo domains', permissions: { projects: ['view', 'create', 'edit'], tasks: ['view', 'create', 'edit'] } },
           viewer: { description: 'Reads the demo domains', permissions: { projects: ['view'], tasks: ['view'] } },
         },
