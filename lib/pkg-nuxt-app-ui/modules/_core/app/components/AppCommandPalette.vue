@@ -7,7 +7,7 @@ const open = ref(false)
 const searchTerm = defineModel<string>('searchTerm', { default: '' })
 
 const { groups: registered } = useCommandPalette()
-const { links } = useShellNav()
+const { links } = useNavigation()
 
 function flatten(items: NavigationMenuItem[]): { label: string, icon?: string, to: string }[] {
   return items.flatMap(i => [

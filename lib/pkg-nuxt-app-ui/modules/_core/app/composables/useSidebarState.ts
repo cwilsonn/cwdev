@@ -7,8 +7,8 @@ import { useMediaQuery } from '@vueuse/core'
  * from lg up it collapses to icons.
  */
 export function useSidebarState() {
-  const { shell } = useAppConfig()
-  const collapsed = useCookie<boolean>(shell.sidebar.collapsedCookie, {
+  const { navigation } = useAppConfig()
+  const collapsed = useCookie<boolean>(navigation.sidebar.collapsedCookie, {
     default: () => false,
     maxAge: 60 * 60 * 24 * 365,
     sameSite: 'lax',

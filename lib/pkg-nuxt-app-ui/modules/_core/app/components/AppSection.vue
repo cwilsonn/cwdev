@@ -2,7 +2,7 @@
 /**
  * A block of page content: one 1px border, no radius, no shadow, the same edges as tables, tabs and the detail
  * pane. An optional header (title, description, `#actions`) and footer are divided from the body by a border.
- * Prefer this over `UCard`, whose rounded ring does not match the rest of the shell.
+ * Prefer this over `UCard`, whose rounded ring does not match the rest of the dashboard.
  */
 withDefaults(defineProps<{
   title?: string

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AppAction, PageBreadcrumbItem, PageTab } from '../types/shell'
+import type { AppAction, PageBreadcrumbItem, PageTab } from '../types/page'
 
 const props = withDefaults(defineProps<{
   title?: string
@@ -41,11 +41,11 @@ const hasDetail = !!useSlots().detail
 const flat = computed(() => props.flush || hasDetail)
 
 const route = useRoute()
-const { allows } = useShellPermissions()
+const { can } = usePermissions()
 
 // Permission-filtered tabs; everything below reads this, never props.tabs. Actions are filtered in AppActions.
 const permittedTabs = computed(() =>
-  props.tabs.filter(t => allows(t.permission)).map(({ permission: _permission, ...tab }) => tab),
+  props.tabs.filter(t => can(t.permission)).map(({ permission: _permission, ...tab }) => tab),
 )
 
 const effectiveTitle = computed(() => props.title ?? route.meta.title ?? '')

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { shell } = useAppConfig()
+const { navigation } = useAppConfig()
 const { collapsed, open, toggle } = useSidebarState()
 
 defineShortcuts({ meta_b: toggle })
@@ -10,7 +10,7 @@ defineShortcuts({ meta_b: toggle })
     v-model:open="open"
     v-model:collapsed="collapsed"
     collapsible
-    :resizable="shell.sidebar.resizable"
+    :resizable="navigation.sidebar.resizable"
     :ui="{
       root: 'bg-muted',
       header: 'border-b border-default',

@@ -14,17 +14,17 @@ export interface PaletteRegistry {
  *   useCommandPalette().register('tasks', () => ({ id: 'tasks', label: 'Tasks', items: tasks.value.map(...) }))
  */
 export function useCommandPalette() {
-  const { $shellPalette } = useNuxtApp()
+  const { $commandPalette } = useNuxtApp()
 
   function register(id: string, source: PaletteSource): () => void {
-    $shellPalette.sources.set(id, source)
-    const unregister = () => { $shellPalette.sources.delete(id) }
+    $commandPalette.sources.set(id, source)
+    const unregister = () => { $commandPalette.sources.delete(id) }
     if (getCurrentScope()) onScopeDispose(unregister)
     return unregister
   }
 
   const groups = computed<PaletteGroup[]>(() =>
-    [...$shellPalette.sources.values()].flatMap(source => source() ?? []),
+    [...$commandPalette.sources.values()].flatMap(source => source() ?? []),
   )
 
   return { register, groups }

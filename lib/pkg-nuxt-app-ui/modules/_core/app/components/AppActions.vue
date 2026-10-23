@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { DropdownMenuItem } from '@nuxt/ui'
-import type { AppAction } from '../types/shell'
+import type { AppAction } from '../types/page'
 
 /**
  * Data-driven actions: the same cluster for a page header, a table row, a card. Permission filter first,
@@ -22,9 +22,9 @@ const props = withDefaults(defineProps<{
   menuLabel?: string
 }>(), { size: 'sm', compact: false, menuLabel: 'Actions' })
 
-const { allows } = useShellPermissions()
+const { can } = usePermissions()
 
-const permitted = computed(() => props.actions.filter(a => allows(a.permission)))
+const permitted = computed(() => props.actions.filter(a => can(a.permission)))
 const exposed = computed(() => permitted.value.length === 1 ? permitted.value : permitted.value.filter(a => a.exposed))
 const tucked = computed(() => permitted.value.length === 1 ? [] : permitted.value.filter(a => !a.exposed))
 

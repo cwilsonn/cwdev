@@ -3,7 +3,7 @@ import type { NuxtError } from '#app'
 
 /**
  * Error page for the whole app (403 from a page's `permission`, 404, 500). Deliberately outside the dashboard
- * layout so it also works when the shell itself is what failed. Flat like the rest: one border, no radius.
+ * layout so it also works when the dashboard itself is what failed. Flat like the rest: one border, no radius.
  */
 const props = defineProps<{ error: NuxtError }>()
 

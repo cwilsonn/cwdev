@@ -1,6 +1,6 @@
 # @cw/pkg-nuxt-app-ui
 
-Nuxt layer with the dashboard app shell shared by mdpm, Satsuma and the `@cw` template app, on `@nuxt/ui` v4.
+Nuxt layer with the dashboard frame shared by mdpm, Satsuma and the `@cw` template app, on `@nuxt/ui` v4.
 Peers: `nuxt` 4, `@nuxt/ui` >= 4.6, `@vueuse/core` >= 14, `@iconify-json/lucide`.
 
 ```ts
@@ -12,15 +12,15 @@ export default defineNuxtConfig({ extends: ['@cw/pkg-nuxt-app-ui'] })   // regis
 <UApp><NuxtLayout name="dashboard"><NuxtPage /></NuxtLayout></UApp>
 ```
 
-Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (`shell`, `dialogs`, `split`, `data`). Extend the whole package, or one sub-layer with `'@cw/pkg-nuxt-app-ui/modules/shell/nuxt.config.ts'` (a bare subpath does not resolve).
+Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (`_core`, `dialogs`, `split`, `data`; `_core` sorts first and holds what every page needs, the others are one concern each). Extend the whole package, or one sub-layer with `'@cw/pkg-nuxt-app-ui/modules/_core/nuxt.config.ts'` (a bare subpath does not resolve).
 
-## modules/shell
+## modules/_core
 
-- **Layout** `dashboard` = `AppShell` (`UDashboardGroup` + `AppSidebar` + page + `AppCommandPalette`). Use `AppShell` directly from your own layout to keep the default layout name.
-- **Sidebar**: `AppSidebar` (collapse to icons from lg, drawer below; ⌘B does the right one) composed of `AppSidebarHeader` (brand), `AppSidebarMenu` (search button + nav), `AppSidebarFooter` (`AppColorModeToggle`). Each is an ordinary component, so an app **overrides any of them by declaring a component with the same name** (earlier `extends` entries and the app win, verified in spike S1) and adopts the rest. `AppSidebar` exposes `#header`, `#default` and `#footer` slots, and `AppShell` / the `dashboard` layout forward them as `#sidebar-header`, `#sidebar` and `#sidebar-footer` (each with `collapsed`), so an app fills them from `app.vue` (`<NuxtLayout name="dashboard"><template #sidebar-footer="{ collapsed }">…`) without overriding components. A signed-in user menu is such a fill, or an override of `AppSidebarFooter`.
-- **Collapsed state is a cookie** (`shell.sidebar.collapsedCookie`, default `cw-sidebar-collapsed`), not localStorage: the server renders the same state the browser has, in SSR and SPA alike. (`UDashboardGroup storage` only persists panel sizes.)
-- **Navigation** is declarative: `app.config` `shell.nav` items are `@nuxt/ui` navigation items plus `permission`. Apps that fetch their navigation (mdpm projects, Satsuma resources) replace `AppSidebarMenu`.
-- **Permissions**: the shell never imports an RBAC model. `useShellPermissions().allows(permission)` gates nav items, page actions and tabs; the default allows everything. An authorization layer registers its resolver as the `shellPermissions` Nuxt plugin provide (`$shellPermissions`), which the composable prefers; this holds wherever that layer sits in `extends`.
+- **Layout** `dashboard` = `AppDashboard` (`UDashboardGroup` + `AppSidebar` + page + `AppCommandPalette`). Use `AppDashboard` directly from your own layout to keep the default layout name.
+- **Sidebar**: `AppSidebar` (collapse to icons from lg, drawer below; ⌘B does the right one) composed of `AppSidebarHeader` (brand), `AppSidebarMenu` (search button + nav), `AppSidebarFooter` (`AppColorModeToggle`). Each is an ordinary component, so an app **overrides any of them by declaring a component with the same name** (earlier `extends` entries and the app win, verified in spike S1) and adopts the rest. `AppSidebar` exposes `#header`, `#default` and `#footer` slots, and `AppDashboard` / the `dashboard` layout forward them as `#sidebar-header`, `#sidebar` and `#sidebar-footer` (each with `collapsed`), so an app fills them from `app.vue` (`<NuxtLayout name="dashboard"><template #sidebar-footer="{ collapsed }">…`) without overriding components. A signed-in user menu is such a fill, or an override of `AppSidebarFooter`.
+- **Collapsed state is a cookie** (`navigation.sidebar.collapsedCookie`, default `cw-sidebar-collapsed`), not localStorage: the server renders the same state the browser has, in SSR and SPA alike. (`UDashboardGroup storage` only persists panel sizes.)
+- **Navigation** is declarative: `app.config` `navigation.items` are `@nuxt/ui` navigation items plus `permission`. Apps that fetch their navigation (mdpm projects, Satsuma resources) replace `AppSidebarMenu`.
+- **Permissions**: this layer never imports an RBAC model. `usePermissions().can(requirement)` gates nav items, page actions and tabs; a requirement is an `entity:action` string or a list of them (all required, type `AuthorizationRequirement`); the default allows everything. An authorization layer registers its check as the `permissions` Nuxt plugin provide (`$permissions`), which the composable prefers; this holds wherever that layer sits in `extends`.
 - **Command palette**: `useCommandPalette().register(id, () => group | group[])` adds groups from any page or layer; getters are reactive and are removed when the calling scope is disposed. A "Navigate" group is built from the nav automatically.
 - **`AppPageBase`**: title/icon (or `route.meta`), breadcrumb with mobile back, `backTo`, route-linked `tabs` (with `badge`), `loading`/`loadingMessage`/`error`/`empty` states, `#overlays`, `flush` (no body padding), and the data-driven `actions` prop below. `permission` on actions and tabs.
 - **Page content** (flat: one 1px border, no radius, no shadow, so content matches tables, tabs and the detail pane; avoid `UCard`, whose rounded ring does not): `AppPageContent` scrolls, pads and optionally narrows (`width` `sm|md|lg|full`) the body of a content page and stacks its children; use it as the child of an `AppPageBase` with `flush`. `AppSection` is the bordered block (`title`, `description`, `#actions`, `#footer`, `flush` for tables and lists, `tone="danger"`). `AppPropertyList` + `AppProperty` are divided label/value rows (a record's details), flush inside an `AppSection`.
@@ -37,16 +37,16 @@ Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (`she
   <AppPageBase :actions="[
     { label: 'New task', icon: 'i-lucide-plus', exposed: true, onSelect: start },
     { label: 'Export', icon: 'i-lucide-download', onSelect: exportAll },
-    { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error', permission: 'x', onSelect: remove },
+    { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error', permission: 'tasks:delete', onSelect: remove },
   ]" />
 
   <!-- a table row: icon-only exposed buttons / a bare ⋯ -->
   <template #actions-cell="{ row }"><AppActions :actions="rowActions(row.original)" compact size="xs" /></template>
   ```
   Props: `actions`, `size` (`xs`/`sm`/`md`), `compact` (dense: ghost icon-only buttons with the label as tooltip, bare ⋯ trigger), `fold-below` (`sm`/`md`/`lg`: below it the whole cluster is one ⋯ menu; the page header uses `md`), `menuLabel`. Breakpoints are CSS only, so SSR markup matches. `AppPageBase`'s `#actions` slot replaces the whole cluster at every breakpoint and receives the raw `actions`; put the default back with `AppActions` (it applies the permission filter and layout, so overrides keep both): `<template #actions="{ actions }"><BadgeStatus /><AppActions :actions="actions" fold-below="md" /></template>`. Overrides own their small-screen behaviour.
-- **Theme**: default palette indigo/zinc in the layer's `app.config`; override `ui.colors` in the app (verified: orange/stone beat the default). `shell.appName`, `shell.brand`, `shell.storageKey` and `shell.sidebar.resizable` are configurable.
+- **Theme**: default palette indigo/zinc in the layer's `app.config`; override `ui.colors` in the app (verified: orange/stone beat the default). `brand` (`name`, `icon`, `to`) and `navigation.sidebar` (`resizable`, `collapsedCookie`, `storageKey`) are configurable.
 
-- **User menu**: the dashboard layout renders a component registered as `$shellUserMenu` (an authentication layer does that) in the sidebar footer, before the colour toggle, so the app needs no wiring; a `#sidebar-footer` slot passed to the layout replaces it. Without one there is none.
+- **User menu**: the dashboard layout renders a component registered as `$authUserMenu` (an authentication layer does that) in the sidebar footer, before the colour toggle, so the app needs no wiring; a `#sidebar-footer` slot passed to the layout replaces it. Without one there is none.
 - `error.vue`: the app-wide error page (401, 403, 404, 500): status, title, message and a button back to `/`, flat like the rest and outside the dashboard layout.
 
 ## modules/dialogs
@@ -82,11 +82,11 @@ Data-display pieces that speak the shared list contract (`@cw/pkg-ts-core`'s `Li
 
 ## Verified
 
-Nuxt 4.6.1 / @nuxt/ui 4.11.3 in the template app. Built up over P2.1–P2.6 (SSR and SPA in dev, no hydration warnings in the shell, palette and permission overrides, the table's sort/paging/search/selection) and re-checked after the P2.8 simplification: `nuxt build` and `nuxt generate`; every route returns 200 in the local and server profiles; the server profile applies migrations and serves list/filter requests. In Chrome (dev, local profile), with no console warnings or errors on the pages checked:
+Nuxt 4.6.1 / @nuxt/ui 4.11.3 in the template app. Built up over P2.1–P2.6 (SSR and SPA in dev, no hydration warnings in the dashboard, palette and permission overrides, the table's sort/paging/search/selection) and re-checked after the P2.8 simplification: `nuxt build` and `nuxt generate`; every route returns 200 in the local and server profiles; the server profile applies migrations and serves list/filter requests. In Chrome (dev, local profile), with no console warnings or errors on the pages checked:
 
 - **`AppActions`**: page header (exposed buttons in order, the first solid primary, the rest outline neutral; dropdown holds only the unexposed ones; a permission-denied action absent), below `md` (a 596px same-origin iframe: the cluster is hidden and one ⋯ lists every permitted action, exposed ones included), a lone action, the `#actions` slot override, a table row (`compact`: bare ⋯ with Open/Edit/Delete) and a card header.
 - **Dialogs**: `AppDialogConfirm` declarative and `useConfirm()` promise forms, with and without `expected`: a partial match keeps the confirm button disabled, an exact match enables it, Enter submits, confirm resolves `true`.
-- **Shell**: `#sidebar-footer` filled from `app.vue` through the layout reaches the sidebar with `collapsed` (checked in SSR output).
+- **Dashboard**: `#sidebar-footer` filled from `app.vue` through the layout reaches the sidebar with `collapsed` (checked in SSR output).
 - Tasks page: the status select round-trips through the URL (`?filter[status][]=done` shows only done rows and the total).
 
 Not verified: real browser windows below 1024px (the Chrome window cannot be resized from automation; narrow checks use an iframe), Nuxt 4.4 / @nuxt/ui 4.6 (mdpm's versions), Safari/Firefox, the split view's pointer drag (a synthetic drag does not move Reka's handle; keyboard collapse and the grip are the exercised paths). Known: the list pages (`/projects`, `/tasks`) log a hydration mismatch in the server profile (tracked in mdpm).
