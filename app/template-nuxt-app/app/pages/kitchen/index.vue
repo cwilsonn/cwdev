@@ -23,7 +23,7 @@ const tabs = [
     flush
     :tabs="tabs"
     :actions="[
-      { label: 'Notify', icon: 'i-lucide-bell', exposed: true, onSelect: () => toast.add({ title: 'Hello from the shell' }) },
+      { label: 'Notify', icon: 'i-lucide-bell', exposed: true, onSelect: () => toast.add({ title: 'Hello' }) },
       { label: 'Export', icon: 'i-lucide-download', exposed: true, onSelect: () => toast.add({ title: 'Export' }) },
       { label: 'Duplicate', icon: 'i-lucide-copy', onSelect: () => toast.add({ title: 'Duplicate' }) },
       { label: 'Hidden by permission', icon: 'i-lucide-eye-off', permission: 'secret', onSelect: () => {} },
@@ -32,7 +32,7 @@ const tabs = [
   >
     <AppPageContent>
       <p id="mode" class="text-sm text-muted">rendered on: {{ renderedOn }}</p>
-      <AppSection title="Shell overview">
+      <AppSection title="Dashboard overview">
         <p class="text-sm text-muted">
           Sidebar, command palette (⌘K), colour toggle and page chrome come from @cw/pkg-nuxt-app-ui. Page content is composed from AppPageContent, AppSection and AppPropertyList: one border, no radius.
         </p>

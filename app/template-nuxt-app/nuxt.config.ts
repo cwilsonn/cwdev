@@ -23,7 +23,7 @@ export default defineNuxtConfig({
       auth: { requireGlobalAuth: true, signUp: true },
     },
     // Roles and what they may do (@cw/pkg-nuxt-layer-authz), server only. Seeded add-only at startup; `admin` is the
-    // superadmin and always exists. Domains and operations are what the entity routes and page meta check.
+    // superadmin and always exists. Entities and actions are what the entity routes and page meta check.
     ...(dataMode === 'server' && {
       authz: {
         roles: {

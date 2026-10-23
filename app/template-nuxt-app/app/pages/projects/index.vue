@@ -60,16 +60,16 @@ const columns: TableColumn<Project>[] = [
   { id: 'actions', header: '' },
 ]
 const rowActions = (p: Project) => [
-  { label: 'Edit', icon: 'i-lucide-pencil', exposed: true, permission: { domain: 'projects', operation: 'edit' }, onSelect: () => detail.select(p) },
+  { label: 'Edit', icon: 'i-lucide-pencil', exposed: true, permission: 'projects:edit', onSelect: () => detail.select(p) },
   { label: 'Open', icon: 'i-lucide-arrow-up-right', to: `/projects/${p.id}` },
-  { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, permission: { domain: 'projects', operation: 'delete' }, onSelect: async () => { if (await askDelete(p) && detail.selectedId.value === p.id) detail.close() } },
+  { label: 'Delete', icon: 'i-lucide-trash-2', color: 'error' as const, permission: 'projects:delete', onSelect: async () => { if (await askDelete(p) && detail.selectedId.value === p.id) detail.close() } },
 ]
 </script>
 
 <template>
   <AppPageBase
     flush
-    :actions="[{ label: 'New project', icon: 'i-lucide-plus', permission: { domain: 'projects', operation: 'create' }, onSelect: detail.startNew }]"
+    :actions="[{ label: 'New project', icon: 'i-lucide-plus', permission: 'projects:create', onSelect: detail.startNew }]"
     :detail-open="detail.open.value"
     :detail-title="detail.creating.value ? 'New project' : 'Project'"
     :detail-to="detail.selectedId.value ? `/projects/${detail.selectedId.value}` : undefined"

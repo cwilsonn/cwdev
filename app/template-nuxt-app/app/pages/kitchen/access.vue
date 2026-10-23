@@ -2,27 +2,27 @@
 definePageMeta({ title: 'Access', icon: 'i-lucide-shield-check' })
 
 /**
- * Try the access rules by hand. For each domain and operation it shows what the browser's resolver says
- * (`$shellPermissions`, which hides nav items and actions) and, in the server profile, what the server answers
+ * Try the access rules by hand. For each entity and action it shows what the browser's resolver says
+ * (`$permissions`, which hides nav items and actions) and, in the server profile, what the server answers
  * to a probe that never changes data: a create or edit with an empty body is 403 when denied and 422 when allowed;
  * a delete of an id that does not exist is 403 / 404; a list is 403 / 200. A mismatch is flagged.
  */
 const { dataMode } = useRuntimeConfig().public
 const server = dataMode === 'server'
-const $shellPermissions = useNuxtApp().$shellPermissions as { allows: (permission?: unknown) => boolean } | undefined
+const $permissions = useNuxtApp().$permissions as { can: (requirement?: unknown) => boolean } | undefined
 
-const DOMAINS = ['projects', 'tasks'] as const
-const OPERATIONS = ['view', 'create', 'edit', 'delete'] as const
-type Operation = (typeof OPERATIONS)[number]
+const ENTITIES = ['projects', 'tasks'] as const
+const ACTIONS = ['view', 'create', 'edit', 'delete'] as const
+type Action = (typeof ACTIONS)[number]
 
-const PROBES: Record<Operation, { method: string, path: (domain: string) => string, body?: object }> = {
+const PROBES: Record<Action, { method: string, path: (entity: string) => string, body?: object }> = {
   view: { method: 'GET', path: d => `/api/${d}?perPage=1` },
   create: { method: 'POST', path: d => `/api/${d}`, body: {} },
   edit: { method: 'PATCH', path: d => `/api/${d}/access-probe`, body: {} },
   delete: { method: 'DELETE', path: d => `/api/${d}/access-probe` },
 }
 
-const ui = (domain: string, operation: Operation) => !!$shellPermissions?.allows({ domain, operation })
+const ui = (entity: string, action: Action) => !!$permissions?.can(`${entity}:${action}`)
 
 type Server = 'allowed' | 'denied' | 'signed-out' | 'pending'
 const results = ref<Record<string, Server>>({})
@@ -31,11 +31,11 @@ const me = ref<{ role: string | null, isSuperadmin: boolean } | null>(null)
 async function probe() {
   results.value = {}
   me.value = await $fetch<{ role: string, isSuperadmin: boolean }>('/api/me/permissions').catch(() => null)
-  for (const domain of DOMAINS) {
-    for (const operation of OPERATIONS) {
-      const p = PROBES[operation]
-      const res = await $fetch.raw(p.path(domain), { method: p.method as 'GET', body: p.body, ignoreResponseError: true })
-      results.value[`${domain}:${operation}`] = res.status === 401 ? 'signed-out' : res.status === 403 ? 'denied' : 'allowed'
+  for (const entity of ENTITIES) {
+    for (const action of ACTIONS) {
+      const p = PROBES[action]
+      const res = await $fetch.raw(p.path(entity), { method: p.method as 'GET', body: p.body, ignoreResponseError: true })
+      results.value[`${entity}:${action}`] = res.status === 401 ? 'signed-out' : res.status === 403 ? 'denied' : 'allowed'
     }
   }
 }
@@ -48,9 +48,9 @@ onMounted(() => {
 })
 onBeforeUnmount(() => stopWatching?.())
 
-const cell = (domain: string, operation: Operation) => {
-  const shown = ui(domain, operation)
-  const answered = results.value[`${domain}:${operation}`]
+const cell = (entity: string, action: Action) => {
+  const shown = ui(entity, action)
+  const answered = results.value[`${entity}:${action}`]
   return { shown, answered, mismatch: server && !!answered && answered !== 'pending' && (answered === 'allowed') !== shown }
 }
 </script>
@@ -81,23 +81,23 @@ const cell = (domain: string, operation: Operation) => {
           <thead>
             <tr class="border-b border-default text-left text-muted">
               <th class="px-4 py-2 font-medium">
-                Domain
+                Entity
               </th>
-              <th v-for="op in OPERATIONS" :key="op" class="px-4 py-2 font-medium">
+              <th v-for="op in ACTIONS" :key="op" class="px-4 py-2 font-medium">
                 {{ op }}
               </th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="domain in DOMAINS" :key="domain" class="border-b border-default last:border-b-0">
+            <tr v-for="entity in ENTITIES" :key="entity" class="border-b border-default last:border-b-0">
               <th class="px-4 py-2 text-left font-medium">
-                {{ domain }}
+                {{ entity }}
               </th>
-              <td v-for="op in OPERATIONS" :key="op" class="px-4 py-2" :data-testid="`access-${domain}-${op}`">
+              <td v-for="action in ACTIONS" :key="action" class="px-4 py-2" :data-testid="`access-${entity}-${action}`">
                 <div class="flex flex-wrap items-center gap-1">
-                  <UBadge :label="`UI ${cell(domain, op).shown ? 'yes' : 'no'}`" :color="cell(domain, op).shown ? 'success' : 'neutral'" variant="subtle" />
-                  <UBadge v-if="server && cell(domain, op).answered" :label="`API ${cell(domain, op).answered}`" :color="cell(domain, op).answered === 'allowed' ? 'success' : 'neutral'" variant="subtle" />
-                  <UBadge v-if="cell(domain, op).mismatch" label="mismatch" color="error" variant="solid" />
+                  <UBadge :label="`UI ${cell(entity, action).shown ? 'yes' : 'no'}`" :color="cell(entity, action).shown ? 'success' : 'neutral'" variant="subtle" />
+                  <UBadge v-if="server && cell(entity, action).answered" :label="`API ${cell(entity, action).answered}`" :color="cell(entity, action).answered === 'allowed' ? 'success' : 'neutral'" variant="subtle" />
+                  <UBadge v-if="cell(entity, action).mismatch" label="mismatch" color="error" variant="solid" />
                 </div>
               </td>
             </tr>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Needs the `users:view` permission, which only the superadmin has here. Where there is no authorization layer
 // (the local profile) the meta is not enforced and the page is simply open.
-definePageMeta({ title: 'Restricted', icon: 'i-lucide-lock', auth: true, permission: { domain: 'users', operation: 'view' } })
+definePageMeta({ title: 'Restricted', icon: 'i-lucide-lock', auth: true, permissions: 'users:view' })
 </script>
 
 <template>

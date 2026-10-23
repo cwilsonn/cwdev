@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// A page may pick its own layout (the auth pages use `auth`); the dashboard shell is the default.
+// A page may pick its own layout (the auth pages use `auth`); the dashboard layout is the default.
 const route = useRoute()
 const layout = computed(() => route.meta.layout || 'dashboard')
 </script>
