@@ -1,6 +1,6 @@
 # @cw/pkg-nuxt-layer-authn
 
-Nuxt layer: authentication with [better-auth](https://www.better-auth.com) (email and password), session handling, the sign-in family of pages and email delivery for password reset. Server profile only: it needs `@cw/pkg-nuxt-layer-db` (its tables) and the shell (`@cw/pkg-nuxt-app-ui`, for the layout and the profile page). The shell and the local profile work without it.
+Nuxt layer: authentication with [better-auth](https://www.better-auth.com) (email and password), session handling, the sign-in family of pages and email delivery for password reset. Server profile only: it needs `@cw/pkg-nuxt-layer-db` (its tables) and the dashboard (`@cw/pkg-nuxt-app-ui`, for the layout and the profile page). The dashboard and the local profile work without it.
 
 ```ts
 // nuxt.config.ts
@@ -37,7 +37,7 @@ export default defineNuxtConfig({
 
 ## Pages, route access and redirects
 
-Pages (default paths; see `routes`): `/auth/login`, `/auth/register`, `/auth/forgot-password`, `/auth/reset-password` (layout `auth`: the shell's brand over a flat panel; secondary actions are block-level lines under the submit button) and `/profile` (name and password; Save and Reset enabled only when something changed). The built-in pages live in `app/views/` and are registered by a module (`modules/pages.ts`) at the configured paths. The API is better-auth's `/api/auth/*`; its origin is `BETTER_AUTH_URL`.
+Pages (default paths; see `routes`): `/auth/login`, `/auth/register`, `/auth/forgot-password`, `/auth/reset-password` (layout `auth`: the app's brand over a flat panel; secondary actions are block-level lines under the submit button) and `/profile` (name and password; Save and Reset enabled only when something changed). The built-in pages live in `app/views/` and are registered by a module (`modules/pages.ts`) at the configured paths. The API is better-auth's `/api/auth/*`; its origin is `BETTER_AUTH_URL`.
 
 A global route middleware decides who may open a page, from one meta key, `definePageMeta({ auth })`:
 
@@ -76,7 +76,7 @@ Everything the layer renders can be replaced; the layer's behaviour (session, gu
 | extra content on the sign-in page | register a component as `$authLoginExtra` from a plugin (prop `signIn(email, password)`); the template shows demo accounts this way |
 | who may open a page | `definePageMeta({ auth })`, `requireGlobalAuth`, `publicRoutes` |
 
-Extension points the layer provides: `$shellUserMenu` (a component, props `collapsed`: avatar, Profile, Sign out), which the shell's dashboard layout renders in the sidebar footer when present, so an app that builds without this layer simply has none; and `$authLoginExtra` as above.
+Extension points the layer provides: `$authUserMenu` (a component, props `collapsed`: avatar, Profile, Sign out), which the dashboard layout of `@cw/pkg-nuxt-app-ui` renders in the sidebar footer when present, so an app that builds without this layer simply has none; and `$authLoginExtra` as above.
 
 ## Invariants (carried over from the template this was extracted from)
 
