@@ -21,5 +21,12 @@ export default defineNuxtModule({
       nitro.alias = { ...nitro.alias, '#cw/db-schema': join(nuxt.options.buildDir, 'cw-db/schema') }
       nitro.typescript = { ...nitro.typescript, tsConfig: { ...nitro.typescript?.tsConfig, compilerOptions: { ...nitro.typescript?.tsConfig?.compilerOptions, paths: { ...nitro.typescript?.tsConfig?.compilerOptions?.paths, '#cw/db-schema': [schema.dst] } } } }
     })
+
+    // Nuxt's auto-import declarations pull the server utils that import the alias into the *app* TypeScript project
+    // too, which knows nothing of Nitro's alias: without a path there it reports "Cannot find module '#cw/db-schema'".
+    nuxt.hook('prepare:types', ({ tsConfig }) => {
+      tsConfig.compilerOptions ||= {}
+      tsConfig.compilerOptions.paths = { ...tsConfig.compilerOptions.paths, '#cw/db-schema': [schema.dst] }
+    })
   },
 })
