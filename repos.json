@@ -1,0 +1,13 @@
+{
+  "app/template-nuxt-app": "cw-template-nuxt-app",
+  "lib/pkg-ci": "cw-ci",
+  "lib/pkg-nuxt-app-ui": "cw-nuxt-app-ui",
+  "lib/pkg-nuxt-layer-authn": "cw-nuxt-layer-authn",
+  "lib/pkg-nuxt-layer-authz": "cw-nuxt-layer-authz",
+  "lib/pkg-nuxt-layer-db": "cw-nuxt-layer-db",
+  "lib/pkg-standards": "cw-standards",
+  "lib/pkg-ts-core": "cw-ts-core",
+  "lib/pkg-ts-drizzle": "cw-ts-drizzle",
+  "lib/pkg-ts-local": "cw-ts-local",
+  "lib/pkg-ts-web": "cw-ts-web"
+}

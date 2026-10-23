@@ -151,6 +151,8 @@ importers:
         specifier: catalog:tooling
         version: 3.3.12(typescript@5.9.3)
 
+  lib/pkg-ci: {}
+
   lib/pkg-nuxt-app-ui:
     devDependencies:
       '@cw/pkg-ts-core':
