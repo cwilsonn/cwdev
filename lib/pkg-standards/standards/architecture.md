@@ -30,7 +30,8 @@ The convention of mdpm and Satsuma, for apps and for packages that bundle concer
 - Session contract: the authn layer sets `event.context.auth = { user: { id, role } }`; authz only reads it. 401 with no session, 403 without the permission.
 - RBAC is data-driven `(entity, action)`, written `entity:action`; the superadmin role bypasses; the pure model (`rbac.ts`) is shared by client, server and seeds so they cannot drift; the browser receives only its own slice (`/api/me/permissions`).
 - Roles are data. `authz.initialRoles` seeds an empty `role` table on first boot and is never read again: a role added to the config later does nothing, so new roles are created where the data lives (admin UI, migration).
-- Invariants the authn layer (P3.1, not built yet) must keep, carried over from the template it is extracted from: camelCase auth columns, password reset at `/request-password-reset`, email provider auto-selected Resend → SMTP → console, the Origin-header CSRF behaviour.
+- The first admin comes from the server's operator, never from the application: `authn.bootstrapAdmins` (config, acts only while no admin exists, promotes only a verified email) or the `auth:grant-admin` dev task. Never promote by matching an email at sign-up.
+- Invariants the authn layer (P3.1) keeps, carried over from the template it is extracted from: camelCase auth columns, password reset at `/request-password-reset`, email provider auto-selected Resend → SMTP → console, the Origin-header CSRF behaviour.
 
 ## Rendering
 The same code runs SSR (default) or SPA (`NUXT_SSR=false`). Anything fetched on the server must also be fetched in the browser when SSR did not provide it.
