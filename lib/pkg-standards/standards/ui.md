@@ -45,6 +45,7 @@ Confirm with `useConfirm({ expected, noun })` (type-to-confirm); toast the outco
 - Selection, sort, filter, page and search live in the URL so reload, links and the back button work.
 
 ## Theming and icons
+- **Override a Nuxt UI component through its `ui` prop** (slot name to classes: `:ui="{ trailing: 'pe-px' }"`), or app-wide through `app.config` `ui`. Class merging is built in (tailwind-merge), so the override wins over the theme's own class. Use `class` only for the root's place in the layout (`w-full`, margins). No `:deep()`, `::v-deep` or `!important` against a component's internals; the checker flags them. Find the slot names in the component's generated theme (`.nuxt/ui/<component>.ts`) or its docs.
 - Colours only through `app.config` (`ui.colors`); components use semantic tokens (`text-muted`, `bg-default`, `border-default`), never fixed palette classes for chrome.
 - Icons are Lucide, `i-lucide-<name>`; an icon-only button has an `aria-label` (and a `title` for a tooltip).
 
