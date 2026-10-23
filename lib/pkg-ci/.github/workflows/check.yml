@@ -1,0 +1,83 @@
+# Reusable: the checks every @cw repo runs. Call it from the repo's own workflow (templates/callers/ci.yml).
+#
+# The repo under test needs its siblings (workspace:* dependencies), so the job first assembles the whole
+# workspace (scripts/checkout-workspace.mjs, driven by repos.json in the cw-workspace repo), installs once at the
+# root, then runs this repo's `typecheck`, `test` and `build` scripts where it has them, plus the standards checker.
+name: Check
+
+on:
+  workflow_call:
+    inputs:
+      repo-dir:
+        description: Where this repo sits in the workspace, as repos.json lists it (e.g. lib/pkg-nuxt-layer-authn)
+        type: string
+        required: true
+      node-version:
+        type: string
+        default: '24'
+      build:
+        description: Run the repo's `build` script too
+        type: boolean
+        default: true
+      ci-repo:
+        description: The repo holding this workflow and its scripts
+        type: string
+        default: cw-ci
+    secrets:
+      repos-token:
+        description: A token that can read the cw-workspace repo and every repo in repos.json (needed while they are private)
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: caller
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/${{ inputs.ci-repo }}
+          token: ${{ secrets.repos-token || github.token }}
+          path: .cw-ci
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      # pnpm comes from the `packageManager` field of the workspace root's package.json.
+      - run: corepack enable
+
+      - name: Assemble the workspace
+        env:
+          OWNER: ${{ github.repository_owner }}
+          TOKEN: ${{ secrets.repos-token || github.token }}
+          CALLER: caller
+          CALLER_DIR: ${{ inputs.repo-dir }}
+        run: node .cw-ci/scripts/checkout-workspace.mjs "$RUNNER_TEMP/ws"
+
+      # Scripts are skipped on purpose (as in mdpm's CI): postinstall runs native builds none of these checks need.
+      - name: Install
+        working-directory: ${{ runner.temp }}/ws
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Standards
+        working-directory: ${{ runner.temp }}/ws
+        run: node lib/pkg-standards/bin/check.mjs "${{ inputs.repo-dir }}"
+
+      - name: Typecheck
+        working-directory: ${{ runner.temp }}/ws/${{ inputs.repo-dir }}
+        run: pnpm run --if-present typecheck
+
+      - name: Test
+        working-directory: ${{ runner.temp }}/ws/${{ inputs.repo-dir }}
+        run: pnpm run --if-present test
+
+      - name: Build
+        if: inputs.build
+        working-directory: ${{ runner.temp }}/ws/${{ inputs.repo-dir }}
+        run: pnpm run --if-present build

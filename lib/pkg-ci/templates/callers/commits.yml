@@ -1,0 +1,17 @@
+# Copy to .github/workflows/commits.yml in the repo; replace OWNER.
+name: Conventional commits
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: OWNER/cw-ci/.github/workflows/commits.yml@main
+    secrets:
+      repos-token: ${{ secrets.CW_REPOS_TOKEN }}
