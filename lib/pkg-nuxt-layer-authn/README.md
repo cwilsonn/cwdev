@@ -23,7 +23,7 @@ In the app's `nuxt.config.ts` (`runtimeConfig.public.auth`; each can be overridd
 | `requireGlobalAuth` | `false` | every page needs a signed-in user unless it says `auth: false` or matches `publicRoutes` |
 | `publicRoutes` | `[]` | with `requireGlobalAuth`: paths that stay open, `/about` (exact) or `/docs/**` (`/docs` and below, not `/documents`) |
 | `homePath` | `'/'` | where a user lands after signing in when no `?redirect=` says otherwise |
-| `passwordMinLength` | `8` | enforced by the server and by the forms |
+| `passwordPolicy` | `{ minLength: 15, maxLength: 128, breachCheck: true }` | see Password policy below; `minLength` below 8 and `maxLength` below 64 are ignored |
 | `routes` | `{ login: '/auth/login', register: '/auth/register', forgotPassword: '/auth/forgot-password', resetPassword: '/auth/reset-password', profile: '/profile' }` | where the pages live: links, redirects, the guard and sign-out all use these. `profile: false` = no profile at all (no page, no menu link). **Build time** |
 | `pages` | all `true` | which built-in pages the layer registers at those paths; `false` = the layer adds none there and you bring your own. **Build time** |
 
@@ -80,6 +80,10 @@ Extension points the layer provides: `$authUserMenu` (a component, props `collap
 
 ## Invariants (carried over from the template this was extracted from)
 
+- **Password policy** follows NIST SP 800-63B for a password used on its own (this layer has no MFA): at least 15 characters, at most 128 (anything up to 64 is always accepted, nothing is truncated), **no composition rules** (no uppercase/digit/symbol requirement) and **no forced rotation**. Paste and password managers work, every password field has a show/hide toggle (`AuthPasswordInput`), and the sign-up, reset and change forms say the minimum. The rules are enforced by the server (better-auth `minPasswordLength` / `maxPasswordLength`), not only by the forms; the sign-in field accepts any length so an older password still works.
+  - **Breach check** (`breachCheck`, on by default): a password found in the Have I Been Pwned corpus is refused at sign-up, change, reset and the admin set-password endpoints (better-auth's `haveIBeenPwned` plugin; only the first five characters of the SHA-1 hash leave the server). It **fails closed**: when the service is unreachable those endpoints answer 500, so a reset is impossible during an outage. Switch it off for an air-gapped deployment. The plugin hooks password hashing, so code outside a request (a seed, a CLI task) must hash with `hashPassword` from `better-auth/crypto`, never `ctx.password.hash`, which throws there.
+  - A password reset ends every session of that user (`revokeSessionsOnPasswordReset`).
+  - Failed sign-ins are rate limited by better-auth, in production only and in memory per instance: put a shared store behind it (`rateLimit.storage`) when you run more than one instance.
 - Auth table **columns are camelCase** (`emailVerified`, `createdAt`), not the better-auth CLI's snake_case. Keep that if you regenerate or add a plugin.
 - **Password reset** uses `requestPasswordReset` (`/request-password-reset`); the legacy `/forget-password` route 404s. The emailed link is `/api/auth/reset-password/:token`, which redirects to `/auth/reset-password?token=…`. The request answers the same whether or not the address has an account.
 - **CSRF**: better-auth rejects mutations without a trusted `Origin` header (403). Browsers send it; `curl` needs `-H "Origin: $BETTER_AUTH_URL"`. `BETTER_AUTH_URL` is always trusted, `TRUSTED_ORIGINS` (comma-separated) adds more.

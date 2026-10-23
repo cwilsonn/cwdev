@@ -1,8 +1,9 @@
 import { z } from 'zod'
+import type { PasswordPolicy } from './config'
 
 /** The auth forms' zod schemas; the password length is configuration, so they are built, not constants. */
-export function makeAuthSchemas(passwordMinLength: number) {
-  const password = z.string().min(passwordMinLength, `Minimum ${passwordMinLength} characters`)
+export function makeAuthSchemas(policy: Pick<PasswordPolicy, 'minLength' | 'maxLength'>) {
+  const password = z.string().min(policy.minLength, `Minimum ${policy.minLength} characters`).max(policy.maxLength, `Maximum ${policy.maxLength} characters`)
   const confirmed = <T extends { newPassword: string, confirmPassword: string }>(d: T) => d.newPassword === d.confirmPassword
   const mismatch = { message: 'Passwords do not match', path: ['confirmPassword'] }
   return {

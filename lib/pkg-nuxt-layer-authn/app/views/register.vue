@@ -8,7 +8,8 @@ const route = useRoute()
 const toast = useToast()
 const { signUp } = useAuth()
 const schemas = useAuthSchemas()
-const { routes } = useAuthConfig()
+const { routes, passwordPolicy } = useAuthConfig()
+const passwordHelp = `At least ${passwordPolicy.minLength} characters. A long phrase beats symbols; a password manager is welcome.`
 
 const loading = ref(false)
 const state = reactive({ name: '', email: '', password: '' })
@@ -36,8 +37,8 @@ async function onSubmit(event: FormSubmitEvent<{ name: string, email: string, pa
       <UFormField label="Email" name="email" required>
         <UInput v-model="state.email" type="email" autocomplete="email" class="w-full" />
       </UFormField>
-      <UFormField label="Password" name="password" required>
-        <UInput v-model="state.password" type="password" autocomplete="new-password" class="w-full" />
+      <UFormField label="Password" name="password" required :help="passwordHelp">
+        <AuthPasswordInput v-model="state.password" autocomplete="new-password" />
       </UFormField>
       <UButton type="submit" label="Create account" block :loading="loading" />
     </UForm>

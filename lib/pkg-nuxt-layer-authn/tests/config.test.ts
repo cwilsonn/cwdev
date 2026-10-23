@@ -12,11 +12,11 @@ describe('resolveAuthConfig', () => {
     assert.deepEqual(AUTH_DEFAULTS.publicRoutes, [])
   })
   it('takes configured values', () => {
-    const c = resolveAuthConfig({ signUp: true, requireGlobalAuth: true, publicRoutes: ['/about'], homePath: '/projects', passwordMinLength: 12 })
-    assert.deepEqual(c, { ...AUTH_DEFAULTS, signUp: true, requireGlobalAuth: true, publicRoutes: ['/about'], homePath: '/projects', passwordMinLength: 12 })
+    const c = resolveAuthConfig({ signUp: true, requireGlobalAuth: true, publicRoutes: ['/about'], homePath: '/projects', passwordPolicy: { minLength: 12, maxLength: 200, breachCheck: false } })
+    assert.deepEqual(c, { ...AUTH_DEFAULTS, signUp: true, requireGlobalAuth: true, publicRoutes: ['/about'], homePath: '/projects', passwordPolicy: { minLength: 12, maxLength: 200, breachCheck: false } })
   })
   it('ignores values of the wrong type (an env override arrives untyped)', () => {
-    const c = resolveAuthConfig({ signUp: 'yes', requireGlobalAuth: 1, publicRoutes: 'x', homePath: 'projects', passwordMinLength: 0 })
+    const c = resolveAuthConfig({ signUp: 'yes', requireGlobalAuth: 1, publicRoutes: 'x', homePath: 'projects', passwordPolicy: { minLength: 'long', maxLength: null, breachCheck: 'yes' } })
     assert.deepEqual(c, AUTH_DEFAULTS)
   })
   it('refuses a protocol-relative home path', () => {
@@ -59,15 +59,49 @@ describe('authPageRoutes', () => {
   })
 })
 
+describe('passwordPolicy (NIST SP 800-63B)', () => {
+  it('defaults to 15 characters (a password used alone), 128 at most, with the breach check on', () => {
+    assert.deepEqual(AUTH_DEFAULTS.passwordPolicy, { minLength: 15, maxLength: 128, breachCheck: true })
+  })
+  it('never accepts a minimum below 8 or a maximum below 64', () => {
+    for (const minLength of [0, 7, 7.5, 129, '15', null]) assert.equal(resolveAuthConfig({ passwordPolicy: { minLength } }).passwordPolicy.minLength, 15, String(minLength))
+    assert.equal(resolveAuthConfig({ passwordPolicy: { minLength: 8 } }).passwordPolicy.minLength, 8)
+    for (const maxLength of [0, 63, 1025, 100.5, '200']) assert.equal(resolveAuthConfig({ passwordPolicy: { maxLength } }).passwordPolicy.maxLength, 128, String(maxLength))
+    assert.equal(resolveAuthConfig({ passwordPolicy: { maxLength: 64 } }).passwordPolicy.maxLength, 64)
+  })
+  it('keeps the maximum at or above the minimum', () => {
+    const p = resolveAuthConfig({ passwordPolicy: { minLength: 100, maxLength: 80 } }).passwordPolicy
+    assert.equal(p.minLength, 100)
+    assert.equal(p.maxLength, 128)
+  })
+  it('takes the options one by one and does not share the default object', () => {
+    assert.deepEqual(resolveAuthConfig({ passwordPolicy: { breachCheck: false } }).passwordPolicy, { minLength: 15, maxLength: 128, breachCheck: false })
+    assert.notEqual(resolveAuthConfig({}).passwordPolicy, AUTH_DEFAULTS.passwordPolicy)
+  })
+})
+
 describe('makeAuthSchemas', () => {
-  it('uses the configured password length', () => {
-    const s = makeAuthSchemas(12)
-    assert.equal(s.register.safeParse({ name: 'A', email: 'a@b.co', password: '12345678901' }).success, false)
-    assert.equal(s.register.safeParse({ name: 'A', email: 'a@b.co', password: '123456789012' }).success, true)
+  const policy = { minLength: 12, maxLength: 20 }
+  it('uses the configured password length, both ends', () => {
+    const s = makeAuthSchemas(policy)
+    const register = (password: string) => s.register.safeParse({ name: 'A', email: 'a@b.co', password }).success
+    assert.equal(register('1'.repeat(11)), false)
+    assert.equal(register('1'.repeat(12)), true)
+    assert.equal(register('1'.repeat(20)), true)
+    assert.equal(register('1'.repeat(21)), false)
+  })
+  it('adds no composition rule: only length decides', () => {
+    const s = makeAuthSchemas(policy)
+    assert.equal(s.register.safeParse({ name: 'A', email: 'a@b.co', password: 'alllowercaseletters' }).success, true)
+    assert.equal(s.register.safeParse({ name: 'A', email: 'a@b.co', password: 'correct horse battery' }).success, false)
+    assert.equal(s.register.safeParse({ name: 'A', email: 'a@b.co', password: 'correct horse b' }).success, true)
+  })
+  it('does not apply the rule to the password typed at sign-in', () => {
+    assert.equal(makeAuthSchemas(policy).login.safeParse({ email: 'a@b.co', password: 'short' }).success, true)
   })
   it('requires matching new passwords', () => {
-    const s = makeAuthSchemas(8)
-    assert.equal(s.resetPassword.safeParse({ newPassword: 'longenough', confirmPassword: 'different1' }).success, false)
-    assert.equal(s.resetPassword.safeParse({ newPassword: 'longenough', confirmPassword: 'longenough' }).success, true)
+    const s = makeAuthSchemas(policy)
+    assert.equal(s.resetPassword.safeParse({ newPassword: 'longenough123', confirmPassword: 'different1234' }).success, false)
+    assert.equal(s.resetPassword.safeParse({ newPassword: 'longenough123', confirmPassword: 'longenough123' }).success, true)
   })
 })

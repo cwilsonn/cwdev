@@ -7,6 +7,8 @@ const authClient = useAuthClient()
 const { user, refresh } = useAuth()
 const toast = useToast()
 const schemas = useAuthSchemas()
+const { passwordPolicy } = useAuthConfig()
+const passwordHelp = `At least ${passwordPolicy.minLength} characters. A long phrase beats symbols; a password manager is welcome.`
 
 // ── Profile: Save and Reset stay disabled until the name differs from the saved one ──────────────────────────
 const profile = reactive({ name: '' })
@@ -67,13 +69,13 @@ async function savePassword(event: FormSubmitEvent<{ currentPassword: string, ne
       <AppSection title="Password" data-testid="password-section">
         <UForm :schema="schemas.changePassword" :state="password" class="space-y-4" @submit="savePassword">
           <UFormField label="Current password" name="currentPassword" required>
-            <UInput v-model="password.currentPassword" type="password" autocomplete="current-password" class="w-full" />
+            <AuthPasswordInput v-model="password.currentPassword" autocomplete="current-password" />
           </UFormField>
-          <UFormField label="New password" name="newPassword" required>
-            <UInput v-model="password.newPassword" type="password" autocomplete="new-password" class="w-full" />
+          <UFormField label="New password" name="newPassword" required :help="passwordHelp">
+            <AuthPasswordInput v-model="password.newPassword" autocomplete="new-password" />
           </UFormField>
           <UFormField label="Confirm new password" name="confirmPassword" required>
-            <UInput v-model="password.confirmPassword" type="password" autocomplete="new-password" class="w-full" />
+            <AuthPasswordInput v-model="password.confirmPassword" autocomplete="new-password" />
           </UFormField>
           <div class="-mx-4 -mb-4 flex justify-end gap-2 border-t border-default px-4 py-3">
             <UButton label="Reset" color="neutral" variant="ghost" :disabled="!passwordDirty" @click="Object.assign(password, blankPassword())" />

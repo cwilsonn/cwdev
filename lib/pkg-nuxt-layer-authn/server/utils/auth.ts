@@ -1,6 +1,6 @@
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
-import { admin } from 'better-auth/plugins'
+import { admin, haveIBeenPwned } from 'better-auth/plugins'
 import { account, session, user, verification } from '#cw/db-schema'
 import { resolveAuthConfig } from '../../src/config'
 import { DEFAULT_ROLE, SUPERADMIN_ROLE } from '../../src/roles'
@@ -26,7 +26,10 @@ export const auth = betterAuth({
     enabled: true,
     // Enforced here, not only by hiding the page: the endpoint itself rejects sign-up when it is off.
     disableSignUp: !config.signUp,
-    minPasswordLength: config.passwordMinLength,
+    minPasswordLength: config.passwordPolicy.minLength,
+    maxPasswordLength: config.passwordPolicy.maxLength,
+    // A reset proves the old password may be known to someone else: end every session that used it.
+    revokeSessionsOnPasswordReset: true,
     // `url` carries the token and redirects to the page passed as `redirectTo` (/auth/reset-password).
     sendResetPassword: async ({ user, url }) => {
       await sendEmail({
@@ -36,5 +39,10 @@ export const auth = betterAuth({
       })
     },
   },
-  plugins: [admin({ defaultRole: DEFAULT_ROLE, adminRoles: [SUPERADMIN_ROLE] })],
+  plugins: [
+    admin({ defaultRole: DEFAULT_ROLE, adminRoles: [SUPERADMIN_ROLE] }),
+    // Hooks password hashing, so code that calls `ctx.password.hash` outside a request (a seed, a CLI task)
+    // throws: hash with `hashPassword` from 'better-auth/crypto' there.
+    ...(config.passwordPolicy.breachCheck ? [haveIBeenPwned()] : []),
+  ],
 })

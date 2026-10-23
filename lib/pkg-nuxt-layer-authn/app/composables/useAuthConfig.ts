@@ -6,7 +6,7 @@ export function useAuthConfig(): AuthConfig {
   return resolveAuthConfig(useRuntimeConfig().public.auth as Partial<AuthConfig>)
 }
 
-/** The auth forms' zod schemas, with the configured password length. */
+/** The auth forms' zod schemas, with the configured password policy. */
 export function useAuthSchemas() {
-  return makeAuthSchemas(useAuthConfig().passwordMinLength)
+  return makeAuthSchemas(useAuthConfig().passwordPolicy)
 }

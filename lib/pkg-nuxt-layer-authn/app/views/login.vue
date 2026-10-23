@@ -40,7 +40,7 @@ async function onSubmit(event: FormSubmitEvent<{ email: string, password: string
         <UInput v-model="state.email" type="email" autocomplete="email" class="w-full" />
       </UFormField>
       <UFormField label="Password" name="password" required>
-        <UInput v-model="state.password" type="password" autocomplete="current-password" class="w-full" />
+        <AuthPasswordInput v-model="state.password" autocomplete="current-password" />
       </UFormField>
       <UButton type="submit" label="Sign in" block :loading="loading" />
     </UForm>

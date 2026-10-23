@@ -18,6 +18,25 @@ export interface AuthPages {
 }
 
 /**
+ * Password rules, after NIST SP 800-63B: length is the only composition rule (no uppercase/digit/symbol
+ * requirements, no forced rotation), long passwords are accepted, and a password found in a breach corpus is
+ * refused.
+ */
+export interface PasswordPolicy {
+  /** Shortest password accepted, on the server and in the forms. NIST requires 15 for a password used alone (8 only as one factor of MFA, which this layer does not offer); values below 8 are ignored. */
+  minLength: number
+  /** Longest password accepted. NIST requires accepting at least 64; values below that are ignored. */
+  maxLength: number
+  /**
+   * Refuse a password that appears in the Have I Been Pwned corpus (sign-up, password change and reset, and the
+   * admin set-password endpoints). Only the first five characters of its SHA-1 hash leave the server. The check
+   * fails closed: when the service is unreachable those endpoints answer 500, so switch it off for an air-gapped
+   * deployment.
+   */
+  breachCheck: boolean
+}
+
+/**
  * The layer's configuration surface: `runtimeConfig.public.auth` in the app's `nuxt.config.ts`, overridable
  * per environment (`NUXT_PUBLIC_AUTH_SIGN_UP=true`). It is public because the pages and route guard read it
  * in the browser too; nothing secret belongs in it. Every option has a conservative default.
@@ -31,8 +50,7 @@ export interface AuthConfig {
   publicRoutes: string[]
   /** Where a user lands after signing in when no `?redirect=` says otherwise. */
   homePath: string
-  /** Shortest password accepted, on the server and in the forms. */
-  passwordMinLength: number
+  passwordPolicy: PasswordPolicy
   /** Paths of the auth pages. **Fixed at build time** (pages are registered then): set them in `nuxt.config.ts`, not through an environment variable at runtime. */
   routes: AuthRoutes
   /** Which built-in pages to register. Build time as well. */
@@ -46,12 +64,13 @@ export const AUTH_DEFAULTS: AuthConfig = Object.freeze({
   requireGlobalAuth: false,
   publicRoutes: [],
   homePath: '/',
-  passwordMinLength: 8,
+  passwordPolicy: { minLength: 15, maxLength: 128, breachCheck: true },
   routes: { login: '/auth/login', register: '/auth/register', forgotPassword: '/auth/forgot-password', resetPassword: '/auth/reset-password', profile: '/profile' },
   pages: { login: true, register: true, forgotPassword: true, resetPassword: true, profile: true },
 }) as AuthConfig
 
 const isPath = (v: unknown): v is string => typeof v === 'string' && v.startsWith('/') && !v.startsWith('//')
+const isInt = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
 /** The configured options over the defaults, with values of the wrong type ignored. Nested defaults are copied, never shared. */
@@ -60,12 +79,18 @@ export function resolveAuthConfig(raw: Partial<Record<keyof AuthConfig, unknown>
   const d = AUTH_DEFAULTS
   const routes = isRecord(r.routes) ? r.routes : {}
   const pages = isRecord(r.pages) ? r.pages : {}
+  const policy = isRecord(r.passwordPolicy) ? r.passwordPolicy : {}
+  const minLength = isInt(policy.minLength, 8, 128) ? policy.minLength : d.passwordPolicy.minLength
   return {
     signUp: typeof r.signUp === 'boolean' ? r.signUp : d.signUp,
     requireGlobalAuth: typeof r.requireGlobalAuth === 'boolean' ? r.requireGlobalAuth : d.requireGlobalAuth,
     publicRoutes: Array.isArray(r.publicRoutes) ? r.publicRoutes.filter((p): p is string => typeof p === 'string') : [...d.publicRoutes],
     homePath: isPath(r.homePath) ? r.homePath : d.homePath,
-    passwordMinLength: typeof r.passwordMinLength === 'number' && Number.isInteger(r.passwordMinLength) && r.passwordMinLength >= 1 ? r.passwordMinLength : d.passwordMinLength,
+    passwordPolicy: {
+      minLength,
+      maxLength: isInt(policy.maxLength, Math.max(64, minLength), 1024) ? policy.maxLength : Math.max(d.passwordPolicy.maxLength, minLength),
+      breachCheck: typeof policy.breachCheck === 'boolean' ? policy.breachCheck : d.passwordPolicy.breachCheck,
+    },
     routes: {
       login: isPath(routes.login) ? routes.login : d.routes.login,
       register: isPath(routes.register) ? routes.register : d.routes.register,
