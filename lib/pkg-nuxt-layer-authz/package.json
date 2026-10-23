@@ -18,7 +18,8 @@
   ],
   "scripts": {
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.catalog.json --noEmit && tsc -p tsconfig.open.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.catalog.json --noEmit && tsc -p tsconfig.open.json --noEmit && pnpm typecheck:app",
+    "typecheck:app": "pnpm --dir ../../app/template-nuxt-app typecheck"
   },
   "peerDependencies": {
     "@cw/pkg-nuxt-layer-db": "*",
