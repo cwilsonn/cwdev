@@ -5,7 +5,7 @@ Names say what a thing is and what it is for. Prefer a longer name that communic
 ## Packages and repos
 - Directory `lib/pkg-<kind>-<name>` or `app/<name>`; each is its own git repo `cw-<name>`, npm name `@cw/<name>`.
 - Prefixes: `pkg-ts-*` framework-free or browser TypeScript (`pkg-ts-core` pure, `pkg-ts-web` Vue-aware, `pkg-ts-local` Dexie, `pkg-ts-drizzle`), `pkg-nuxt-layer-*` headless Nuxt capability layers, `pkg-nuxt-app-ui` the UI layer, `pkg-standards` conventions and checker.
-- Sub-layers of a package live in `modules/<name>/` and are named for the concern (`shell`, `data`, `dialogs`, `split`).
+- Sub-layers of a package live in `modules/<name>/` and are named for the concern (`data`, `dialogs`, `split`); `_core` is the foundation module (see `architecture.md`, Modules).
 
 ## Vue components
 The file name is the component name, PascalCase, one component per file. Library components (in `@cw/pkg-nuxt-app-ui`) carry the `App` prefix; an app's own components do not.
@@ -27,7 +27,7 @@ The file name is the component name, PascalCase, one component per file. Library
 
 ## Composables, plugins, utils
 - `use<Subject><Thing>.ts`, exporting a function of exactly that name, one per file: `useTaskActions`, `useProjectTabs`, `useDetailSelection`, `usePermissions`. Entity composables are `use<Plural>` (`useProjects`, `useTasks`).
-- Plugins: kebab-case, optional two-digit order prefix, `.client`/`.server` when side-specific: `00.vue-query.ts`, `shell-permissions.ts`.
+- Plugins: kebab-case, optional two-digit order prefix, `.client`/`.server` when side-specific: `00.vue-query.ts`, `permissions.ts`.
 - Utilities that are not composables are `camelCase.ts` named for what they export (`filterFields.ts`).
 
 ## Routes, pages, URLs
@@ -38,8 +38,9 @@ The file name is the component name, PascalCase, one component per file. Library
 ## Server and data
 - Nitro routes: `server/api/<resource>/index.get.ts`, `[id].put.ts`, … (method suffix). Utilities in `server/utils/` are named for the capability (`guards.ts`, `roles.ts`).
 - Drizzle schema: `server/db/schema/<name>.ts` in the layer that owns the tables; **columns are camelCase** (`roleId`, `createdAt`); no package imports another package's tables.
-- Permissions are `(domain, operation)`: domains are plural nouns (`users`, `roles`), operations `view | create | edit | delete`; the superadmin role is `admin`.
+- Permissions are `(entity, action)`, written everywhere outside the database as the string `entity:action` (`projects:edit`): entities are plural nouns (`users`, `roles`), actions `view | create | edit | delete` plus custom ones (`projects:archive`, `tasks:link`), declared once in the app's `PermissionCatalog` so they are type-checked; the superadmin role is `admin`. Page meta is `permissions` (a string or list), nav items, actions and tabs take `permission`.
+- App-wide names are domain-specific, not structural: `$permissions` / `usePermissions` / `AuthorizationRequirement`, `$authUserMenu`, `$commandPalette`, `useNavigation`; never `shell`, `core`, `common` or `base` as the subject of a contract.
 
 ## Git and tasks
-- Conventional Commits `type(scope): subject`; scope is the package area (`shell`, `data`, `app`). `!` after the type for a breaking change (a renamed public component is breaking).
+- Conventional Commits `type(scope): subject`; scope is the package area (`core`, `data`, `app`). `!` after the type for a breaking change (a renamed public component is breaking).
 - mdpm task refs follow the plan phases (`P3.2`, `P4.1`).

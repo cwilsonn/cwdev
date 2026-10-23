@@ -2,7 +2,13 @@
 
 ## Package kinds
 Use the lightest kind that fits: **TS lib** (framework-free) → **TS web lib** (Vue-aware, no Nuxt) → **Nuxt layer** (thin wrapper). Logic lives in the lowest kind that can hold it; a layer holds only what needs Nuxt (plugin, auto-imports, routes). Pure logic is tested with `node:test` + `tsx`, no framework.
-A package that bundles several concerns uses `modules/<name>/` sub-layers; a small single-concern package stays flat.
+A package that bundles several concerns uses `modules/<name>/` sub-layers; a small single-concern package stays flat. See Modules.
+
+## Modules
+The convention of mdpm and Satsuma, for apps and for packages that bundle concerns. Each module is a Nuxt layer in `modules/<name>/`, listed in `extends`.
+- **`modules/_core`** holds what is needed across the whole app and is not specific to one domain: the layout, sidebar and page chrome, shared dialogs, the command palette, cross-cutting composables, utils and types. The underscore sorts it first in the directory and tells a developer where such code goes. It is the first `extends` entry, so the modules after it can override it.
+- **Every other module is one domain or concern** (`project`, `task`, `database`, `dialogs`), named for it, with its own `components`, `composables`, `pages`, `utils` and `types`. `_core` never imports from a sibling module; a module may use `_core`, and another module only through its public names.
+- A small single-concern package stays flat.
 
 ## Dependencies
 - Versions come from the named catalogs in `pnpm-workspace.yaml` (`catalog:nuxt`, `data`, `tooling`, `testing`, `vue`). Add a version there when a second package needs it.
@@ -11,8 +17,8 @@ A package that bundles several concerns uses `modules/<name>/` sub-layers; a sma
 - Every package declares an explicit `files` field and checks `pnpm pack --dry-run` before release. Never put `/app/` or `/lib/` in the workspace `.gitignore` (it removes `app/` from layer tarballs); list child repos by name.
 
 ## Layers
-- **Registered, not shadowed.** A layer that supplies behaviour the shell consumes registers it (Nuxt plugin `provide`), and the consumer looks it up at call time. Do not rely on "same-named composable in an earlier `extends` entry wins", and never define a same-named composable in an app.
-- **Optional layers** (authn, authz, storage) are server-profile only; the shell works without them.
+- **Registered, not shadowed.** A layer that supplies behaviour the UI consumes registers it (Nuxt plugin `provide`), and the consumer looks it up at call time. Do not rely on "same-named composable in an earlier `extends` entry wins", and never define a same-named composable in an app.
+- **Optional layers** (authn, authz, storage) are server-profile only; the dashboard works without them.
 - Layers import each other's code only through public names; **no package imports another package's tables**; cross-layer references are plain columns (no foreign keys across layers). Tables live in `server/db/schema/` of the owning layer and the db layer collects them (`#cw/db-schema`); camelCase columns; generate migrations with `pnpm db:generate`.
 
 ## Data and profiles
@@ -22,7 +28,7 @@ A package that bundles several concerns uses `modules/<name>/` sub-layers; a sma
 
 ## Auth
 - Session contract: the authn layer sets `event.context.auth = { user: { id, role } }`; authz only reads it. 401 with no session, 403 without the permission.
-- RBAC is data-driven `(domain, operation)`; the superadmin role bypasses; the pure model (`rbac.ts`) is shared by client, server and seeds so they cannot drift; the browser receives only its own slice (`/api/me/permissions`).
+- RBAC is data-driven `(entity, action)`, written `entity:action`; the superadmin role bypasses; the pure model (`rbac.ts`) is shared by client, server and seeds so they cannot drift; the browser receives only its own slice (`/api/me/permissions`).
 - Invariants the authn layer (P3.1, not built yet) must keep, carried over from the template it is extracted from: camelCase auth columns, password reset at `/request-password-reset`, email provider auto-selected Resend → SMTP → console, the Origin-header CSRF behaviour.
 
 ## Rendering

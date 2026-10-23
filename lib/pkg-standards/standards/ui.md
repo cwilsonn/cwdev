@@ -36,12 +36,12 @@ Pick by what the page is for, not by habit:
 Confirm with `useConfirm({ expected, noun })` (type-to-confirm); toast the outcome; delete a parent's children first when the data layer does not cascade.
 
 ## Permissions
-- Gate nav items, actions and tabs with `permission: { domain, operation }`. No permission = visible to all; anything that is not such a pair is **denied** (fail closed). The shell asks `useShellPermissions()`; an authz layer registers `$shellPermissions`. **An app never defines its own `useShellPermissions`** (the app wins over layers and would silence the resolver).
+- Gate nav items, actions and tabs with `permission: 'entity:action'` (or a list: all required), pages with `definePageMeta({ permissions: 'entity:action' })`. No permission = visible to all; anything that is not such a string is **denied** (fail closed). The UI asks `usePermissions().can()`; an authz layer registers `$permissions`. **An app never defines its own `usePermissions`** (the app wins over layers and would silence the registered check).
 - The browser only ever holds its own resolved permissions, never the roles matrix.
 
 ## SSR and state
 - Do not branch markup on `useMediaQuery`/window size: the server cannot know the viewport. Use CSS breakpoints (`hidden md:flex`).
-- Shell state that must match on the server (sidebar collapse) is a cookie, not localStorage.
+- Layout state that must match on the server (sidebar collapse) is a cookie, not localStorage.
 - Selection, sort, filter, page and search live in the URL so reload, links and the back button work.
 
 ## Theming and icons
