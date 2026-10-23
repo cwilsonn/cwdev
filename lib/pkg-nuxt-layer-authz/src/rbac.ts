@@ -80,6 +80,12 @@ export interface UserPermissions {
   permissions: string[]
 }
 
+/** Do two resolved slices say the same thing? Order of the permissions does not matter. */
+export function samePermissions(a: UserPermissions, b: UserPermissions): boolean {
+  return a.role === b.role && a.isSuperadmin === b.isSuperadmin
+    && a.permissions.length === b.permissions.length && a.permissions.every(p => b.permissions.includes(p))
+}
+
 /** Nobody signed in: grants nothing, and has no role (so it cannot be mistaken for a signed-in default-role user). */
 export const SIGNED_OUT_PERMISSIONS: UserPermissions = Object.freeze({ role: null, isSuperadmin: false, permissions: [] })
 

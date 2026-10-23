@@ -17,6 +17,7 @@ import {
   permissionKey,
   permissionKeys,
   roleHasPermission,
+  samePermissions,
   type RoleWithPermissions,
   type UserPermissions,
 } from '../src/rbac.ts'
@@ -95,6 +96,21 @@ describe('hasPermission (the browser side of the same rule, and what the UI asks
     for (const bad of ['secret', '', null, 42, {}, { entity: 'users', action: 'view' }, [], ['users:view', 'secret'], [null]]) {
       assert.equal(hasPermission(superadminUser, bad), false, JSON.stringify(bad))
     }
+  })
+})
+
+describe('samePermissions', () => {
+  const a: UserPermissions = { role: 'editor', isSuperadmin: false, permissions: ['users:view', 'roles:view'] }
+  it('ignores the order of the permissions', () => assert.equal(samePermissions(a, { ...a, permissions: ['roles:view', 'users:view'] }), true))
+  it('sees a permission added, removed, or replaced', () => {
+    assert.equal(samePermissions(a, { ...a, permissions: [...a.permissions, 'users:edit'] }), false)
+    assert.equal(samePermissions(a, { ...a, permissions: ['users:view'] }), false)
+    assert.equal(samePermissions(a, { ...a, permissions: ['users:view', 'users:edit'] }), false)
+  })
+  it('sees a role or superadmin change', () => {
+    assert.equal(samePermissions(a, { ...a, role: 'viewer' }), false)
+    assert.equal(samePermissions(a, { ...a, isSuperadmin: true }), false)
+    assert.equal(samePermissions(SIGNED_OUT_PERMISSIONS, a), false)
   })
 })
 
