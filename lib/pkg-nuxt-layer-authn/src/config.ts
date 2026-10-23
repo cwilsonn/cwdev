@@ -36,6 +36,9 @@ export interface PasswordPolicy {
   breachCheck: boolean
 }
 
+/** NIST SP 800-63B: the shortest password a verifier may require when the password is the only factor. (8 is allowed only as one factor of MFA, which this layer does not offer yet.) */
+export const PASSWORD_MIN_LENGTH_FLOOR = 15
+
 /**
  * The layer's configuration surface: `runtimeConfig.public.auth` in the app's `nuxt.config.ts`, overridable
  * per environment (`NUXT_PUBLIC_AUTH_SIGN_UP=true`). It is public because the pages and route guard read it
@@ -64,7 +67,7 @@ export const AUTH_DEFAULTS: AuthConfig = Object.freeze({
   requireGlobalAuth: false,
   publicRoutes: [],
   homePath: '/',
-  passwordPolicy: { minLength: 15, maxLength: 128, breachCheck: true },
+  passwordPolicy: { minLength: PASSWORD_MIN_LENGTH_FLOOR, maxLength: 128, breachCheck: true },
   routes: { login: '/auth/login', register: '/auth/register', forgotPassword: '/auth/forgot-password', resetPassword: '/auth/reset-password', profile: '/profile' },
   pages: { login: true, register: true, forgotPassword: true, resetPassword: true, profile: true },
 }) as AuthConfig
@@ -106,4 +109,31 @@ export function resolveAuthConfig(raw: Partial<Record<keyof AuthConfig, unknown>
       profile: typeof pages.profile === 'boolean' ? pages.profile : d.pages.profile,
     },
   }
+}
+
+/**
+ * What is wrong or weakened in the configured password policy, one sentence each, for a startup log: a value
+ * below the NIST floor, the breach check switched off, or a value that was ignored (a typo would otherwise fall
+ * back to the default without a word). Empty for the defaults.
+ */
+export function passwordPolicyWarnings(raw: Partial<Record<keyof AuthConfig, unknown>> | null | undefined): string[] {
+  const given = isRecord(raw?.passwordPolicy) ? raw.passwordPolicy : {}
+  const resolved = resolveAuthConfig(raw).passwordPolicy
+  const out: string[] = []
+  if (given.minLength !== undefined && resolved.minLength !== given.minLength) {
+    out.push(`passwordPolicy.minLength ${JSON.stringify(given.minLength)} is ignored (an integer from 8 to 128 is required); using ${resolved.minLength}.`)
+  }
+  if (resolved.minLength < PASSWORD_MIN_LENGTH_FLOOR) {
+    out.push(`passwordPolicy.minLength is ${resolved.minLength}, below the ${PASSWORD_MIN_LENGTH_FLOOR} characters NIST SP 800-63B requires for a password used on its own. 8 is only acceptable as one factor of MFA, which this layer does not offer.`)
+  }
+  if (given.maxLength !== undefined && resolved.maxLength !== given.maxLength) {
+    out.push(`passwordPolicy.maxLength ${JSON.stringify(given.maxLength)} is ignored (an integer from 64 to 1024, at least minLength, is required); using ${resolved.maxLength}.`)
+  }
+  if (given.breachCheck !== undefined && typeof given.breachCheck !== 'boolean') {
+    out.push(`passwordPolicy.breachCheck ${JSON.stringify(given.breachCheck)} is ignored (a boolean is required); the breach check is ${resolved.breachCheck ? 'on' : 'off'}.`)
+  }
+  if (!resolved.breachCheck) {
+    out.push('passwordPolicy.breachCheck is off: passwords are not checked against known breaches, which NIST SP 800-63B requires.')
+  }
+  return out
 }

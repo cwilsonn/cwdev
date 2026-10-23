@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { AUTH_DEFAULTS, resolveAuthConfig } from '../src/config.ts'
+import { AUTH_DEFAULTS, PASSWORD_MIN_LENGTH_FLOOR, passwordPolicyWarnings, resolveAuthConfig } from '../src/config.ts'
 import { makeAuthSchemas } from '../src/schemas.ts'
 import { authPageRoutes } from '../src/pages.ts'
 
@@ -77,6 +77,32 @@ describe('passwordPolicy (NIST SP 800-63B)', () => {
   it('takes the options one by one and does not share the default object', () => {
     assert.deepEqual(resolveAuthConfig({ passwordPolicy: { breachCheck: false } }).passwordPolicy, { minLength: 15, maxLength: 128, breachCheck: false })
     assert.notEqual(resolveAuthConfig({}).passwordPolicy, AUTH_DEFAULTS.passwordPolicy)
+  })
+})
+
+describe('passwordPolicyWarnings', () => {
+  it('is silent for the defaults and for a stricter policy', () => {
+    assert.deepEqual(passwordPolicyWarnings(undefined), [])
+    assert.deepEqual(passwordPolicyWarnings({ passwordPolicy: { minLength: 20, maxLength: 200, breachCheck: true } }), [])
+  })
+  it('warns when the minimum is below the NIST floor, and names the floor', () => {
+    const w = passwordPolicyWarnings({ passwordPolicy: { minLength: 12 } })
+    assert.equal(w.length, 1)
+    assert.match(w[0]!, new RegExp(`minLength is 12, below the ${PASSWORD_MIN_LENGTH_FLOOR}`))
+    assert.equal(passwordPolicyWarnings({ passwordPolicy: { minLength: PASSWORD_MIN_LENGTH_FLOOR } }).length, 0)
+  })
+  it('warns when the breach check is off', () => {
+    const w = passwordPolicyWarnings({ passwordPolicy: { breachCheck: false } })
+    assert.equal(w.length, 1)
+    assert.match(w[0]!, /breachCheck is off/)
+  })
+  it('warns about a value that was ignored instead of falling back silently', () => {
+    assert.match(passwordPolicyWarnings({ passwordPolicy: { minLength: 3 } })[0]!, /minLength 3 is ignored.*using 15/)
+    assert.match(passwordPolicyWarnings({ passwordPolicy: { maxLength: 10 } })[0]!, /maxLength 10 is ignored.*using 128/)
+    assert.match(passwordPolicyWarnings({ passwordPolicy: { breachCheck: 'no' } })[0]!, /breachCheck "no" is ignored.*on/)
+  })
+  it('reports every problem, not only the first', () => {
+    assert.equal(passwordPolicyWarnings({ passwordPolicy: { minLength: 10, breachCheck: false } }).length, 2)
   })
 })
 

@@ -10,7 +10,7 @@ const visible = ref(false)
     <template #trailing>
       <UButton
         color="neutral"
-        variant="link"
+        variant="ghost"
         size="sm"
         :icon="visible ? 'i-lucide-eye-off' : 'i-lucide-eye'"
         :aria-label="visible ? 'Hide password' : 'Show password'"
