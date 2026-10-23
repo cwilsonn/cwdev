@@ -141,7 +141,7 @@ const tableBind = computed(() => {
     // Read at render time (not captured above): UTable calls this while rendering, which is what re-renders rows when the selection moves.
     rowId && props.selectedRowId != null && String(row.original[rowId]) === props.selectedRowId ? 'bg-primary/10' : '',
     typeof consumerTr === 'function' ? consumerTr(row as never) : consumerTr,
-  ]
+  ].filter(Boolean).join(' ')
   return {
     ...rest,
     meta: { ...rest.meta, class: { ...rest.meta?.class, tr: trClass } },
@@ -154,7 +154,9 @@ const tableBind = computed(() => {
       thead: ['z-5', rest.ui?.thead],
       th: ['px-4! py-2 text-sm', rest.ui?.th],
       td: ['px-4! py-2 text-sm whitespace-normal', rest.ui?.td],
-    },
+      // Each slot nests the consumer's own value (a string, an array or a replacer) inside an array; Nuxt UI's
+      // ClassNameArray type does not model that nesting, though its class merging handles it.
+    } as NonNullable<typeof rest.ui>,
   }
 })
 
