@@ -1,7 +1,7 @@
 {
   "name": "@cw/pkg-nuxt-layer-authz",
   "version": "0.0.0",
-  "description": "Nuxt layer: RBAC (roles and (domain, operation) permissions), server guards, and the permission resolver the app shell consumes",
+  "description": "Nuxt layer: RBAC (roles and entity:action permissions), server guards, and the $permissions check the UI consumes",
   "type": "module",
   "main": "./nuxt.config.ts",
   "exports": {
@@ -18,7 +18,7 @@
   ],
   "scripts": {
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.catalog.json --noEmit && tsc -p tsconfig.open.json --noEmit"
   },
   "peerDependencies": {
     "@cw/pkg-nuxt-layer-db": "*",

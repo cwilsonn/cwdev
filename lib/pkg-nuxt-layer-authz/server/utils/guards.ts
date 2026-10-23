@@ -1,5 +1,5 @@
 import type { H3Event } from 'h3'
-import { decideAccess, effectiveRoleName, entityOperationPermission, type Domain, type Operation } from '../../src/rbac'
+import { decideAccess, effectiveRoleName, entityOperationAction, permissionKey, type EntityName, type PermissionName } from '../../src/rbac'
 
 /**
  * The session contract between authn and authz: the authn layer sets `event.context.auth` for a signed-in
@@ -28,25 +28,28 @@ export function requireRoleName(event: H3Event): string {
 }
 
 /**
- * Require that the signed-in user's role grants `operation` on `domain`: 401 when nobody is signed in, 403
- * when the role lacks it. Returns the user so handlers can chain on it.
+ * Require that the signed-in user's role grants `permission` (`entity:action`, e.g. `projects:edit`): 401 when
+ * nobody is signed in, 403 when the role lacks it or the permission is malformed. Returns the user so handlers
+ * can chain on it.
  */
-export async function requirePermission(event: H3Event, domain: Domain, operation: Operation | (string & {})) {
+export async function requirePermission(event: H3Event, permission: PermissionName) {
   const user = event.context.auth?.user
-  const decision = await decideAccess(user, domain, operation, findRoleWithPermissions)
+  const decision = await decideAccess(user, permission, findRoleWithPermissions)
   if (!decision.allowed) throw createError({ statusCode: decision.status, statusMessage: decision.message })
   return user!
 }
 
 /**
  * `authorize` for a `defineEntity` (db layer): `authorize: entityPermission('projects')` guards all five handlers,
- * list and get need `projects:view`, create `projects:create`, update `projects:edit`, delete `projects:delete`.
- * An operation it does not know is denied. This lives here, not in the db layer, which cannot depend on authz.
+ * and each one checks its own permission: list and get need `projects:view`, create `projects:create`, update
+ * `projects:edit`, delete `projects:delete`. `overrides` replaces the permission of one operation, for a custom
+ * action declared in `PermissionCatalog`: `entityPermission('projects', { delete: 'projects:archive' })`. An operation it does not know is denied.
+ * This lives here, not in the db layer, which cannot depend on authz.
  */
-export function entityPermission(domain: Domain) {
+export function entityPermission(entity: EntityName, overrides: Partial<Record<'list' | 'get' | 'create' | 'update' | 'delete', PermissionName>> = {}) {
   return async (event: H3Event, entityOperation: string) => {
-    const operation = entityOperationPermission(entityOperation)
-    if (!operation) throw createError({ statusCode: 403, statusMessage: `Forbidden: unknown operation ${entityOperation}` })
-    await requirePermission(event, domain, operation)
+    const action = entityOperationAction(entityOperation)
+    if (!action) throw createError({ statusCode: 403, statusMessage: `Forbidden: unknown operation ${entityOperation}` })
+    await requirePermission(event, Object.hasOwn(overrides, entityOperation) ? overrides[entityOperation as keyof typeof overrides]! : permissionKey(entity, action) as PermissionName)
   }
 }

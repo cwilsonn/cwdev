@@ -23,7 +23,7 @@ async function syncRoles(config: ReturnType<typeof validateRolesConfig>) {
   await db.transaction(async (tx) => {
     const roles = await tx.select({ id: role.id, name: role.name }).from(role)
     const permissions = roles.length
-      ? await tx.select({ roleId: permission.roleId, domain: permission.domain, operation: permission.operation }).from(permission).where(inArray(permission.roleId, roles.map(r => r.id)))
+      ? await tx.select({ roleId: permission.roleId, entity: permission.entity, action: permission.action }).from(permission).where(inArray(permission.roleId, roles.map(r => r.id)))
       : []
     const plan = planRoleSync(config, { roles, permissions })
 
@@ -34,7 +34,7 @@ async function syncRoles(config: ReturnType<typeof validateRolesConfig>) {
     }
     const rows = plan.permissionsToAdd.flatMap((p) => {
       const roleId = idByName.get(p.roleName)
-      return roleId ? [{ roleId, domain: p.domain, operation: p.operation }] : []
+      return roleId ? [{ roleId, entity: p.entity, action: p.action }] : []
     })
     if (rows.length) await tx.insert(permission).values(rows).onConflictDoNothing()
     if (plan.rolesToCreate.length || rows.length) console.info(`[authz] roles synced: ${plan.rolesToCreate.length} created, ${rows.length} permissions added`)

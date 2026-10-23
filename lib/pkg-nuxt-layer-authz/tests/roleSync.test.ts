@@ -14,30 +14,30 @@ describe('planRoleSync', () => {
   it('creates configured roles with their permissions', () => {
     const plan = planRoleSync(config, none)
     assert.ok(plan.rolesToCreate.some(r => r.name === 'editor' && r.description === 'Edits'))
-    assert.deepEqual(plan.permissionsToAdd.map(p => `${p.roleName}:${p.domain}:${p.operation}`).sort(), ['editor:articles:edit', 'editor:articles:view', 'editor:files:view'])
+    assert.deepEqual(plan.permissionsToAdd.map(p => `${p.roleName}:${p.entity}:${p.action}`).sort(), ['editor:articles:edit', 'editor:articles:view', 'editor:files:view'])
   })
   it('lets the config describe and give permissions to the default role', () => {
     const plan = planRoleSync({ user: { permissions: { articles: ['view'] } } }, none)
     assert.equal(plan.rolesToCreate.filter(r => r.name === 'user').length, 1)
-    assert.deepEqual(plan.permissionsToAdd, [{ roleName: 'user', domain: 'articles', operation: 'view' }])
+    assert.deepEqual(plan.permissionsToAdd, [{ roleName: 'user', entity: 'articles', action: 'view' }])
   })
   it('only adds what is missing and is a no-op the second time', () => {
     const existing: ExistingRoles = {
       roles: [{ id: 'a', name: 'admin' }, { id: 'u', name: 'user' }, { id: 'e', name: 'editor' }],
-      permissions: [{ roleId: 'e', domain: 'articles', operation: 'view' }],
+      permissions: [{ roleId: 'e', entity: 'articles', action: 'view' }],
     }
     const plan = planRoleSync(config, existing)
     assert.deepEqual(plan.rolesToCreate, [])
-    assert.deepEqual(plan.permissionsToAdd.map(p => `${p.domain}:${p.operation}`).sort(), ['articles:edit', 'files:view'])
-    const complete: ExistingRoles = { ...existing, permissions: [...existing.permissions, { roleId: 'e', domain: 'articles', operation: 'edit' }, { roleId: 'e', domain: 'files', operation: 'view' }] }
+    assert.deepEqual(plan.permissionsToAdd.map(p => `${p.entity}:${p.action}`).sort(), ['articles:edit', 'files:view'])
+    const complete: ExistingRoles = { ...existing, permissions: [...existing.permissions, { roleId: 'e', entity: 'articles', action: 'edit' }, { roleId: 'e', entity: 'files', action: 'view' }] }
     assert.deepEqual(planRoleSync(config, complete), { rolesToCreate: [], permissionsToAdd: [] })
   })
   it('never removes anything (add-only)', () => {
-    const existing: ExistingRoles = { roles: [{ id: 'e', name: 'editor' }], permissions: [{ roleId: 'e', domain: 'legacy', operation: 'delete' }] }
+    const existing: ExistingRoles = { roles: [{ id: 'e', name: 'editor' }], permissions: [{ roleId: 'e', entity: 'legacy', action: 'delete' }] }
     const plan = planRoleSync({ editor: { permissions: { articles: ['view'] } } }, existing)
-    assert.deepEqual(plan.permissionsToAdd, [{ roleName: 'editor', domain: 'articles', operation: 'view' }])
+    assert.deepEqual(plan.permissionsToAdd, [{ roleName: 'editor', entity: 'articles', action: 'view' }])
   })
-  it('dedupes repeated operations', () => {
+  it('dedupes repeated actions', () => {
     const plan = planRoleSync({ editor: { permissions: { articles: ['view', 'view'] } } }, none)
     assert.equal(plan.permissionsToAdd.length, 1)
   })

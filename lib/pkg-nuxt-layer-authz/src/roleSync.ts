@@ -8,19 +8,19 @@ import { DEFAULT_ROLE, SUPERADMIN_ROLE } from './rbac'
  */
 export interface RoleConfig {
   description?: string
-  /** domain -> operations. */
+  /** entity -> actions. */
   permissions?: Record<string, string[]>
 }
 export type RolesConfig = Record<string, RoleConfig>
 
 export interface ExistingRoles {
   roles: { id: string, name: string }[]
-  permissions: { roleId: string, domain: string, operation: string }[]
+  permissions: { roleId: string, entity: string, action: string }[]
 }
 
 export interface RoleSyncPlan {
   rolesToCreate: { name: string, description: string | null }[]
-  permissionsToAdd: { roleName: string, domain: string, operation: string }[]
+  permissionsToAdd: { roleName: string, entity: string, action: string }[]
 }
 
 const DESCRIPTIONS: Record<string, string> = {
@@ -38,10 +38,10 @@ export function validateRolesConfig(config: unknown): RolesConfig {
     const { description, permissions } = role as RoleConfig
     if (description !== undefined && typeof description !== 'string') throw new Error(`authz.roles.${name}.description must be a string`)
     if (permissions === undefined) continue
-    if (typeof permissions !== 'object' || permissions === null || Array.isArray(permissions)) throw new Error(`authz.roles.${name}.permissions must be an object of domain -> operations`)
-    for (const [domain, operations] of Object.entries(permissions)) {
-      if (!domain.trim()) throw new Error(`authz.roles.${name}.permissions: a domain needs a name`)
-      if (!Array.isArray(operations) || operations.some(o => typeof o !== 'string' || !o.trim())) throw new Error(`authz.roles.${name}.permissions.${domain} must be a list of operation names`)
+    if (typeof permissions !== 'object' || permissions === null || Array.isArray(permissions)) throw new Error(`authz.roles.${name}.permissions must be an object of entity -> actions`)
+    for (const [entity, actions] of Object.entries(permissions)) {
+      if (!entity.trim()) throw new Error(`authz.roles.${name}.permissions: a entity needs a name`)
+      if (!Array.isArray(actions) || actions.some(o => typeof o !== 'string' || !o.trim())) throw new Error(`authz.roles.${name}.permissions.${entity} must be a list of action names`)
     }
   }
   return config as RolesConfig
@@ -58,7 +58,7 @@ export function planRoleSync(config: RolesConfig, existing: ExistingRoles): Role
   for (const [name, role] of Object.entries(config)) wanted.set(name, { ...wanted.get(name), ...role })
 
   const roleIdByName = new Map(existing.roles.map(r => [r.name, r.id]))
-  const have = new Set(existing.permissions.map(p => `${p.roleId}\u0000${p.domain}\u0000${p.operation}`))
+  const have = new Set(existing.permissions.map(p => `${p.roleId}\u0000${p.entity}\u0000${p.action}`))
   const rolesToCreate: RoleSyncPlan['rolesToCreate'] = []
   const permissionsToAdd: RoleSyncPlan['permissionsToAdd'] = []
 
@@ -66,12 +66,12 @@ export function planRoleSync(config: RolesConfig, existing: ExistingRoles): Role
     const id = roleIdByName.get(name)
     if (!id) rolesToCreate.push({ name, description: role.description ?? DESCRIPTIONS[name] ?? null })
     const seen = new Set<string>()
-    for (const [domain, operations] of Object.entries(role.permissions ?? {})) {
-      for (const operation of operations) {
-        const key = `${domain}\u0000${operation}`
+    for (const [entity, actions] of Object.entries(role.permissions ?? {})) {
+      for (const action of actions) {
+        const key = `${entity}\u0000${action}`
         if (seen.has(key)) continue
         seen.add(key)
-        if (!id || !have.has(`${id}\u0000${key}`)) permissionsToAdd.push({ roleName: name, domain, operation })
+        if (!id || !have.has(`${id}\u0000${key}`)) permissionsToAdd.push({ roleName: name, entity, action })
       }
     }
   }
