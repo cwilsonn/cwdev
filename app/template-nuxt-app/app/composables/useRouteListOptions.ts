@@ -30,7 +30,8 @@ export function useRouteListOptions<T extends object>(defaults: ListOptions<T, a
 
   // options -> URL
   watch(options, (value) => {
-    const next = toQuery(value)
+    // `value` is UnwrapRef<ListOptions<T>>, which TypeScript cannot resolve for a generic T: it is a ListOptions.
+    const next = toQuery(value as ListOptions<T, any>)
     if (next !== toQuery(fromRoute())) {
       const qs = [next, ...otherParams()].filter(Boolean).join('&')
       void router.replace(qs ? `${route.path}?${qs}` : route.path)
@@ -40,7 +41,7 @@ export function useRouteListOptions<T extends object>(defaults: ListOptions<T, a
   // URL -> options (back/forward, links)
   watch(() => route.fullPath, () => {
     const next = fromRoute()
-    if (!sameValue(toQuery(next), toQuery(options.value))) options.value = next
+    if (!sameValue(toQuery(next), toQuery(options.value as ListOptions<T, any>))) options.value = next
   })
 
   return options

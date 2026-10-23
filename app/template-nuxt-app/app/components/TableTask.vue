@@ -10,10 +10,10 @@ const emit = defineEmits<{ select: [Task] }>()
 
 const today = new Date().toISOString().slice(0, 10)
 
-const statusFilter = computed<string[]>({
+const statusFilter = computed<Task['status'][]>({
   get: () => {
     const s = (options.value.filter as { status?: unknown } | undefined)?.status
-    return Array.isArray(s) ? (s as string[]) : []
+    return Array.isArray(s) ? (s as Task['status'][]) : []
   },
   set: (v) => {
     const { status: _s, ...rest } = (options.value.filter ?? {}) as Record<string, unknown>

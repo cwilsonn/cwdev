@@ -11,7 +11,9 @@
     "generate": "NUXT_SSR=false nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "typecheck": "nuxt typecheck",
+    "typecheck": "pnpm typecheck:server && pnpm typecheck:local",
+    "typecheck:server": "NUXT_PUBLIC_DATA_MODE=server nuxt prepare && vue-tsc -b --noEmit",
+    "typecheck:local": "NUXT_PUBLIC_DATA_MODE=local nuxt prepare && vue-tsc -b tsconfig.local.json --noEmit",
     "dev:server": "NUXT_PUBLIC_DATA_MODE=server nuxt dev",
     "db:generate": "NUXT_PUBLIC_DATA_MODE=server nuxt prepare && drizzle-kit generate",
     "db:migrate": "NUXT_PUBLIC_DATA_MODE=server nuxt prepare && drizzle-kit migrate"

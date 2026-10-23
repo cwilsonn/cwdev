@@ -39,6 +39,9 @@ export default defineNuxtConfig({
     : {},
   // The REST routes, seed plugin and entity handlers import the db layer, which only the server profile extends.
   ignore: dataMode === 'local' ? ['server/**'] : [],
+  // `ignore` keeps the files out of the build, but Nitro's auto-import scan still lists them in .nuxt/types/nitro-imports.d.ts,
+  // which drags the server code (and its missing layers) into the app's type check. No server code, no scan.
+  nitro: dataMode === 'local' ? { imports: false } : {},
   // Workspace packages carry their own devDependencies; make sure the app's single copy of dexie is used (the layers dedupe vue and vue-query).
   vite: { resolve: { dedupe: ['dexie'] } },
 })

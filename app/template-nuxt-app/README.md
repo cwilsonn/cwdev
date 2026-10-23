@@ -38,3 +38,7 @@ To exercise authz by hand: sign in as each account (user menu, Sign out, then pi
 Sign-in options (`runtimeConfig.public.auth` in `nuxt.config.ts`): here `requireGlobalAuth: true, signUp: true`; see the authn README for the rest.
 
 Tables: `pnpm db:generate` after changing a layer or `server/db/schema`; migrations apply at startup in development (`CW_DB_MIGRATE`).
+
+## Type check
+
+`pnpm typecheck` runs `nuxt prepare` and `vue-tsc -b` for the server profile (app, server, shared and Node-side projects; `tsconfig.json` lists them) and then for the local profile (`tsconfig.local.json`: no server project, since Nitro's code is ignored there). It exits non-zero on any error and also covers the `app/` and `server/` code of the layers it extends (`@cw/pkg-nuxt-app-ui`, db, authn, authz), which have no project of their own. It regenerates `.nuxt`, so a running dev server will refresh; expect it to settle after a few seconds.

@@ -15,10 +15,10 @@ const list = projects.getList(options.value)
 watch(options, (v) => { list.options.value = v }, { deep: true, immediate: true })
 
 // ---- filters (derived from, and written back to, the options) -------------------------------
-const statusFilter = computed<string[]>({
+const statusFilter = computed<Project['status'][]>({
   get: () => {
     const s = (options.value.filter as { status?: unknown } | undefined)?.status
-    return Array.isArray(s) ? (s as string[]) : s ? [String(s)] : []
+    return Array.isArray(s) ? (s as Project['status'][]) : s ? [String(s) as Project['status']] : []
   },
   set: (v) => setFilter({ status: v.length ? v : undefined }),
 })

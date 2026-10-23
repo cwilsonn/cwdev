@@ -12,7 +12,8 @@ watch(() => props.task?.id ?? '', () => {
   Object.assign(state, { ...rest, projectId: props.projectId })
 }, { immediate: true })
 
-const priorityItems = PRIORITIES.map(p => ({ label: PRIORITY_LABELS[p]!, value: p }))
+// `number`, not the 1|2|3|4 union of PRIORITIES: the task schema and the form state hold a plain number.
+const priorityItems: { label: string, value: number }[] = PRIORITIES.map(p => ({ label: PRIORITY_LABELS[p]!, value: p }))
 // Reka's SelectItem rejects '' as a value (it means "cleared"), so "Unassigned" needs a real sentinel.
 const NONE = '__none__'
 const assigneeItems = [{ label: 'Unassigned', value: NONE }, ...PEOPLE.map(p => ({ label: `${p.name} · ${p.team}`, value: p.name }))]

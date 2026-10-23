@@ -16,7 +16,7 @@ export const projectsApi = defineEntity({
     due: projectsTable.due, color: projectsTable.color, createdAt: projectsTable.createdAt
   },
   search: [projectsTable.name, projectsTable.owner],
-  toApi: (r: ProjectRow): Project => ({ id: r.id, name: r.name, status: r.status as Project['status'], owner: r.owner, due: r.due, color: r.color, createdAt: r.createdAt }),
+  toApi: (r: ProjectRow): Project => ({ id: r.id, name: r.name, status: r.status as Project['status'], owner: r.owner, due: r.due, color: r.color as Project['color'], createdAt: r.createdAt }),
   authorize: entityPermission('projects'),
   create: projectSchema,
   update: projectSchema.partial(),

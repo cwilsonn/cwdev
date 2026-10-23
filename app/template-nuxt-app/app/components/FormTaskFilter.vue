@@ -12,6 +12,8 @@ const where = defineModel<FilterGroup | undefined>('where')
 const props = defineProps<{ fields: FilterField[] }>()
 
 type Entry = FilterRule | FilterGroup
+// Typed so USelect infers the 'all' | 'any' union rather than string.
+const matchItems: { label: string, value: 'all' | 'any' }[] = [{ label: 'all', value: 'all' }, { label: 'any', value: 'any' }]
 const match = computed<'all' | 'any'>(() => (where.value?.OR?.length && !where.value?.AND?.length ? 'any' : 'all'))
 const entries = computed<Entry[]>(() => (match.value === 'any' ? where.value?.OR : where.value?.AND) ?? [])
 const isRule = (e: Entry): e is FilterRule => 'field' in e
@@ -48,7 +50,7 @@ const toNumber = (field: FilterField | undefined, v: string | number) => (field?
   <div class="space-y-2" data-testid="filter-builder">
     <div class="flex flex-wrap items-center gap-2 text-sm">
       <span class="text-muted">Match</span>
-      <USelect :model-value="match" :items="[{ label: 'all', value: 'all' }, { label: 'any', value: 'any' }]" size="sm" class="w-24" data-testid="match-mode" @update:model-value="(m: 'all' | 'any') => commit(entries, m)" />
+      <USelect :model-value="match" :items="matchItems" size="sm" class="w-24" data-testid="match-mode" @update:model-value="(m: 'all' | 'any') => commit(entries, m)" />
       <span class="text-muted">of these rules</span>
       <UButton label="Add rule" icon="i-lucide-plus" size="xs" color="neutral" variant="outline" data-testid="add-rule" @click="add" />
     </div>
