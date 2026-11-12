@@ -2,6 +2,7 @@
   "app/template-nuxt-app": "cw-template-nuxt-app",
   "lib/pkg-ci": "cw-ci",
   "lib/pkg-nuxt-app-ui": "cw-nuxt-app-ui",
+  "lib/pkg-nuxt-layer-admin": "cw-nuxt-layer-admin",
   "lib/pkg-nuxt-layer-authn": "cw-nuxt-layer-authn",
   "lib/pkg-nuxt-layer-authz": "cw-nuxt-layer-authz",
   "lib/pkg-nuxt-layer-db": "cw-nuxt-layer-db",
