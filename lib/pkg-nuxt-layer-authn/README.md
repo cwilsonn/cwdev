@@ -78,6 +78,15 @@ Everything the layer renders can be replaced; the layer's behaviour (session, gu
 
 Extension points the layer provides: `$authUserMenu` (a component, props `collapsed`: avatar, Profile, Sign out), which the dashboard layout of `@cw/pkg-nuxt-app-ui` renders in the sidebar footer when present, so an app that builds without this layer simply has none; and `$authLoginExtra` as above.
 
+## Managing accounts
+
+Server utils for a user-management UI (`server/utils/managedUsers.ts`; `@cw/pkg-nuxt-layer-admin` is the one this workspace ships). Only this layer touches the `user` table; other layers call these. They do not check the caller's permission (the route does) but they do enforce the account rules of `src/userRules.ts` (tested, exported as `@cw/pkg-nuxt-layer-authn/userRules`), which depend on who acts:
+
+- `listManagedUsers(queryString)`: a page on the list contract (`keyword` searches name and email; name, email, role, banned, emailVerified, createdAt filter and sort; unknown field: 400). `findManagedUser(id)`, `countUsersWithRole(name)`. A `ManagedUser` never carries a password or session.
+- `setManagedUserRole(actor, id, role, roleExists)`, `banManagedUser(actor, id, reason?)` (ends the account's sessions; better-auth refuses it a new one), `unbanManagedUser`, `deleteManagedUser` (sessions and sign-in accounts cascade), `createManagedUser(actor, { email, name?, role }, roleExists)`. `roleExists` comes from the authz layer, which owns roles.
+- Rules: granting or taking away `admin`, and acting on an admin, need the actor to be the superadmin; nobody acts on their own account through these; the last active admin cannot be demoted, banned or deleted. The last-admin check runs in a transaction that locks the admin rows first, so two admins demoting each other cannot both succeed.
+- `createAccount({ email, name?, role })` is what both `createManagedUser` and the first-admin `grantAdmin` use: the email is marked verified, the password is random and unknown, and a reset link is emailed (needs `BETTER_AUTH_URL`, else `resetLink: 'no-base-url'` and the owner uses "Forgot password").
+
 ## Invariants (carried over from the template this was extracted from)
 
 - **Password policy** follows NIST SP 800-63B for a password used on its own (this layer has no MFA): at least 15 characters, at most 128 (anything up to 64 is always accepted, nothing is truncated), **no composition rules** (no uppercase/digit/symbol requirement) and **no forced rotation**. Paste and password managers work, every password field has a show/hide toggle (`AuthPasswordInput`), and the sign-up, reset and change forms say the minimum. The rules are enforced by the server (better-auth `minPasswordLength` / `maxPasswordLength`), not only by the forms; the sign-in field accepts any length so an older password still works.

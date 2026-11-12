@@ -9,7 +9,8 @@
     "./access": "./src/access.ts",
     "./email": "./src/email.ts",
     "./nuxt.config.ts": "./nuxt.config.ts",
-    "./config": "./src/config.ts"
+    "./config": "./src/config.ts",
+    "./userRules": "./src/userRules.ts"
   },
   "files": [
     "app",
@@ -23,6 +24,10 @@
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
     "typecheck": "tsc -p tsconfig.json --noEmit && pnpm typecheck:app",
     "typecheck:app": "pnpm --dir ../../app/template-nuxt-app typecheck"
+  },
+  "dependencies": {
+    "@cw/pkg-ts-core": "workspace:*",
+    "@cw/pkg-ts-drizzle": "workspace:*"
   },
   "peerDependencies": {
     "@cw/pkg-nuxt-layer-db": "*",

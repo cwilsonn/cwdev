@@ -1,9 +1,6 @@
-import { randomBytes } from 'node:crypto'
 import { count, eq } from 'drizzle-orm'
-import { hashPassword } from 'better-auth/crypto'
 import { user } from '#cw/db-schema'
 import { decideGrant, type GrantDecision, type GrantOptions } from '../../src/bootstrap'
-import { resolveAuthConfig } from '../../src/config'
 import { SUPERADMIN_ROLE } from '../../src/roles'
 
 export interface GrantAdminResult {
@@ -24,10 +21,8 @@ export async function adminExists(): Promise<boolean> {
 /**
  * Make `email` a superadmin (see `src/bootstrap.ts` for the options). Idempotent. Emails are stored lowercase.
  *
- * A created account has a random password hashed with `hashPassword`, not `ctx.password.hash`: the breach check
- * wraps the latter and it throws outside a request. Its owner sets a password through the emailed reset link, so
- * whoever controls that mailbox, not whoever registers first, ends up with the account. The link needs
- * `BETTER_AUTH_URL`: without a base URL better-auth builds a relative, unusable one, so none is requested.
+ * A created account goes through `createAccount` (managedUsers.ts): nobody knows its password and its owner sets one
+ * through the emailed reset link, so whoever controls that mailbox, not whoever registers first, ends up with it.
  */
 export async function grantAdmin(input: { email: string, name?: string } & GrantOptions): Promise<GrantAdminResult> {
   const email = input.email.trim().toLowerCase()
@@ -39,12 +34,8 @@ export async function grantAdmin(input: { email: string, name?: string } & Grant
     return { outcome: 'promoted', email, userId: existing!.id }
   }
   if (decision === 'create') {
-    const ctx = await auth.$context
-    const created = await ctx.internalAdapter.createUser({ name: input.name?.trim() || email.split('@')[0]!, email, emailVerified: true, role: SUPERADMIN_ROLE } as never, { method: 'admin' })
-    await ctx.internalAdapter.linkAccount({ userId: created.id, providerId: 'credential', accountId: created.id, password: await hashPassword(randomBytes(32).toString('base64url')) })
-    if (!ctx.baseURL) return { outcome: 'created', email, userId: created.id, resetLink: 'no-base-url' }
-    await auth.api.requestPasswordReset({ body: { email, redirectTo: resolveAuthConfig(useRuntimeConfig().public.auth).routes.resetPassword } })
-    return { outcome: 'created', email, userId: created.id, resetLink: 'requested' }
+    const { userId, resetLink } = await createAccount({ email, name: input.name, role: SUPERADMIN_ROLE })
+    return { outcome: 'created', email, userId, resetLink }
   }
   return { outcome: decision, email, userId: existing?.id }
 }
