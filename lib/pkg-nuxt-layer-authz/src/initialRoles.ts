@@ -1,3 +1,4 @@
+import { inCatalog, type ActionCatalog } from './catalog'
 import { DEFAULT_ROLE, SUPERADMIN_ROLE, isPermission, permissionKey, type PermissionTuple } from './rbac'
 
 /**
@@ -26,8 +27,11 @@ const DESCRIPTIONS: Record<string, string> = {
   [DEFAULT_ROLE]: 'Default role of a signed-in user',
 }
 
-/** Throws a readable error for a config that is not the shape above (a typo should fail loudly at startup). */
-export function validateInitialRoles(config: unknown): InitialRolesConfig {
+/**
+ * Throws a readable error for a config that is not the shape above (a typo should fail loudly at startup), and,
+ * once a `catalog` is declared (`authz.actions`), for a permission it does not declare.
+ */
+export function validateInitialRoles(config: unknown, catalog: ActionCatalog = {}): InitialRolesConfig {
   if (config === undefined || config === null) return {}
   if (typeof config !== 'object' || Array.isArray(config)) throw new Error('authz.initialRoles must be an object of role name -> { description?, permissions? }')
   for (const [name, role] of Object.entries(config as Record<string, unknown>)) {
@@ -42,6 +46,7 @@ export function validateInitialRoles(config: unknown): InitialRolesConfig {
       // The one written form is `entity:action` (exactly one colon, no whitespace): a pair that cannot be written that way could never be granted.
       for (const action of actions) {
         if (!isPermission(permissionKey(entity, action))) throw new Error(`authz.initialRoles.${name}.permissions.${entity}: "${entity}:${action}" is not a valid permission (entity and action are non-empty, with no colon or whitespace)`)
+        if (!inCatalog(catalog, { entity, action })) throw new Error(`authz.initialRoles.${name}.permissions.${entity}: "${entity}:${action}" is not declared in authz.actions`)
       }
     }
   }

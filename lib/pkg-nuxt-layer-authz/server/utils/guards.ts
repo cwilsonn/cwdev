@@ -1,5 +1,5 @@
 import type { H3Event } from 'h3'
-import { decideAccess, effectiveRoleName, entityOperationAction, permissionKey, type EntityName, type PermissionName } from '../../src/rbac'
+import { decideAccess, effectiveRoleName, entityOperationAction, isSuperadminRole, permissionKey, type EntityName, type PermissionName } from '../../src/rbac'
 
 /**
  * The session contract between authn and authz: the authn layer sets `event.context.auth` for a signed-in
@@ -25,6 +25,16 @@ export function requireSessionUser(event: H3Event): AuthContext['user'] {
 /** Role name of the signed-in user (`DEFAULT_ROLE` when none is assigned), or a 401. */
 export function requireRoleName(event: H3Event): string {
   return effectiveRoleName(requireSessionUser(event).role)
+}
+
+/**
+ * Require the superadmin: 401 when nobody is signed in, 403 for anyone else. For what no permission may grant,
+ * because granting it would let a role escalate itself: editing roles, granting or revoking `admin`.
+ */
+export function requireSuperadmin(event: H3Event): AuthContext['user'] {
+  const user = requireSessionUser(event)
+  if (!isSuperadminRole(effectiveRoleName(user.role))) throw createError({ statusCode: 403, statusMessage: 'Forbidden: only an admin may do this' })
+  return user
 }
 
 /**

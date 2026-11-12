@@ -1,4 +1,5 @@
 import { permission, role } from '#cw/db-schema'
+import type { ActionCatalog } from '../../src/catalog'
 import { planInitialRoles, validateInitialRoles, type InitialRole } from '../../src/initialRoles'
 
 const state: { ready: Promise<void> } = { ready: Promise.resolve() }
@@ -12,8 +13,8 @@ export const rolesReady = () => state.ready
  * role deleted in the database stays deleted. A config of the wrong shape throws here, at startup. A database error
  * is logged and does not stop the server (requests would otherwise hang).
  */
-export function seedInitialRoles(rawConfig: unknown) {
-  const roles = planInitialRoles(validateInitialRoles(rawConfig))
+export function seedInitialRoles(rawConfig: unknown, catalog: ActionCatalog = {}) {
+  const roles = planInitialRoles(validateInitialRoles(rawConfig, catalog))
   state.ready = dbReady.then(() => seed(roles)).catch((error) => {
     console.error('[authz] could not seed the initial roles; run `pnpm db:generate` if the tables are new', error)
   })
