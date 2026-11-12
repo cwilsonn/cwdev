@@ -1,11 +1,14 @@
+import { actionsConfig } from './shared/permissions'
+
 // Profile: where data lives. 'local' (default) = browser database, no server, no auth. 'server' arrives with the server profile.
 const dataMode = process.env.NUXT_PUBLIC_DATA_MODE ?? 'local'
 
 export default defineNuxtConfig({
   extends: [
     '@cw/pkg-nuxt-app-ui',
-    // The server profile adds the database layer, authentication and authorization (and storage, as it arrives).
-    ...(dataMode === 'server' ? ['@cw/pkg-nuxt-layer-db', '@cw/pkg-nuxt-layer-authn', '@cw/pkg-nuxt-layer-authz'] : [])
+    // The server profile adds the database layer, authentication, authorization and the admin pages for both (and
+    // storage, as it arrives).
+    ...(dataMode === 'server' ? ['@cw/pkg-nuxt-layer-db', '@cw/pkg-nuxt-layer-authn', '@cw/pkg-nuxt-layer-authz', '@cw/pkg-nuxt-layer-admin'] : [])
   ],
   // The same code runs as SSR (default) or SPA: NUXT_SSR=false.
   ssr: process.env.NUXT_SSR !== 'false',
@@ -26,6 +29,8 @@ export default defineNuxtConfig({
     // superadmin and always exists. Entities and actions are what the entity routes and page meta check.
     ...(dataMode === 'server' && {
       authz: {
+        // Custom actions per entity (shared/permissions.ts): what the role editor offers and the roles API accepts.
+        actions: actionsConfig,
         initialRoles: {
           user: { description: 'Reads and edits the demo domains', permissions: { projects: ['view', 'create', 'edit'], tasks: ['view', 'create', 'edit'] } },
           viewer: { description: 'Reads the demo domains', permissions: { projects: ['view'], tasks: ['view'] } },

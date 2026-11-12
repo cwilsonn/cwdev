@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@cw/pkg-nuxt-app-ui": "workspace:*",
+    "@cw/pkg-nuxt-layer-admin": "workspace:*",
     "@cw/pkg-nuxt-layer-authn": "workspace:*",
     "@cw/pkg-nuxt-layer-authz": "workspace:*",
     "@cw/pkg-nuxt-layer-db": "workspace:*",
