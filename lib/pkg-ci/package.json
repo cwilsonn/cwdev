@@ -1,14 +1,30 @@
 {
   "name": "@cw/ci",
   "version": "0.0.0",
-  "description": "Shared checks for the @cw repos: the commit-message gate, git hooks (commit-msg, pre-commit, pre-push) and reusable GitHub workflows",
+  "description": "Shared checks for the @cw repos: the commit-message gate, git hooks (commit-msg, pre-commit, pre-push), reusable GitHub workflows, and the a11y (axe) and Lighthouse CI presets for generated sites",
   "type": "module",
   "bin": {
     "cw-ci": "./bin/cw-ci.mjs"
   },
+  "exports": {
+    "./a11y": {
+      "types": "./types/a11y.d.ts",
+      "default": "./src/a11y.mjs"
+    },
+    "./lighthouse": {
+      "types": "./types/lighthouse.d.ts",
+      "default": "./src/lighthouse.mjs"
+    },
+    "./static-server": {
+      "types": "./types/static-server.d.ts",
+      "default": "./src/static-server.mjs"
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "bin",
     "src",
+    "types",
     "hooks",
     "templates",
     "README.md"

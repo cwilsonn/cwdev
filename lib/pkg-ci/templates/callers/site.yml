@@ -1,0 +1,18 @@
+# Copy to .github/workflows/site.yml in a repo that generates a static site; replace OWNER. Needs, in the repo:
+#   - test/a11y/playwright.config.ts + pages.spec.ts on @cw/ci/a11y (see templates/a11y/) and a `test:a11y:run` script
+#   - lighthouserc.cjs on @cw/ci/lighthouse and an `lhci` script (`lhci autorun`)
+# Pin the reusable workflow to a tag or SHA once cw-ci has releases. A public caller can only use it while cw-ci is
+# public too.
+name: Site
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    uses: OWNER/cw-ci/.github/workflows/site.yml@main
