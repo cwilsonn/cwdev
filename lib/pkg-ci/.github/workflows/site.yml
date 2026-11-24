@@ -71,5 +71,7 @@ jobs:
         with:
           name: site-reports
           path: ${{ inputs.reports }}
-          if-no-files-found: ignore
+          # Both report dirs are hidden (.lighthouseci, node_modules/.cache), which upload-artifact skips by default.
+          include-hidden-files: true
+          if-no-files-found: warn
           retention-days: 14
