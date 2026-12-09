@@ -1,6 +1,6 @@
 /**
  * Demo accounts, one per role, so the access rules can be tried by hand. They are created by the dev/demo
- * seed (`server/utils/seedAccess.ts`) and offered on the sign-in page (`DemoAccounts.vue`), both only when
+ * seed (`server/utils/seedDemoAccounts.ts`) and offered on the sign-in page (`DemoAccounts.vue`), both only when
  * `runtimeConfig.public.demo` is on (the default outside production). Never put real credentials here.
  */
 export const DEMO_PASSWORD = 'demo-only-passphrase-for-local-use'
