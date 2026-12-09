@@ -7,7 +7,7 @@ const props = withDefaults(defineProps<{ columns: TableColumn<any>[], rows?: num
 const USkeleton = resolveComponent('USkeleton')
 const placeholderRows = computed(() => Array.from({ length: props.rows }, (_, i) => ({ _index: i })))
 const skeletonColumns = computed<TableColumn<any>[]>(() =>
-  props.columns.map(col => ({ ...col, cell: () => h(USkeleton, { class: 'h-6 w-full' }) })),
+  hydrationSafeColumns(props.columns).map(col => ({ ...col, cell: () => h(USkeleton, { class: 'h-6 w-full' }) })),
 )
 </script>
 

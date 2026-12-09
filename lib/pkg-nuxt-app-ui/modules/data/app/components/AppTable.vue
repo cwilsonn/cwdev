@@ -160,6 +160,8 @@ const tableBind = computed(() => {
   }
 })
 
+// Every header and cell goes through FlexRender; see hydrationSafeColumns for why empty strings must not.
+const safeColumns = computed(() => hydrationSafeColumns(props.columns))
 const forwardedSlots = computed(() => Object.keys(slots).filter(n => n !== 'toolbar' && n !== 'expanded' && n !== 'empty'))
 const showSkeleton = computed(() => props.loading && !props.data.length)
 </script>
@@ -189,7 +191,7 @@ const showSkeleton = computed(() => props.loading && !props.data.length)
         v-model:expanded="expanded"
         v-model:row-selection="selected"
         :data="data"
-        :columns="columns"
+        :columns="safeColumns"
         :loading="loading"
         v-bind="{ ...$attrs, ...tableBind }"
       >

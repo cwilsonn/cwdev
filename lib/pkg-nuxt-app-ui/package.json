@@ -5,6 +5,7 @@
   "type": "module",
   "main": "./nuxt.config.ts",
   "scripts": {
+    "test": "node --import tsx --test \"tests/**/*.test.ts\"",
     "typecheck": "pnpm --dir ../../app/template-nuxt-app typecheck"
   },
   "files": [
@@ -25,9 +26,11 @@
     "@iconify-json/lucide": "^1.2.102",
     "@nuxt/ui": "catalog:nuxt",
     "@tanstack/vue-query": "catalog:vue",
+    "@types/node": "catalog:tooling",
     "@vueuse/core": "catalog:nuxt",
     "nuxt": "catalog:nuxt",
     "tailwindcss": "catalog:nuxt",
+    "tsx": "catalog:tooling",
     "typescript": "catalog:tooling",
     "vue-tsc": "catalog:tooling"
   }
