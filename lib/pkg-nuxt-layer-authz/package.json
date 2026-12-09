@@ -32,7 +32,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.catalog.json --noEmit && tsc -p tsconfig.open.json --noEmit"
   },
   "peerDependencies": {
-    "@cwdev/pkg-nuxt-layer-db": "*",
+    "@cwdev/pkg-nuxt-layer-db": ">=0.1.0 <1",
     "drizzle-orm": ">=0.44.0 <1",
     "nuxt": ">=4.4.0 <5"
   },
