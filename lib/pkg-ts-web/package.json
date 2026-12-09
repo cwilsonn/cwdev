@@ -1,0 +1,37 @@
+{
+  "name": "@cw/pkg-ts-web",
+  "version": "0.0.0",
+  "description": "Vue-aware web TypeScript: HTTP client + REST service, API plugin, entity contract and vue-query composables",
+  "type": "module",
+  "sideEffects": false,
+  "engines": { "node": ">=24" },
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./http": { "types": "./dist/http/index.d.ts", "default": "./dist/http/index.js" },
+    "./query": { "types": "./dist/query/index.d.ts", "default": "./dist/query/index.js" }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "@cw/pkg-ts-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "@tanstack/vue-query": ">=5.80.0 <6",
+    "vue": ">=3.4.0"
+  },
+  "devDependencies": {
+    "@tanstack/vue-query": "catalog:vue",
+    "@types/node": "catalog:tooling",
+    "happy-dom": "catalog:testing",
+    "typescript": "catalog:tooling",
+    "vitest": "catalog:testing",
+    "vue": "catalog:vue"
+  }
+}
