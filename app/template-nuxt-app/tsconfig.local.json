@@ -1,0 +1,9 @@
+{
+  // The local profile has no server (Nitro's code is ignored), so its server project is not checked.
+  "files": [],
+  "references": [
+    { "path": "./.nuxt/tsconfig.app.json" },
+    { "path": "./.nuxt/tsconfig.shared.json" },
+    { "path": "./.nuxt/tsconfig.node.json" }
+  ]
+}

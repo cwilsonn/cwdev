@@ -1,0 +1,11 @@
+{
+  // Nuxt 4 splits typechecking into per-environment projects (generated into .nuxt by `nuxt prepare`); this file
+  // only lists them, so `nuxt typecheck` (vue-tsc -b) checks the app, the server, shared code and Node-side config.
+  "files": [],
+  "references": [
+    { "path": "./.nuxt/tsconfig.app.json" },
+    { "path": "./.nuxt/tsconfig.server.json" },
+    { "path": "./.nuxt/tsconfig.shared.json" },
+    { "path": "./.nuxt/tsconfig.node.json" }
+  ]
+}
