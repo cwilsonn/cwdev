@@ -170,6 +170,9 @@ importers:
       '@tanstack/vue-query':
         specifier: catalog:vue
         version: 5.104.1(vue@3.5.43(typescript@5.9.3))
+      '@types/node':
+        specifier: catalog:tooling
+        version: 24.19.2
       '@vueuse/core':
         specifier: catalog:nuxt
         version: 15.0.0(vue@3.5.43(typescript@5.9.3))
@@ -179,6 +182,9 @@ importers:
       tailwindcss:
         specifier: catalog:nuxt
         version: 4.3.3
+      tsx:
+        specifier: catalog:tooling
+        version: 4.23.15
       typescript:
         specifier: catalog:tooling
         version: 5.9.3
