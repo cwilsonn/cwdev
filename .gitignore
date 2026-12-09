@@ -1,9 +1,7 @@
-# Child repos are independent git repos; this repo does not track them.
 # Do NOT write `/app/` or `/lib/` here: pnpm pack applies this file relative to each package, so
 # `/app/` strips every Nuxt layer's own `app/` directory from its tarball (verified, spike S1).
-# List children by name instead (add a line per new app).
-/app/template-nuxt-app/
-/lib/pkg-*/
+# Each package ignores its own build output in its own .gitignore.
+# pkg-vue-ui is a separate, empty repo, out of scope for now.
 /pkg-vue-ui/
 node_modules/
 .DS_Store
