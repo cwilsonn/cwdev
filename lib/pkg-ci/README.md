@@ -12,7 +12,7 @@ node lib/pkg-ci/bin/cw-ci.mjs check-commits --message "feat: x" # one title
 
 ## Hooks (local, installed once)
 ```sh
-pnpm hooks:install      # at the monorepo root: sets core.hooksPath (a repo that still has nested git repos gets them too)
+pnpm hooks:install      # at the monorepo root: sets core.hooksPath
 pnpm hooks:status       # where it is set
 ```
 It is a per-repo git setting (`.git/config`, never committed), pointing at `hooks/`; nothing is installed into the repos and there is no `prepare` script. `CW_CI_SKIP=1 git commit …` (or `--no-verify`) skips a hook once; CI checks the same things.

@@ -64,7 +64,7 @@ jobs:
 
       # The TS libs export their built dist/ (types included), which a fresh clone does not have.
       - name: Build the TS libs
-        run: pnpm -r --filter "./lib/pkg-ts-*" run build
+        run: pnpm build:libs
 
       - name: Typecheck
         run: pnpm -r ${{ steps.scope.outputs.filter }} run --if-present typecheck
