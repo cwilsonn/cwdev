@@ -52,7 +52,7 @@ Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (`_co
 
 ## modules/dialogs
 
-- `AppDialogConfirm` (`v-model:open`, `title`, `message`, `confirmLabel`, `cancelLabel`, `confirmColor`, `loading`, `@confirm`, `@cancel`, default slot for a body). Set **`expected`** (and `noun`) and it becomes a type-to-confirm: the confirm button stays disabled until the user types that exact text, the default title is `Delete <noun> “<expected>”?` and the default label `Delete`. Mounted once per page when it carries state.
+- `AppDialogConfirm` (`v-model:open`, `title`, `message`, `confirmLabel`, `cancelLabel`, `confirmColor`, `loading`, `@confirm`, `@cancel`, default slot for a body; title and message are the dialog's accessible name and description). Set **`expected`** (and `noun`) and it becomes a type-to-confirm: the confirm button stays disabled until the user types that exact text, the default title is `Delete <noun> “<expected>”?` and the default label `Delete`. Mounted once per page when it carries state.
 - `useConfirm()`: promise-style over the same component (Nuxt UI `useOverlay`, needs `<UApp>`), resolving `true` only on confirm: `if (await confirm({ title: 'Discard changes?' })) ...`, `await confirm({ expected: name, noun: 'project', description: 'Its tasks are deleted too.' })`. Options: `title`, `description`, `confirmLabel`, `cancelLabel`, `color`, `expected`, `noun`.
 
 ## modules/split

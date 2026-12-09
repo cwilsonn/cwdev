@@ -9,3 +9,4 @@ What adopting the package in mdpm needed:
 - `useCommandPalette()` gives `open`, `searchTerm` and `loading`, and `register()` takes `{ loading }`, so a source can load lazily and search on the server. The placeholder moves from an `AppCommandPalette` prop to `app.config` `commandPalette.placeholder`, and the `searchTerm` model is replaced by the composable's (breaking for anyone who rendered the palette themselves).
 - `brand.ui` classes per part (`root`, `icon`, `name`).
 - `error.vue` sets the page title.
+- `AppDialogConfirm` passes its heading and message as the modal's title and description, so the dialog has an accessible name (a `#header` slot left it empty).
