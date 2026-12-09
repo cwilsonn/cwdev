@@ -1,6 +1,6 @@
 {
   "name": "@cwdev/pkg-nuxt-layer-admin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Nuxt layer: the admin UI for accounts and roles (users list, role changes, ban, create, delete; role and permission editor) on top of the authn and authz layers",
   "license": "MIT",
   "repository": {
@@ -29,9 +29,9 @@
     "@cwdev/pkg-ts-core": "workspace:*"
   },
   "peerDependencies": {
-    "@cwdev/pkg-nuxt-app-ui": ">=0.1.0 <1",
-    "@cwdev/pkg-nuxt-layer-authn": ">=0.1.0 <1",
-    "@cwdev/pkg-nuxt-layer-authz": ">=0.1.0 <1",
+    "@cwdev/pkg-nuxt-app-ui": ">=0.2.0 <1.0.0-0",
+    "@cwdev/pkg-nuxt-layer-authn": ">=0.1.1 <1.0.0-0",
+    "@cwdev/pkg-nuxt-layer-authz": ">=0.1.1 <1.0.0-0",
     "@nuxt/ui": ">=4.6.0 <5",
     "nuxt": ">=4.4.0 <5",
     "zod": ">=4 <5"

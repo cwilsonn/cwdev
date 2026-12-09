@@ -1,6 +1,6 @@
 {
   "name": "@cwdev/pkg-nuxt-layer-authz",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Nuxt layer: RBAC (roles and entity:action permissions), server guards, and the $permissions check the UI consumes",
   "license": "MIT",
   "repository": {
