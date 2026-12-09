@@ -1,4 +1,4 @@
-# @cw/pkg-standards
+# @cwdev/pkg-standards
 
 The conventions of the `@cw` workspace as files an AI assistant (and a person) can load, plus a small checker for the mechanical ones.
 
@@ -11,7 +11,7 @@ The conventions of the `@cw` workspace as files an AI assistant (and a person) c
 **In another project** (unverified; not yet tried from outside the workspace): add the package (`link:` to this repo, or the registry once there is one) and import it from the project's `CLAUDE.md`:
 
 ```md
-@node_modules/@cw/pkg-standards/CLAUDE.md
+@node_modules/@cwdev/pkg-standards/CLAUDE.md
 ```
 
 Run the checker from the project root: `pnpm exec cw-standards-check .` or add `"check:standards": "cw-standards-check app server"` to `package.json`.

@@ -1,4 +1,4 @@
-import { listOptionsToQuery, type ListOptions, type ListResponse, withListDefaults } from '@cw/pkg-ts-core'
+import { listOptionsToQuery, type ListOptions, type ListResponse, withListDefaults } from '@cwdev/pkg-ts-core'
 import type { MaybeRefOrGetter } from 'vue'
 import { isHttpError, type IRestApiService } from '../http/index.ts'
 import { resolvePath } from '../vue.ts'
@@ -15,7 +15,7 @@ export class EntityNotFoundError extends Error {
  * Where an entity lives. Pages and composables only see this interface, so the same screens run
  * against a REST API (`createHttpEntityClient`), a browser database (Dexie adapter in
  * pkg-nuxt-layer-local), or a test double. Semantics of `list` are those of
- * `applyListOptions` in @cw/pkg-ts-core.
+ * `applyListOptions` in @cwdev/pkg-ts-core.
  */
 export interface EntityClient<
   T extends { id: string },

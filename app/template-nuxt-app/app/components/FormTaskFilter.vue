@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { FilterGroup, FilterRule } from '@cw/pkg-ts-core'
-import { normalizeOperator } from '@cw/pkg-ts-core'
+import type { FilterGroup, FilterRule } from '@cwdev/pkg-ts-core'
+import { normalizeOperator } from '@cwdev/pkg-ts-core'
 import { OPERATORS, describeRule, type FilterField } from '~/utils/filterFields'
 
 /**

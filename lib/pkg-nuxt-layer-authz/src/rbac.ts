@@ -27,7 +27,7 @@ export type Action = (typeof ACTIONS)[number]
  *
  *   // shared/permissions.ts
  *   export const customActions = { projects: ['archive', 'export'], tasks: ['link', 'unlink'] } as const
- *   declare module '@cw/pkg-nuxt-layer-authz/rbac' {
+ *   declare module '@cwdev/pkg-nuxt-layer-authz/rbac' {
  *     interface PermissionCatalog extends CustomActionsOf<typeof customActions> {}
  *   }
  *

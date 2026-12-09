@@ -1,7 +1,7 @@
-# @cw/pkg-ts-web
+# @cwdev/pkg-ts-web
 
 Vue-aware web TypeScript, no Nuxt dependency (a Nuxt layer only wraps `createApi` in a plugin).
-Peers: `vue`, `@tanstack/vue-query` v5. Depends on `@cw/pkg-ts-core` for the list contract and wire format.
+Peers: `vue`, `@tanstack/vue-query` v5. Depends on `@cwdev/pkg-ts-core` for the list contract and wire format.
 
 - `http`: `IHttpClient` / `IRestApiService` / `RestApiService` (shapes carried over from echosys), `FetchHttpClient` (native fetch: base URL, default headers, bearer token provider, API-version header, JSON/FormData bodies, `HttpError` with the parsed body, `onResponseError` hook, network failures as status 0, aborts untouched).
 - `createApi(service)` / `useApi()`: Vue plugin + injection of the REST service.
@@ -26,5 +26,5 @@ Origin: echosys `ts-web/http` and `vue-ui/http` (`useListQuery`, `useRestResourc
 ```sh
 pnpm test        # vitest + happy-dom (vue-query treats a window-less env as SSR and never fetches)
 pnpm typecheck
-pnpm build       # tsc -> dist; `pnpm dev` watches. Needs @cw/pkg-ts-core built.
+pnpm build       # tsc -> dist; `pnpm dev` watches. Needs @cwdev/pkg-ts-core built.
 ```

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { z } from 'zod'
-import { SUPERADMIN_ROLE } from '@cw/pkg-nuxt-layer-authz/rbac'
+import { SUPERADMIN_ROLE } from '@cwdev/pkg-nuxt-layer-authz/rbac'
 import type { ManagedUser } from '../../shared/types/admin'
 
 /**

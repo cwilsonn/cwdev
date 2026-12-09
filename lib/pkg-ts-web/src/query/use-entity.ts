@@ -2,7 +2,7 @@ import {
   keepPreviousData, useMutation, useQuery, useQueryClient,
   type UseMutationReturnType, type UseQueryOptions, type UseQueryReturnType,
 } from '@tanstack/vue-query'
-import { MAX_PER_PAGE, type ListFilter, type ListOptions, type ListResponse } from '@cw/pkg-ts-core'
+import { MAX_PER_PAGE, type ListFilter, type ListOptions, type ListResponse } from '@cwdev/pkg-ts-core'
 import { computed, onServerPrefetch, ref, toValue, type ComputedRef, type MaybeRefOrGetter, type Ref } from 'vue'
 import type { EntityClient } from './entity.ts'
 

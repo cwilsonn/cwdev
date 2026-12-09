@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
-import { normalizeOperator, type FilterGroup, type FilterRule } from '@cw/pkg-ts-core'
+import { normalizeOperator, type FilterGroup, type FilterRule } from '@cwdev/pkg-ts-core'
 import { PEOPLE, PRIORITIES, PRIORITY_LABELS, TASK_STATUSES, type Task } from '#shared/types/domain'
 import type { FilterField } from '~/utils/filterFields'
 

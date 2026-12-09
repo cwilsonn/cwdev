@@ -1,7 +1,7 @@
-import type { CatalogEntity } from '@cw/pkg-nuxt-layer-authz/catalog'
-import type { RoleWithPermissions } from '@cw/pkg-nuxt-layer-authz/rbac'
+import type { CatalogEntity } from '@cwdev/pkg-nuxt-layer-authz/catalog'
+import type { RoleWithPermissions } from '@cwdev/pkg-nuxt-layer-authz/rbac'
 
-export type { ManagedUser } from '@cw/pkg-nuxt-layer-authn/userRules'
+export type { ManagedUser } from '@cwdev/pkg-nuxt-layer-authn/userRules'
 
 /** A role as the admin pages show it: its permissions and how many accounts hold it. */
 export interface AdminRole extends RoleWithPermissions {

@@ -8,7 +8,7 @@ Names say what a thing is and what it is for. Prefer a longer name that communic
 - Sub-layers of a package live in `modules/<name>/` and are named for the concern (`data`, `dialogs`, `split`); `_core` is the foundation module (see `architecture.md`, Modules).
 
 ## Vue components
-The file name is the component name, PascalCase, one component per file. Library components (in `@cw/pkg-nuxt-app-ui`) carry the `App` prefix; an app's own components do not.
+The file name is the component name, PascalCase, one component per file. Library components (in `@cwdev/pkg-nuxt-app-ui`) carry the `App` prefix; an app's own components do not.
 
 **Name = [App] Kind Subject [Variant]**: what it *is* first, then what it is about, then how it differs.
 

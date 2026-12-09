@@ -1,5 +1,5 @@
-import { applyListOptions, type ListOptions, type ListResponse } from '@cw/pkg-ts-core'
-import { EntityNotFoundError, type EntityClient } from '@cw/pkg-ts-web'
+import { applyListOptions, type ListOptions, type ListResponse } from '@cwdev/pkg-ts-core'
+import { EntityNotFoundError, type EntityClient } from '@cwdev/pkg-ts-web'
 import type { Table } from 'dexie'
 import { toRaw } from 'vue'
 

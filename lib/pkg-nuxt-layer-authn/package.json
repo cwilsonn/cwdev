@@ -1,5 +1,5 @@
 {
-  "name": "@cw/pkg-nuxt-layer-authn",
+  "name": "@cwdev/pkg-nuxt-layer-authn",
   "version": "0.0.0",
   "description": "Nuxt layer: authentication (better-auth sessions, sign-in/up and password-reset pages, email provider selection) that fills the session contract authz reads",
   "type": "module",
@@ -26,11 +26,11 @@
     "typecheck:app": "pnpm --dir ../../app/template-nuxt-app typecheck"
   },
   "dependencies": {
-    "@cw/pkg-ts-core": "workspace:*",
-    "@cw/pkg-ts-drizzle": "workspace:*"
+    "@cwdev/pkg-ts-core": "workspace:*",
+    "@cwdev/pkg-ts-drizzle": "workspace:*"
   },
   "peerDependencies": {
-    "@cw/pkg-nuxt-layer-db": "*",
+    "@cwdev/pkg-nuxt-layer-db": "*",
     "@nuxt/kit": ">=4.4.0 <5",
     "@nuxt/ui": ">=4.6.0 <5",
     "better-auth": ">=1.6.0 <2",
@@ -49,8 +49,8 @@
     }
   },
   "devDependencies": {
-    "@cw/pkg-nuxt-layer-authz": "workspace:*",
-    "@cw/pkg-nuxt-layer-db": "workspace:*",
+    "@cwdev/pkg-nuxt-layer-authz": "workspace:*",
+    "@cwdev/pkg-nuxt-layer-db": "workspace:*",
     "@nuxt/kit": "catalog:nuxt",
     "@nuxt/ui": "catalog:nuxt",
     "@types/node": "catalog:tooling",

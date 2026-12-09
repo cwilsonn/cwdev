@@ -34,7 +34,7 @@ const tabs = [
       <p id="mode" class="text-sm text-muted">rendered on: {{ renderedOn }}</p>
       <AppSection title="Dashboard overview">
         <p class="text-sm text-muted">
-          Sidebar, command palette (⌘K), colour toggle and page chrome come from @cw/pkg-nuxt-app-ui. Page content is composed from AppPageContent, AppSection and AppPropertyList: one border, no radius.
+          Sidebar, command palette (⌘K), colour toggle and page chrome come from @cwdev/pkg-nuxt-app-ui. Page content is composed from AppPageContent, AppSection and AppPropertyList: one border, no radius.
         </p>
         <UButton class="mt-3" label="Primary colour check" />
       </AppSection>

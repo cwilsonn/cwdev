@@ -1,5 +1,5 @@
 import type { Ref } from 'vue'
-import { listOptionsToQuery, type ListOptions, type ListResponse } from '@cw/pkg-ts-core'
+import { listOptionsToQuery, type ListOptions, type ListResponse } from '@cwdev/pkg-ts-core'
 import type { ManagedUser } from '../../shared/types/admin'
 
 /**

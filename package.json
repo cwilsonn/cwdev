@@ -1,5 +1,5 @@
 {
-  "name": "@cw/workspace",
+  "name": "@cwdev/workspace",
   "private": true,
   "type": "module",
   "description": "Authoring workspace root for the @cw packages (not published)",

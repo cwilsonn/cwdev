@@ -3,7 +3,7 @@
 Authoring workspace for the `@cw/*` packages and the template app. Not published.
 
 ```
-app/template-nuxt-app/   repo cw-template-nuxt-app   (@cw/template-nuxt-app, orchestrates the packages)
+app/template-nuxt-app/   repo cw-template-nuxt-app   (@cwdev/template-nuxt-app, orchestrates the packages)
 lib/pkg-*/               one repo per package: cw-pkg-ts-core, cw-pkg-nuxt-app-ui, ...
 pkg-vue-ui/              custom (non-@nuxt/ui) Vue UI; outside the workspace for now
 pnpm-workspace.yaml      packages globs + named catalogs (nuxt, data, tooling, testing)

@@ -1,6 +1,6 @@
-# @cw/pkg-ts-drizzle
+# @cwdev/pkg-ts-drizzle
 
-`ListOptions` and the shared filter tree (`FilterNode` from `@cw/pkg-ts-core`) compiled to Drizzle SQL for Postgres. Framework-free; peer `drizzle-orm`.
+`ListOptions` and the shared filter tree (`FilterNode` from `@cwdev/pkg-ts-core`) compiled to Drizzle SQL for Postgres. Framework-free; peer `drizzle-orm`.
 
 ```ts
 const fields: FieldMap = {

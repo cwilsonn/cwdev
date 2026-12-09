@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useQueryClient } from '@tanstack/vue-query'
-import { requestPersistentStorage } from '@cw/pkg-ts-local'
+import { requestPersistentStorage } from '@cwdev/pkg-ts-local'
 
 definePageMeta({ title: 'Settings', icon: 'i-lucide-settings' })
 

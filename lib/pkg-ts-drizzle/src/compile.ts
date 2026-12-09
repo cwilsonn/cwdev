@@ -5,7 +5,7 @@ import {
 import {
   type FilterNode, type FilterOperator, type FilterScalar, type FilterValue,
   FilterError, pageOffset, toFilterNode, withListDefaults, type ListOptions,
-} from '@cw/pkg-ts-core'
+} from '@cwdev/pkg-ts-core'
 
 /**
  * How a filter/sort path (`status`, `assignee.team`) maps to SQL. A bare column is the common case.

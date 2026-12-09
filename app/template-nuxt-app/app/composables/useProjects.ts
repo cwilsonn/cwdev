@@ -1,4 +1,4 @@
-import { useEntity } from '@cw/pkg-ts-web'
+import { useEntity } from '@cwdev/pkg-ts-web'
 import type { Project } from '#shared/types/domain'
 
 /** The adapter-agnostic projects API every page uses (local or server, see plugins/10.entities.ts). */

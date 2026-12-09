@@ -1,6 +1,6 @@
 import { and, count, type SQL } from 'drizzle-orm'
 import type { PgDatabase, PgTable } from 'drizzle-orm/pg-core'
-import type { ListOptions, ListResponse } from '@cw/pkg-ts-core'
+import type { ListOptions, ListResponse } from '@cwdev/pkg-ts-core'
 import { listQuery, type ListQueryConfig } from './compile.ts'
 
 /**

@@ -1,5 +1,5 @@
-import { applyListOptions } from '@cw/pkg-ts-core'
-import { EntityNotFoundError } from '@cw/pkg-ts-web'
+import { applyListOptions } from '@cwdev/pkg-ts-core'
+import { EntityNotFoundError } from '@cwdev/pkg-ts-web'
 import { describe, expect, it } from 'vitest'
 import { reactive } from 'vue'
 import { createDexieEntityClient } from '../src/index.ts'

@@ -1,4 +1,4 @@
-import { listOptionsFromQuery, listOptionsToQuery, type ListOptions, type ListQueryParseOptions } from '@cw/pkg-ts-core'
+import { listOptionsFromQuery, listOptionsToQuery, type ListOptions, type ListQueryParseOptions } from '@cwdev/pkg-ts-core'
 
 /**
  * `ListOptions` kept in the URL query string with the shared wire format, so a filtered, sorted, paged

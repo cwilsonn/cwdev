@@ -1,8 +1,8 @@
 import { and, eq, type AnyColumn, type SQL } from 'drizzle-orm'
 import type { PgTable } from 'drizzle-orm/pg-core'
 import type { H3Event } from 'h3'
-import { FilterError, listOptionsFromQuery, type ListResponse } from '@cw/pkg-ts-core'
-import { listRows, queryCoercer, type FieldMap } from '@cw/pkg-ts-drizzle'
+import { FilterError, listOptionsFromQuery, type ListResponse } from '@cwdev/pkg-ts-core'
+import { listRows, queryCoercer, type FieldMap } from '@cwdev/pkg-ts-drizzle'
 
 /** Anything with zod's `safeParse` (zod 3/4); valibot users can wrap theirs. */
 export interface Parser<T> {

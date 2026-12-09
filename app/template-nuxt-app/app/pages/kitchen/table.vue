@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { applyListOptions, type ListOptions } from '@cw/pkg-ts-core'
+import { applyListOptions, type ListOptions } from '@cwdev/pkg-ts-core'
 import type { TableColumn } from '@nuxt/ui'
 
 definePageMeta({ title: 'Table', icon: 'i-lucide-table' })

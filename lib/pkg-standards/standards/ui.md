@@ -8,7 +8,7 @@ The look is flat: **one 1px `border-default`, no radius, no shadow** on every co
 - Page actions are data: an `actions` array of `AppAction` (`label`, `icon`, `to`/`onSelect`, `exposed`, `permission`). `exposed` actions are buttons (first solid primary), the rest sit in a dropdown. Never hand-roll button rows; override `#actions` only to add next to `AppActions`.
 
 ## Listings (the default for any tabular list)
-Follow the recipe in `@cw/pkg-nuxt-app-ui` README ("The default listing page"); `/tasks` is the reference.
+Follow the recipe in `@cwdev/pkg-nuxt-app-ui` README ("The default listing page"); `/tasks` is the reference.
 - `AppTable` in list mode (`v-model:list-options`, `:total`, `row-id`, `searchable`); list state lives in the URL.
 - **A row click, Enter or Space opens the record in the detail pane** (`AppPageBase` `#detail`, state in `useDetailSelection`, `?<param>=<id>`). The open row is highlighted. No separate Edit row action: the click already edits.
 - Remaining row actions are an `AppActions` cell (`compact`): Open (full page), Delete. A real link in the name cell lets the record open in a new tab.

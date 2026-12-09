@@ -1,4 +1,4 @@
-import type { EntityClient } from '@cw/pkg-ts-web'
+import type { EntityClient } from '@cwdev/pkg-ts-web'
 import type { Project, ProjectInput, Task, TaskInput } from '#shared/types/domain'
 
 export interface AppEntities {
@@ -17,7 +17,7 @@ declare module '#app' {
 /**
  * Where the data lives, decided once, by config (`runtimeConfig.public.dataMode`):
  *   local  Dexie/IndexedDB in the browser (default; no server, no auth)
- *   server HTTP API (@cw/pkg-ts-web) served by the db layer's REST routes
+ *   server HTTP API (@cwdev/pkg-ts-web) served by the db layer's REST routes
  * Pages only ever call useProjects()/useTasks(); they do not know which one they got.
  */
 export default defineNuxtPlugin({
@@ -33,7 +33,7 @@ export default defineNuxtPlugin({
         return { provide: { entities: { projects: unavailable, tasks: unavailable } as unknown as AppEntities, resetDemoData: async () => {} } }
       }
       const { default: Dexie } = await import('dexie')
-      const { createDexieEntityClient, syncQueriesWithTable, requestPersistentStorage } = await import('@cw/pkg-ts-local')
+      const { createDexieEntityClient, syncQueriesWithTable, requestPersistentStorage } = await import('@cwdev/pkg-ts-local')
       type Db = InstanceType<typeof Dexie> & { projects: import('dexie').Table<Project, string>, tasks: import('dexie').Table<Task, string> }
 
       const db = new Dexie('cw-template-demo') as Db
@@ -63,7 +63,7 @@ export default defineNuxtPlugin({
     }
 
     // server: the same pages talk to the REST routes of the db layer.
-    const { createApi, createHttpEntityClient, FetchHttpClient, RestApiService } = await import('@cw/pkg-ts-web')
+    const { createApi, createHttpEntityClient, FetchHttpClient, RestApiService } = await import('@cwdev/pkg-ts-web')
     // During SSR a relative URL has nowhere to go: call the route in-process (also forwards the request's cookies).
     const event = import.meta.server ? useRequestEvent() : undefined
     const client = new FetchHttpClient({

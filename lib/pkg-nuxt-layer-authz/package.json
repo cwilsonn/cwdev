@@ -1,5 +1,5 @@
 {
-  "name": "@cw/pkg-nuxt-layer-authz",
+  "name": "@cwdev/pkg-nuxt-layer-authz",
   "version": "0.0.0",
   "description": "Nuxt layer: RBAC (roles and entity:action permissions), server guards, and the $permissions check the UI consumes",
   "type": "module",
@@ -24,12 +24,12 @@
     "typecheck:app": "pnpm --dir ../../app/template-nuxt-app typecheck"
   },
   "peerDependencies": {
-    "@cw/pkg-nuxt-layer-db": "*",
+    "@cwdev/pkg-nuxt-layer-db": "*",
     "drizzle-orm": ">=0.44.0 <1",
     "nuxt": ">=4.4.0 <5"
   },
   "devDependencies": {
-    "@cw/pkg-nuxt-layer-db": "workspace:*",
+    "@cwdev/pkg-nuxt-layer-db": "workspace:*",
     "@types/node": "catalog:tooling",
     "drizzle-orm": "catalog:data",
     "nuxt": "catalog:nuxt",

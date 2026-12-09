@@ -1,4 +1,4 @@
-import { useEntity } from '@cw/pkg-ts-web'
+import { useEntity } from '@cwdev/pkg-ts-web'
 import { describe, expect, it, vi } from 'vitest'
 import { createDexieEntityClient, syncQueriesWithTable, useLiveSync } from '../src/index.ts'
 import { makeDb, withApp, type Note } from './helpers.ts'

@@ -1,17 +1,17 @@
-# @cw/pkg-nuxt-layer-admin
+# @cwdev/pkg-nuxt-layer-admin
 
-Nuxt layer: the admin UI for accounts and roles. Pages under `/admin`, their API under `/api/admin`. Server profile only; it composes the public server utils of `@cw/pkg-nuxt-layer-authn` (accounts) and `@cw/pkg-nuxt-layer-authz` (roles) and never touches their tables.
+Nuxt layer: the admin UI for accounts and roles. Pages under `/admin`, their API under `/api/admin`. Server profile only; it composes the public server utils of `@cwdev/pkg-nuxt-layer-authn` (accounts) and `@cwdev/pkg-nuxt-layer-authz` (roles) and never touches their tables.
 
 ```ts
 // nuxt.config.ts: after the layers it builds on
 export default defineNuxtConfig({
-  extends: ['@cw/pkg-nuxt-app-ui', '@cw/pkg-nuxt-layer-db', '@cw/pkg-nuxt-layer-authn', '@cw/pkg-nuxt-layer-authz', '@cw/pkg-nuxt-layer-admin'],
+  extends: ['@cwdev/pkg-nuxt-app-ui', '@cwdev/pkg-nuxt-layer-db', '@cwdev/pkg-nuxt-layer-authn', '@cwdev/pkg-nuxt-layer-authz', '@cwdev/pkg-nuxt-layer-admin'],
 })
 ```
 
 ## Pages
 
-Both follow the listing recipe of `@cw/pkg-nuxt-app-ui` (row click opens the detail pane, `?user=<id>` / `?role=<id>`, `?new=1`; Open goes to the record's own page).
+Both follow the listing recipe of `@cwdev/pkg-nuxt-app-ui` (row click opens the detail pane, `?user=<id>` / `?role=<id>`, `?new=1`; Open goes to the record's own page).
 
 - **`/admin/users`** (`users:view`): paged, sorted, searchable list (name, email) with a role filter, all in the URL. The pane changes the role and offers Ban/Unban and Delete; **New user** (`users:create`) creates an account and emails its owner a link to set a password (nobody types a password for someone else). `/admin/users/:id` is the account's page: details, the role as an always-editable form, and a danger zone.
 - **`/admin/roles`** (`roles:view`): roles with their permission count and holders. The pane and `/admin/roles/:id` edit the description and permissions: one row per entity, a checkbox per action (the standard four plus the entity's custom actions from `authz.actions`). A permission a role holds that the catalog does not declare is shown in the warning colour: it can be kept or removed, not granted anew. Names never change (users hold a role by name).

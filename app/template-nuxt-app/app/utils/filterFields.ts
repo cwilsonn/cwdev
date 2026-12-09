@@ -1,4 +1,4 @@
-import { normalizeOperator, type FilterOperator, type FilterRule } from '@cw/pkg-ts-core'
+import { normalizeOperator, type FilterOperator, type FilterRule } from '@cwdev/pkg-ts-core'
 
 export type FieldType = 'text' | 'enum' | 'number' | 'date'
 

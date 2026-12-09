@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { applyListOptions, type ListOptions, type ListResponse } from '@cw/pkg-ts-core'
+import { applyListOptions, type ListOptions, type ListResponse } from '@cwdev/pkg-ts-core'
 import { describe, expect, it, vi } from 'vitest'
 import { createApi, FetchHttpClient, RestApiService, useEntity, useRestResource, type EntityClient } from '../src/index.ts'
 import { json, withApp } from './helpers.ts'

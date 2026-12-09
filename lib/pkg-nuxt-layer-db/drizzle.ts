@@ -13,7 +13,7 @@ export interface CwDrizzleOptions {
 /**
  * Config for drizzle-kit that sees the same tables as the app: `drizzle.config.ts` becomes
  *
- *   import { cwDrizzleConfig } from '@cw/pkg-nuxt-layer-db/drizzle'
+ *   import { cwDrizzleConfig } from '@cwdev/pkg-nuxt-layer-db/drizzle'
  *   export default cwDrizzleConfig()
  *
  * The list of schema files is written by the Nuxt module on `nuxt prepare` (the `postinstall` script).

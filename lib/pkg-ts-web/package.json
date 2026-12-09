@@ -1,5 +1,5 @@
 {
-  "name": "@cw/pkg-ts-web",
+  "name": "@cwdev/pkg-ts-web",
   "version": "0.0.0",
   "description": "Vue-aware web TypeScript: HTTP client + REST service, API plugin, entity contract and vue-query composables",
   "type": "module",
@@ -20,7 +20,7 @@
     "prepack": "pnpm build"
   },
   "dependencies": {
-    "@cw/pkg-ts-core": "workspace:*"
+    "@cwdev/pkg-ts-core": "workspace:*"
   },
   "peerDependencies": {
     "@tanstack/vue-query": ">=5.80.0 <6",

@@ -1,17 +1,17 @@
-# @cw/pkg-nuxt-layer-authn
+# @cwdev/pkg-nuxt-layer-authn
 
-Nuxt layer: authentication with [better-auth](https://www.better-auth.com) (email and password), session handling, the sign-in family of pages and email delivery for password reset. Server profile only: it needs `@cw/pkg-nuxt-layer-db` (its tables) and the dashboard (`@cw/pkg-nuxt-app-ui`, for the layout and the profile page). The dashboard and the local profile work without it.
+Nuxt layer: authentication with [better-auth](https://www.better-auth.com) (email and password), session handling, the sign-in family of pages and email delivery for password reset. Server profile only: it needs `@cwdev/pkg-nuxt-layer-db` (its tables) and the dashboard (`@cwdev/pkg-nuxt-app-ui`, for the layout and the profile page). The dashboard and the local profile work without it.
 
 ```ts
 // nuxt.config.ts
-export default defineNuxtConfig({ extends: ['@cw/pkg-nuxt-app-ui', '@cw/pkg-nuxt-layer-db', '@cw/pkg-nuxt-layer-authn', '@cw/pkg-nuxt-layer-authz'] })
+export default defineNuxtConfig({ extends: ['@cwdev/pkg-nuxt-app-ui', '@cwdev/pkg-nuxt-layer-db', '@cwdev/pkg-nuxt-layer-authn', '@cwdev/pkg-nuxt-layer-authz'] })
 ```
 
 The app installs `better-auth` (and `zod`); `resend` / `nodemailer` only for the provider it uses. Run `pnpm db:generate` after adding the layer: it contributes `user`, `session`, `account` and `verification` (`server/db/schema/auth.ts`).
 
 ## Contract with authz
 
-A server middleware sets `event.context.auth = { user: { id, role } }` for a signed-in request and `null` otherwise. `@cw/pkg-nuxt-layer-authz` only reads it, so the two layers do not import each other; any other identity source can fill the same shape. The `admin()` plugin supplies the `role` column and is configured with the role names in `src/roles.ts` (`user`, `admin`), which a test keeps equal to authz's `DEFAULT_ROLE` / `SUPERADMIN_ROLE`.
+A server middleware sets `event.context.auth = { user: { id, role } }` for a signed-in request and `null` otherwise. `@cwdev/pkg-nuxt-layer-authz` only reads it, so the two layers do not import each other; any other identity source can fill the same shape. The `admin()` plugin supplies the `role` column and is configured with the role names in `src/roles.ts` (`user`, `admin`), which a test keeps equal to authz's `DEFAULT_ROLE` / `SUPERADMIN_ROLE`.
 
 ## Configuration
 
@@ -71,16 +71,16 @@ Everything the layer renders can be replaced; the layer's behaviour (session, gu
 | where a page lives | `routes: { login: '/signin' }` (build time) |
 | a page's look | `pages: { profile: false }`, then add your own page at that path (`routes.profile`) with `definePageMeta({ auth: true })`; read the user from `useAuth().user`, update it with the better-auth client (`useAuthClient().updateUser(...)`) and call `useAuth().refresh()` |
 | no profile at all | `routes: { profile: false }`: no page and no Profile entry in the user menu |
-| the forms of a custom sign-in page | `useAuth().signIn(email, password, redirect?)` / `signUp(...)` / `signOut()` (each resolves `{ error }` with a message to show), `useAuthSchemas()` (zod schemas with the configured password length), `useAuthConfig()` (options and `routes`), `carryRedirect()` from `@cw/pkg-nuxt-layer-authn/access` |
+| the forms of a custom sign-in page | `useAuth().signIn(email, password, redirect?)` / `signUp(...)` / `signOut()` (each resolves `{ error }` with a message to show), `useAuthSchemas()` (zod schemas with the configured password length), `useAuthConfig()` (options and `routes`), `carryRedirect()` from `@cwdev/pkg-nuxt-layer-authn/access` |
 | the user menu in the sidebar | pass your own `#sidebar-footer` to the dashboard layout (it replaces the registered menu), or `routes.profile` / `pages` to change its entries |
 | extra content on the sign-in page | register a component as `$authLoginExtra` from a plugin (prop `signIn(email, password)`); the template shows demo accounts this way |
 | who may open a page | `definePageMeta({ auth })`, `requireGlobalAuth`, `publicRoutes` |
 
-Extension points the layer provides: `$authUserMenu` (a component, props `collapsed`: avatar, Profile, Sign out), which the dashboard layout of `@cw/pkg-nuxt-app-ui` renders in the sidebar footer when present, so an app that builds without this layer simply has none; and `$authLoginExtra` as above.
+Extension points the layer provides: `$authUserMenu` (a component, props `collapsed`: avatar, Profile, Sign out), which the dashboard layout of `@cwdev/pkg-nuxt-app-ui` renders in the sidebar footer when present, so an app that builds without this layer simply has none; and `$authLoginExtra` as above.
 
 ## Managing accounts
 
-Server utils for a user-management UI (`server/utils/managedUsers.ts`; `@cw/pkg-nuxt-layer-admin` is the one this workspace ships). Only this layer touches the `user` table; other layers call these. They do not check the caller's permission (the route does) but they do enforce the account rules of `src/userRules.ts` (tested, exported as `@cw/pkg-nuxt-layer-authn/userRules`), which depend on who acts:
+Server utils for a user-management UI (`server/utils/managedUsers.ts`; `@cwdev/pkg-nuxt-layer-admin` is the one this workspace ships). Only this layer touches the `user` table; other layers call these. They do not check the caller's permission (the route does) but they do enforce the account rules of `src/userRules.ts` (tested, exported as `@cwdev/pkg-nuxt-layer-authn/userRules`), which depend on who acts:
 
 - `listManagedUsers(queryString)`: a page on the list contract (`keyword` searches name and email; name, email, role, banned, emailVerified, createdAt filter and sort; unknown field: 400). `findManagedUser(id)`, `countUsersWithRole(name)`. A `ManagedUser` never carries a password or session.
 - `setManagedUserRole(actor, id, role, roleExists)`, `banManagedUser(actor, id, reason?)` (ends the account's sessions; better-auth refuses it a new one), `unbanManagedUser`, `deleteManagedUser` (sessions and sign-in accounts cascade), `createManagedUser(actor, { email, name?, role }, roleExists)`. `roleExists` comes from the authz layer, which owns roles.

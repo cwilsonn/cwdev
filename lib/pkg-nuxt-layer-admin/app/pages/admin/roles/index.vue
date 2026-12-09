@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
-import { PROTECTED_ROLES } from '@cw/pkg-nuxt-layer-authz/roleRules'
-import { SUPERADMIN_ROLE } from '@cw/pkg-nuxt-layer-authz/rbac'
+import { PROTECTED_ROLES } from '@cwdev/pkg-nuxt-layer-authz/roleRules'
+import { SUPERADMIN_ROLE } from '@cwdev/pkg-nuxt-layer-authz/rbac'
 import type { AdminRole } from '../../../../shared/types/admin'
 
 definePageMeta({ title: 'Roles', icon: 'i-lucide-shield-check', permissions: 'roles:view' })

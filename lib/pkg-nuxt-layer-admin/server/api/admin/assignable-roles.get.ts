@@ -1,4 +1,4 @@
-import { SUPERADMIN_ROLE } from '@cw/pkg-nuxt-layer-authz/rbac'
+import { SUPERADMIN_ROLE } from '@cwdev/pkg-nuxt-layer-authz/rbac'
 
 /**
  * Role names the caller may give an account: every role for an admin, every role but `admin` otherwise. Names only,

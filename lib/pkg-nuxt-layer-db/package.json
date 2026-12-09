@@ -1,5 +1,5 @@
 {
-  "name": "@cw/pkg-nuxt-layer-db",
+  "name": "@cwdev/pkg-nuxt-layer-db",
   "version": "0.0.0",
   "description": "Nuxt layer: Drizzle/Postgres for Nitro. Layers contribute tables under server/db/schema; PGlite for zero-setup dev, node-postgres for real servers",
   "type": "module",
@@ -23,8 +23,8 @@
     "typecheck:app": "pnpm --dir ../../app/template-nuxt-app typecheck"
   },
   "dependencies": {
-    "@cw/pkg-ts-core": "workspace:*",
-    "@cw/pkg-ts-drizzle": "workspace:*"
+    "@cwdev/pkg-ts-core": "workspace:*",
+    "@cwdev/pkg-ts-drizzle": "workspace:*"
   },
   "peerDependencies": {
     "@electric-sql/pglite": "*",

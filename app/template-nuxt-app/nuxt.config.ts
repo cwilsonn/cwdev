@@ -5,10 +5,10 @@ const dataMode = process.env.NUXT_PUBLIC_DATA_MODE ?? 'local'
 
 export default defineNuxtConfig({
   extends: [
-    '@cw/pkg-nuxt-app-ui',
+    '@cwdev/pkg-nuxt-app-ui',
     // The server profile adds the database layer, authentication, authorization and the admin pages for both (and
     // storage, as it arrives).
-    ...(dataMode === 'server' ? ['@cw/pkg-nuxt-layer-db', '@cw/pkg-nuxt-layer-authn', '@cw/pkg-nuxt-layer-authz', '@cw/pkg-nuxt-layer-admin'] : [])
+    ...(dataMode === 'server' ? ['@cwdev/pkg-nuxt-layer-db', '@cwdev/pkg-nuxt-layer-authn', '@cwdev/pkg-nuxt-layer-authz', '@cwdev/pkg-nuxt-layer-admin'] : [])
   ],
   // The same code runs as SSR (default) or SPA: NUXT_SSR=false.
   ssr: process.env.NUXT_SSR !== 'false',
@@ -22,10 +22,10 @@ export default defineNuxtConfig({
       // Demo mode: demo data, one sign-in account per role (on the sign-in page too), seeded at startup. Off in
       // production unless NUXT_PUBLIC_DEMO=true.
       demo: process.env.NODE_ENV !== 'production',
-      // Server profile sign-in (@cw/pkg-nuxt-layer-authn): every page needs a signed-in user, and visitors may register.
+      // Server profile sign-in (@cwdev/pkg-nuxt-layer-authn): every page needs a signed-in user, and visitors may register.
       auth: { requireGlobalAuth: true, signUp: true },
     },
-    // Roles and what they may do (@cw/pkg-nuxt-layer-authz), server only. Seeded on first boot only (an empty role table); `admin` is the
+    // Roles and what they may do (@cwdev/pkg-nuxt-layer-authz), server only. Seeded on first boot only (an empty role table); `admin` is the
     // superadmin and always exists. Entities and actions are what the entity routes and page meta check.
     ...(dataMode === 'server' && {
       authz: {

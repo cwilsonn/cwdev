@@ -4,9 +4,9 @@ import { PGlite } from '@electric-sql/pglite'
 import { sql } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/pglite'
 import { boolean, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
-import { applyListOptions, type ListOptions } from '@cw/pkg-ts-core'
+import { applyListOptions, type ListOptions } from '@cwdev/pkg-ts-core'
 import { listRows, queryCoercer, type FieldMap } from '../src/index.ts'
-import { listOptionsFromQuery } from '@cw/pkg-ts-core'
+import { listOptionsFromQuery } from '@cwdev/pkg-ts-core'
 
 /**
  * The SQL translator must return exactly what the in-memory reference (applyListOptions) returns.

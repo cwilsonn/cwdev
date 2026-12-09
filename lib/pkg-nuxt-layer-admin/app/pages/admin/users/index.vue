@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
-import type { ListOptions } from '@cw/pkg-ts-core'
+import type { ListOptions } from '@cwdev/pkg-ts-core'
 import type { ManagedUser } from '../../../../shared/types/admin'
 
 definePageMeta({ title: 'Users', icon: 'i-lucide-users', permissions: 'users:view' })

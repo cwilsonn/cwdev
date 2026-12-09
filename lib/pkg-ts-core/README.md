@@ -1,4 +1,4 @@
-# @cw/pkg-ts-core
+# @cwdev/pkg-ts-core
 
 Framework-free TypeScript shared by the `@cw` packages and apps. No Vue, no Nuxt, no DOM.
 

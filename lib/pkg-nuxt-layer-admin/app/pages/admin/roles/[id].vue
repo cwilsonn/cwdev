@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PROTECTED_ROLES } from '@cw/pkg-nuxt-layer-authz/roleRules'
+import { PROTECTED_ROLES } from '@cwdev/pkg-nuxt-layer-authz/roleRules'
 
 definePageMeta({ permissions: 'roles:view', key: route => `admin-role-${route.params.id}` })
 

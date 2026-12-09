@@ -1,5 +1,5 @@
 {
-  "name": "@cw/pkg-ts-drizzle",
+  "name": "@cwdev/pkg-ts-drizzle",
   "version": "0.0.0",
   "description": "ListOptions and FilterNode compiled to Drizzle (Postgres) SQL, tested against the in-memory reference implementation",
   "type": "module",
@@ -17,7 +17,7 @@
     "prepack": "pnpm build"
   },
   "dependencies": {
-    "@cw/pkg-ts-core": "workspace:*"
+    "@cwdev/pkg-ts-core": "workspace:*"
   },
   "peerDependencies": {
     "drizzle-orm": ">=0.44.0 <1"

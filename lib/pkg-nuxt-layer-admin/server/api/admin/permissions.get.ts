@@ -1,4 +1,4 @@
-import { catalogEntities, isCatalogDeclared } from '@cw/pkg-nuxt-layer-authz/catalog'
+import { catalogEntities, isCatalogDeclared } from '@cwdev/pkg-nuxt-layer-authz/catalog'
 import type { PermissionCatalogView } from '../../../shared/types/admin'
 
 /** The entities and actions the role editor offers (`authz.actions`); `declared` is false while the app declares none. */

@@ -1,5 +1,5 @@
 {
-  "name": "@cw/pkg-ts-core",
+  "name": "@cwdev/pkg-ts-core",
   "version": "0.0.0",
   "description": "Framework-free TypeScript shared by @cw packages and apps: list contract, slugs",
   "type": "module",

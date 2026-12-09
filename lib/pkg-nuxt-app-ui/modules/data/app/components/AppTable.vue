@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T extends Record<string, any>">
 import type { AlertProps, EmptyProps, PaginationProps, TableColumn, TableProps, TableSlots } from '@nuxt/ui'
-import type { ListOptions } from '@cw/pkg-ts-core'
+import type { ListOptions } from '@cwdev/pkg-ts-core'
 
 /**
  * Data table over UTable that speaks the shared list contract.

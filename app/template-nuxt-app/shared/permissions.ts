@@ -1,4 +1,4 @@
-import type { CustomActionsOf } from '@cw/pkg-nuxt-layer-authz/rbac'
+import type { CustomActionsOf } from '@cwdev/pkg-nuxt-layer-authz/rbac'
 
 /**
  * The app's entities and their custom actions beyond view/create/edit/delete (none yet). One `as const` feeds both
@@ -10,6 +10,6 @@ export const customActions = { projects: [], tasks: [] } as const
 /** The same catalog as runtime config (`authz.actions`), which takes plain mutable lists. */
 export const actionsConfig: Record<string, string[]> = Object.fromEntries(Object.entries(customActions).map(([entity, actions]) => [entity, [...actions]]))
 
-declare module '@cw/pkg-nuxt-layer-authz/rbac' {
+declare module '@cwdev/pkg-nuxt-layer-authz/rbac' {
   interface PermissionCatalog extends CustomActionsOf<typeof customActions> {}
 }

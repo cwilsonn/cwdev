@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
-import type { ListOptions } from '@cw/pkg-ts-core'
+import type { ListOptions } from '@cwdev/pkg-ts-core'
 import { PRIORITY_LABELS, TASK_STATUSES, type Task } from '#shared/types/domain'
 
 /** Tasks as a list-mode AppTable with a status filter; used by the project page, whose detail pane shows the selected one. */

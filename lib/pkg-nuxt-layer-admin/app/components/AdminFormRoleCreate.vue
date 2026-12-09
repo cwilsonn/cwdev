@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { z } from 'zod'
-import { ROLE_NAME } from '@cw/pkg-nuxt-layer-authz/roleRules'
+import { ROLE_NAME } from '@cwdev/pkg-nuxt-layer-authz/roleRules'
 import type { AdminRole } from '../../shared/types/admin'
 
 /** Create a role (name and description); its permissions are edited once it exists. Admin only (the server checks). */

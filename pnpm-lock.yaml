@@ -80,28 +80,28 @@ importers:
 
   app/template-nuxt-app:
     dependencies:
-      '@cw/pkg-nuxt-app-ui':
+      '@cwdev/pkg-nuxt-app-ui':
         specifier: workspace:*
         version: link:../../lib/pkg-nuxt-app-ui
-      '@cw/pkg-nuxt-layer-admin':
+      '@cwdev/pkg-nuxt-layer-admin':
         specifier: workspace:*
         version: link:../../lib/pkg-nuxt-layer-admin
-      '@cw/pkg-nuxt-layer-authn':
+      '@cwdev/pkg-nuxt-layer-authn':
         specifier: workspace:*
         version: link:../../lib/pkg-nuxt-layer-authn
-      '@cw/pkg-nuxt-layer-authz':
+      '@cwdev/pkg-nuxt-layer-authz':
         specifier: workspace:*
         version: link:../../lib/pkg-nuxt-layer-authz
-      '@cw/pkg-nuxt-layer-db':
+      '@cwdev/pkg-nuxt-layer-db':
         specifier: workspace:*
         version: link:../../lib/pkg-nuxt-layer-db
-      '@cw/pkg-ts-core':
+      '@cwdev/pkg-ts-core':
         specifier: workspace:*
         version: link:../../lib/pkg-ts-core
-      '@cw/pkg-ts-local':
+      '@cwdev/pkg-ts-local':
         specifier: workspace:*
         version: link:../../lib/pkg-ts-local
-      '@cw/pkg-ts-web':
+      '@cwdev/pkg-ts-web':
         specifier: workspace:*
         version: link:../../lib/pkg-ts-web
       '@electric-sql/pglite':
@@ -158,7 +158,7 @@ importers:
 
   lib/pkg-nuxt-app-ui:
     devDependencies:
-      '@cw/pkg-ts-core':
+      '@cwdev/pkg-ts-core':
         specifier: workspace:*
         version: link:../pkg-ts-core
       '@iconify-json/lucide':
@@ -194,17 +194,17 @@ importers:
 
   lib/pkg-nuxt-layer-admin:
     dependencies:
-      '@cw/pkg-ts-core':
+      '@cwdev/pkg-ts-core':
         specifier: workspace:*
         version: link:../pkg-ts-core
     devDependencies:
-      '@cw/pkg-nuxt-app-ui':
+      '@cwdev/pkg-nuxt-app-ui':
         specifier: workspace:*
         version: link:../pkg-nuxt-app-ui
-      '@cw/pkg-nuxt-layer-authn':
+      '@cwdev/pkg-nuxt-layer-authn':
         specifier: workspace:*
         version: link:../pkg-nuxt-layer-authn
-      '@cw/pkg-nuxt-layer-authz':
+      '@cwdev/pkg-nuxt-layer-authz':
         specifier: workspace:*
         version: link:../pkg-nuxt-layer-authz
       '@nuxt/ui':
@@ -219,17 +219,17 @@ importers:
 
   lib/pkg-nuxt-layer-authn:
     dependencies:
-      '@cw/pkg-ts-core':
+      '@cwdev/pkg-ts-core':
         specifier: workspace:*
         version: link:../pkg-ts-core
-      '@cw/pkg-ts-drizzle':
+      '@cwdev/pkg-ts-drizzle':
         specifier: workspace:*
         version: link:../pkg-ts-drizzle
     devDependencies:
-      '@cw/pkg-nuxt-layer-authz':
+      '@cwdev/pkg-nuxt-layer-authz':
         specifier: workspace:*
         version: link:../pkg-nuxt-layer-authz
-      '@cw/pkg-nuxt-layer-db':
+      '@cwdev/pkg-nuxt-layer-db':
         specifier: workspace:*
         version: link:../pkg-nuxt-layer-db
       '@nuxt/kit':
@@ -271,7 +271,7 @@ importers:
 
   lib/pkg-nuxt-layer-authz:
     devDependencies:
-      '@cw/pkg-nuxt-layer-db':
+      '@cwdev/pkg-nuxt-layer-db':
         specifier: workspace:*
         version: link:../pkg-nuxt-layer-db
       '@types/node':
@@ -292,10 +292,10 @@ importers:
 
   lib/pkg-nuxt-layer-db:
     dependencies:
-      '@cw/pkg-ts-core':
+      '@cwdev/pkg-ts-core':
         specifier: workspace:*
         version: link:../pkg-ts-core
-      '@cw/pkg-ts-drizzle':
+      '@cwdev/pkg-ts-drizzle':
         specifier: workspace:*
         version: link:../pkg-ts-drizzle
     devDependencies:
@@ -353,7 +353,7 @@ importers:
 
   lib/pkg-ts-drizzle:
     dependencies:
-      '@cw/pkg-ts-core':
+      '@cwdev/pkg-ts-core':
         specifier: workspace:*
         version: link:../pkg-ts-core
     devDependencies:
@@ -375,10 +375,10 @@ importers:
 
   lib/pkg-ts-local:
     dependencies:
-      '@cw/pkg-ts-core':
+      '@cwdev/pkg-ts-core':
         specifier: workspace:*
         version: link:../pkg-ts-core
-      '@cw/pkg-ts-web':
+      '@cwdev/pkg-ts-web':
         specifier: workspace:*
         version: link:../pkg-ts-web
     devDependencies:
@@ -409,7 +409,7 @@ importers:
 
   lib/pkg-ts-web:
     dependencies:
-      '@cw/pkg-ts-core':
+      '@cwdev/pkg-ts-core':
         specifier: workspace:*
         version: link:../pkg-ts-core
     devDependencies:

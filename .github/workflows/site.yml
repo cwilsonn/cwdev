@@ -1,5 +1,5 @@
 # Reusable: the generated-site gate. Builds the static site once, then runs the axe gate (Playwright, the repo's
-# spec built on @cw/ci/a11y) and Lighthouse CI (the repo's lighthouserc built on @cw/ci/lighthouse) against it.
+# spec built on @cwdev/pkg-ci/a11y) and Lighthouse CI (the repo's lighthouserc built on @cwdev/pkg-ci/lighthouse) against it.
 # For standalone repos (codywilson.dev, mdpm): no workspace assembly, the caller's own lockfile is installed.
 # Call it from the repo's own workflow (lib/pkg-ci/templates/callers/site.yml).
 name: Site

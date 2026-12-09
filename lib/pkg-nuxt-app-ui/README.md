@@ -1,18 +1,18 @@
-# @cw/pkg-nuxt-app-ui
+# @cwdev/pkg-nuxt-app-ui
 
 Nuxt layer with the dashboard frame shared by mdpm, Satsuma and the `@cw` template app, on `@nuxt/ui` v4.
 Peers: `nuxt` 4, `@nuxt/ui` >= 4.6, `@vueuse/core` >= 14, `@iconify-json/lucide`.
 
 ```ts
 // nuxt.config.ts
-export default defineNuxtConfig({ extends: ['@cw/pkg-nuxt-app-ui'] })   // registers @nuxt/ui and the Tailwind css entry
+export default defineNuxtConfig({ extends: ['@cwdev/pkg-nuxt-app-ui'] })   // registers @nuxt/ui and the Tailwind css entry
 ```
 ```vue
 <!-- app.vue -->
 <UApp><NuxtLayout name="dashboard"><NuxtPage /></NuxtLayout></UApp>
 ```
 
-Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (`_core`, `dialogs`, `split`, `data`; `_core` sorts first and holds what every page needs, the others are one concern each). Extend the whole package, or one sub-layer with `'@cw/pkg-nuxt-app-ui/modules/_core/nuxt.config.ts'` (a bare subpath does not resolve).
+Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (`_core`, `dialogs`, `split`, `data`; `_core` sorts first and holds what every page needs, the others are one concern each). Extend the whole package, or one sub-layer with `'@cwdev/pkg-nuxt-app-ui/modules/_core/nuxt.config.ts'` (a bare subpath does not resolve).
 
 ## modules/_core
 
@@ -75,11 +75,11 @@ Structure follows the mdpm/Satsuma convention: sub-layers under `modules/` (`_co
 
 - `plugins/00.vue-query.ts` (plugin `cw-vue-query`): the app's one `QueryClient` (also `$queryClient`), dehydrated into the SSR payload and hydrated in the browser, cleared on the `auth:changed` hook an authn layer raises. Install `@tanstack/vue-query` in the app; list `cw-vue-query` in `dependsOn` of a plugin that needs the client (Nuxt does not order plugins across layers by file name). The layer also dedupes `vue` and `@tanstack/vue-query` and lets Vite accept `.local`/`.test` dev hostnames.
 
-Data-display pieces that speak the shared list contract (`@cw/pkg-ts-core`'s `ListOptions`; peer dependency, types only).
+Data-display pieces that speak the shared list contract (`@cwdev/pkg-ts-core`'s `ListOptions`; peer dependency, types only).
 
 - **`AppTable`**: UTable plus the list contract. Bind `v-model:list-options` and `:total`: header clicks write `orderBy` (click = asc, desc, off for that column alone; Shift+click adds to a multi-column sort, with priority badges), the debounced search box (`searchable`) writes `keyword`, the pager writes `page` ("11–20 of 137"), each resetting to page 1 where it should. Omit `list-options` for a plain table sorted by UTable in the browser. Skeleton rows only while there is nothing to show yet (afterwards UTable's loading bar keeps the rows), `error`, an empty state that knows about filters, `v-model:selected` / `v-model:expanded` with default checkbox/chevron cells for columns with id `select` / `expand`, `row-id`, `bordered`/`rounded`/`striped`, a `#toolbar` slot, and every UTable prop/slot passes through. **Clickable rows**: `@select="(event, row) => …"`; Nuxt UI makes rows Tab-focusable and Enter/Space-activatable and ignores clicks on buttons/links inside them; `AppTable` adds the pointer cursor and a keyboard focus ring, and `selected-row-id` (with `row-id`) highlights the row open elsewhere. Nuxt UI cannot put `aria-selected` on a row, so keep a real link in a cell when the record has its own page (middle click, new tab). An empty header (`header: ''`, the usual actions column) and an empty cell value render nothing, so the table server-renders without a hydration mismatch (see below).
 - `AppTableLoader`, `AppCardStat`.
-- Origin and decisions (task P2.5): echosys `PTable` was the richer base (multi-sort, selection, expansion, skeleton, pager props), the template's `AppTable` contributed the search box and dual list/plain mode; `PTable`'s icon enum and `Dtos` imports were replaced by lucide names and `@cw/pkg-ts-core`, and sort-by-click was changed from additive to replace-by-default.
+- Origin and decisions (task P2.5): echosys `PTable` was the richer base (multi-sort, selection, expansion, skeleton, pager props), the template's `AppTable` contributed the search box and dual list/plain mode; `PTable`'s icon enum and `Dtos` imports were replaced by lucide names and `@cwdev/pkg-ts-core`, and sort-by-click was changed from additive to replace-by-default.
 
 ## Verified
 

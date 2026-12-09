@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
-import type { ListOptions } from '@cw/pkg-ts-core'
+import type { ListOptions } from '@cwdev/pkg-ts-core'
 import { PRIORITY_LABELS, TASK_STATUSES, type Task } from '#shared/types/domain'
 
 definePageMeta({ title: 'Tasks', icon: 'i-lucide-list-checks' })

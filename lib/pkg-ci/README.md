@@ -1,4 +1,4 @@
-# @cw/ci
+# @cwdev/pkg-ci
 
 Shared checks for the `@cw` repos: the commit-message gate, git hooks, and reusable GitHub workflows. Plain node, no dependencies.
 
@@ -30,13 +30,13 @@ A fresh clone has no hooks until `pnpm hooks:install`; CI is the backstop.
 ## Generated sites: accessibility and Lighthouse
 For repos that ship a static site (`nuxt generate` → `.output/public`). No dependencies here: the repo brings
 `@playwright/test`, `@axe-core/playwright` and `@lhci/cli` as its own devDependencies and passes Playwright and axe
-in, so a linked @cw/ci never loads a second copy of Playwright.
+in, so a linked @cwdev/pkg-ci never loads a second copy of Playwright.
 
 | Import | What |
 |---|---|
-| `@cw/ci/a11y` | `defineA11ySuite`: one axe test per prerendered route (found from the `index.html` files), WCAG 2.0–2.2 A/AA + best practice; **serious/critical fail**, minor/moderate and needs-review are logged; known violations go in `allowed` (rule + HTML substring + the open task). Guards: the page must show `main h1` and pass 20+ rules, so an empty shell can't pass. `defineA11yConfig`: desktop + mobile (and dark, if the site has it), reduced motion so play-once animation is scanned in its final state, served by `cw-ci serve`. |
-| `@cw/ci/lighthouse` | `defineLighthouseConfig`: 95+ in all four categories, LCP < 1.5 s, CLS < 0.05, median of 3 mobile runs, the Nitro `200.html`/`404.html` shells skipped, reports to `.lighthouseci/` (never public storage). Override with `budgets` / `assertions`. |
-| `@cw/ci/static-server`, `cw-ci serve [dir] [port]` | Zero-dependency static server (`/x` → `x/index.html` or `x.html`, else `404.html` with a 404). |
+| `@cwdev/pkg-ci/a11y` | `defineA11ySuite`: one axe test per prerendered route (found from the `index.html` files), WCAG 2.0–2.2 A/AA + best practice; **serious/critical fail**, minor/moderate and needs-review are logged; known violations go in `allowed` (rule + HTML substring + the open task). Guards: the page must show `main h1` and pass 20+ rules, so an empty shell can't pass. `defineA11yConfig`: desktop + mobile (and dark, if the site has it), reduced motion so play-once animation is scanned in its final state, served by `cw-ci serve`. |
+| `@cwdev/pkg-ci/lighthouse` | `defineLighthouseConfig`: 95+ in all four categories, LCP < 1.5 s, CLS < 0.05, median of 3 mobile runs, the Nitro `200.html`/`404.html` shells skipped, reports to `.lighthouseci/` (never public storage). Override with `budgets` / `assertions`. |
+| `@cwdev/pkg-ci/static-server`, `cw-ci serve [dir] [port]` | Zero-dependency static server (`/x` → `x/index.html` or `x.html`, else `404.html` with a 404). |
 | `.github/workflows/site.yml` (reusable) | Standalone (no workspace assembly): install, generate, axe, Lighthouse, upload `site-reports`. Caller: `templates/callers/site.yml`. |
 
 Starter files: `templates/a11y/` (Playwright config + spec) and `templates/lighthouserc.cjs`. First consumer:

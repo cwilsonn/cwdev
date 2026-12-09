@@ -1,6 +1,6 @@
 # Copy to .github/workflows/site.yml in a repo that generates a static site. Needs, in the repo:
-#   - test/a11y/playwright.config.ts + pages.spec.ts on @cw/ci/a11y (see templates/a11y/) and a `test:a11y:run` script
-#   - lighthouserc.cjs on @cw/ci/lighthouse and an `lhci` script (`lhci autorun`)
+#   - test/a11y/playwright.config.ts + pages.spec.ts on @cwdev/pkg-ci/a11y (see templates/a11y/) and a `test:a11y:run` script
+#   - lighthouserc.cjs on @cwdev/pkg-ci/lighthouse and an `lhci` script (`lhci autorun`)
 # Pin the reusable workflow to a tag or SHA once there are releases.
 name: Site
 

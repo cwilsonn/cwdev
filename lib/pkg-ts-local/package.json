@@ -1,5 +1,5 @@
 {
-  "name": "@cw/pkg-ts-local",
+  "name": "@cwdev/pkg-ts-local",
   "version": "0.0.0",
   "description": "Local-first data: Dexie EntityClient, liveQuery -> vue-query sync, persistent storage helper",
   "type": "module",
@@ -17,8 +17,8 @@
     "prepack": "pnpm build"
   },
   "dependencies": {
-    "@cw/pkg-ts-core": "workspace:*",
-    "@cw/pkg-ts-web": "workspace:*"
+    "@cwdev/pkg-ts-core": "workspace:*",
+    "@cwdev/pkg-ts-web": "workspace:*"
   },
   "peerDependencies": {
     "@tanstack/vue-query": ">=5.80.0 <6",

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { z } from 'zod'
-import { PROTECTED_ROLES } from '@cw/pkg-nuxt-layer-authz/roleRules'
-import { SUPERADMIN_ROLE, permissionKey } from '@cw/pkg-nuxt-layer-authz/rbac'
+import { PROTECTED_ROLES } from '@cwdev/pkg-nuxt-layer-authz/roleRules'
+import { SUPERADMIN_ROLE, permissionKey } from '@cwdev/pkg-nuxt-layer-authz/rbac'
 import type { AdminRole, PermissionCatalogView } from '../../shared/types/admin'
 
 /**

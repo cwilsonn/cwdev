@@ -1,4 +1,4 @@
-import type { ListFilter, ListOptions } from '@cw/pkg-ts-core'
+import type { ListFilter, ListOptions } from '@cwdev/pkg-ts-core'
 import type { MaybeRefOrGetter } from 'vue'
 import type { IRestApiService } from '../http/index.ts'
 import { resolvePath, useApi } from '../vue.ts'
