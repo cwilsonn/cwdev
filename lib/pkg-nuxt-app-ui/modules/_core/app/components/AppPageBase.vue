@@ -69,7 +69,7 @@ const normalizedEmptyProps = computed(() => ({
 </script>
 
 <template>
-  <UDashboardPanel :ui="{ root: 'w-full min-w-0 flex-1 max-w-none', body: ['flex flex-col flex-1 overflow-hidden', flat ? 'p-0 sm:p-0 gap-0' : ''] }">
+  <UDashboardPanel role="main" :ui="{ root: 'w-full min-w-0 flex-1 max-w-none', body: ['flex flex-col flex-1 overflow-hidden', flat ? 'p-0 sm:p-0 gap-0' : ''] }">
     <template #header>
       <UDashboardNavbar :ui="{ left: 'flex-1', title: 'flex flex-1 items-center gap-1.5 font-semibold text-highlighted min-w-0 overflow-hidden' }">
         <template #leading>
@@ -83,6 +83,7 @@ const normalizedEmptyProps = computed(() => ({
             variant="ghost"
             size="sm"
             :to="backTo"
+            aria-label="Back"
           />
           <!-- Mobile breadcrumb back button (only when no backTo already set) -->
           <UButton
@@ -93,6 +94,7 @@ const normalizedEmptyProps = computed(() => ({
             size="sm"
             class="md:hidden"
             :to="mobileBreadcrumbBack.to"
+            :aria-label="`Back to ${mobileBreadcrumbBack.label}`"
           />
           <slot name="leading" />
         </template>
@@ -123,6 +125,8 @@ const normalizedEmptyProps = computed(() => ({
         </template>
 
         <template #right>
+          <!-- Always visible, at every breakpoint, before the actions: a save state, a badge, a live indicator. -->
+          <slot name="status" />
           <!-- One slot for the whole cluster; the default renders `actions`. Make an override responsive yourself. -->
           <slot name="actions" :actions="actions">
             <AppActions :actions="actions" fold-below="md" />
@@ -132,6 +136,7 @@ const normalizedEmptyProps = computed(() => ({
 
       <UNavigationMenu
         v-if="permittedTabs.length && !hasDetail"
+        aria-label="Sections"
         :items="permittedTabs"
         highlight
         pill
@@ -146,6 +151,7 @@ const normalizedEmptyProps = computed(() => ({
           <!-- With a detail pane the tabs live here, so the pane can run up beside them. -->
           <UNavigationMenu
             v-if="permittedTabs.length && hasDetail"
+            aria-label="Sections"
             :items="permittedTabs"
             highlight
             pill
@@ -155,7 +161,7 @@ const normalizedEmptyProps = computed(() => ({
           v-if="loading"
           name="loading"
         >
-          <div class="flex flex-col items-center justify-center gap-3 py-12 text-center">
+          <div role="status" class="flex flex-col items-center justify-center gap-3 py-12 text-center">
             <UIcon
               name="i-lucide-loader-2"
               class="size-6 animate-spin text-muted"
