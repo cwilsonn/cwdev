@@ -1,6 +1,8 @@
 node_modules/
 .nuxt/
 .output/
+# nuxt generate links dist -> .output/public (an absolute, machine-specific path)
+dist
 .data/
 *.tgz
 .DS_Store
