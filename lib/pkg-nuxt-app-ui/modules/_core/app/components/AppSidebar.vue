@@ -10,6 +10,8 @@ defineShortcuts({ meta_b: toggle })
     v-model:open="open"
     v-model:collapsed="collapsed"
     collapsible
+    role="banner"
+    aria-label="Sidebar"
     :resizable="navigation.sidebar.resizable"
     :ui="{
       root: 'bg-muted',

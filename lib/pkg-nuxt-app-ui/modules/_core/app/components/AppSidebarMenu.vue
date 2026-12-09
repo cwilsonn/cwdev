@@ -1,7 +1,13 @@
 <script setup lang="ts">
-defineProps<{ collapsed: boolean }>()
+import type { NavigationItem } from '../types/navigation'
 
-const { links } = useNavigation()
+const props = defineProps<{
+  collapsed: boolean
+  /** Navigation to show instead of `app.config` `navigation.items`, e.g. one the app fetches (projects, resources). */
+  items?: NavigationItem[]
+}>()
+
+const { links } = useNavigation(() => props.items)
 const { callHook } = useNuxtApp()
 
 function openSearch() {
@@ -16,13 +22,13 @@ function openSearch() {
     </UTooltip>
     <UButton v-else label="Search" icon="i-lucide-search" color="neutral" variant="outline" size="sm" @click="openSearch">
       <template #trailing>
-        <div class="ms-auto me-0 inline-flex gap-x-1">
+        <div class="ms-auto me-0 inline-flex gap-x-1" aria-hidden="true">
           <UKbd :ui="{ base: 'p-0!' }">⌘</UKbd>
           <UKbd :ui="{ base: 'p-0!' }">K</UKbd>
         </div>
       </template>
     </UButton>
     <hr class="border-default">
-    <UNavigationMenu :items="links" :collapsed="collapsed" orientation="vertical" tooltip popover />
+    <UNavigationMenu aria-label="Main" :items="links" :collapsed="collapsed" orientation="vertical" tooltip popover />
   </div>
 </template>

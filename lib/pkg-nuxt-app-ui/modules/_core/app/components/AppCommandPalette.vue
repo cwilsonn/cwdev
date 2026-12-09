@@ -1,12 +1,8 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui'
 
-withDefaults(defineProps<{ placeholder?: string }>(), { placeholder: 'Search…' })
-
-const open = ref(false)
-const searchTerm = defineModel<string>('searchTerm', { default: '' })
-
-const { groups: registered } = useCommandPalette()
+const { commandPalette } = useAppConfig()
+const { groups: registered, loading, open, searchTerm } = useCommandPalette()
 const { links } = useNavigation()
 
 function flatten(items: NavigationMenuItem[]): { label: string, icon?: string, to: string }[] {
@@ -30,7 +26,8 @@ const groups = computed(() => {
     v-model:open="open"
     v-model:search-term="searchTerm"
     :groups="groups"
-    :placeholder="placeholder"
+    :loading="loading"
+    :placeholder="commandPalette.placeholder"
     :color-mode="false"
   />
 </template>
