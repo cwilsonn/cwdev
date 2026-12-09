@@ -1,0 +1,37 @@
+{
+  "name": "@cw/pkg-nuxt-app-ui",
+  "version": "0.0.0",
+  "description": "Nuxt layer: dashboard app frame (layout, sidebar, command palette, page chrome) on @nuxt/ui",
+  "type": "module",
+  "main": "./nuxt.config.ts",
+  "scripts": {
+    "test": "node --import tsx --test \"tests/**/*.test.ts\"",
+    "typecheck": "pnpm --dir ../../app/template-nuxt-app typecheck"
+  },
+  "files": [
+    "modules",
+    "nuxt.config.ts",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "@cw/pkg-ts-core": "*",
+    "@iconify-json/lucide": "*",
+    "@nuxt/ui": ">=4.6.0 <5",
+    "@tanstack/vue-query": ">=5 <6",
+    "@vueuse/core": ">=14.0.0",
+    "nuxt": ">=4.4.0 <5"
+  },
+  "devDependencies": {
+    "@cw/pkg-ts-core": "workspace:*",
+    "@iconify-json/lucide": "^1.2.102",
+    "@nuxt/ui": "catalog:nuxt",
+    "@tanstack/vue-query": "catalog:vue",
+    "@types/node": "catalog:tooling",
+    "@vueuse/core": "catalog:nuxt",
+    "nuxt": "catalog:nuxt",
+    "tailwindcss": "catalog:nuxt",
+    "tsx": "catalog:tooling",
+    "typescript": "catalog:tooling",
+    "vue-tsc": "catalog:tooling"
+  }
+}
