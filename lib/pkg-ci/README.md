@@ -42,10 +42,11 @@ in, so a linked @cwdev/pkg-ci never loads a second copy of Playwright.
 Starter files: `templates/a11y/` (Playwright config + spec) and `templates/lighthouserc.cjs`. First consumer:
 codywilson.dev (personal-web), which ran the same gate before it moved here.
 
-## GitHub (not yet exercised: nothing is pushed)
+## GitHub
 The workflows live at the monorepo root (`.github/`), where GitHub looks for them; this package holds the scripts they run and the caller templates.
 - `.github/workflows/ci.yml`: the monorepo's own checks. Commit titles (PR title and range, pushed range), the standards checker, then `typecheck`, `test` and `build` for the changed packages and their dependents (`pnpm -r --filter "...[<base>]"`); a first push checks everything.
 - `.github/workflows/commits.yml` (reusable, for other repos): the title check; it checks out only `lib/pkg-ci` of this repo (`ci-repo`, `ci-ref`). Caller: `templates/callers/commits.yml`.
 - `.github/workflows/site.yml` (reusable): see above. Caller: `templates/callers/site.yml`.
 - `.github/dependabot.yml` (and `templates/dependabot.yml` for other repos) keeps the SHA-pinned actions current; the actions are pinned to the SHAs mdpm uses.
+- `main` is protected by a ruleset: pull request required, the `check` job of `ci.yml` must pass, no force pushes or deletion; the admin bypass applies only to merging a PR. Squash merges take the PR title, which CI checks.
 - The repo is public, so callers need no token. Releases (npm, per package) are tracked separately.
