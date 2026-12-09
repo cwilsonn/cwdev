@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui'
 
+/** Defaults to `app.config` `commandPalette.placeholder`. */
+const props = defineProps<{ placeholder?: string }>()
+
 const { commandPalette } = useAppConfig()
 const { groups: registered, loading, open, searchTerm } = useCommandPalette()
 const { links } = useNavigation()
@@ -27,7 +30,7 @@ const groups = computed(() => {
     v-model:search-term="searchTerm"
     :groups="groups"
     :loading="loading"
-    :placeholder="commandPalette.placeholder"
+    :placeholder="props.placeholder ?? commandPalette.placeholder"
     :color-mode="false"
   />
 </template>

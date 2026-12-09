@@ -54,6 +54,7 @@ function handleConfirm() {
     v-model:open="open"
     :title="heading"
     :description="message || undefined"
+    :close="false"
     :ui="{ content: expected === undefined ? 'max-w-sm' : 'max-w-md' }"
   >
 
