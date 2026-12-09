@@ -1,0 +1,40 @@
+{
+  "name": "@cw/pkg-nuxt-layer-admin",
+  "version": "0.0.0",
+  "description": "Nuxt layer: the admin UI for accounts and roles (users list, role changes, ban, create, delete; role and permission editor) on top of the authn and authz layers",
+  "type": "module",
+  "main": "./nuxt.config.ts",
+  "exports": {
+    ".": "./nuxt.config.ts",
+    "./nuxt.config.ts": "./nuxt.config.ts"
+  },
+  "files": [
+    "app",
+    "server",
+    "shared",
+    "nuxt.config.ts",
+    "README.md"
+  ],
+  "scripts": {
+    "typecheck": "pnpm --dir ../../app/template-nuxt-app typecheck"
+  },
+  "dependencies": {
+    "@cw/pkg-ts-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "@cw/pkg-nuxt-app-ui": "*",
+    "@cw/pkg-nuxt-layer-authn": "*",
+    "@cw/pkg-nuxt-layer-authz": "*",
+    "@nuxt/ui": ">=4.6.0 <5",
+    "nuxt": ">=4.4.0 <5",
+    "zod": ">=4 <5"
+  },
+  "devDependencies": {
+    "@cw/pkg-nuxt-app-ui": "workspace:*",
+    "@cw/pkg-nuxt-layer-authn": "workspace:*",
+    "@cw/pkg-nuxt-layer-authz": "workspace:*",
+    "@nuxt/ui": "catalog:nuxt",
+    "nuxt": "catalog:nuxt",
+    "zod": "catalog:data"
+  }
+}
