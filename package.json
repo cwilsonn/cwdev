@@ -9,7 +9,13 @@
     "hooks:install": "node lib/pkg-ci/bin/cw-ci.mjs install",
     "hooks:status": "node lib/pkg-ci/bin/cw-ci.mjs status",
     "test": "pnpm -r --if-present test",
-    "typecheck": "pnpm build:libs && pnpm -r --if-present typecheck"
+    "typecheck": "pnpm build:libs && pnpm -r --if-present typecheck",
+    "changeset": "changeset",
+    "version-packages": "changeset version && pnpm install --lockfile-only",
+    "release": "pnpm build:libs && changeset publish"
   },
-  "packageManager": "pnpm@11.28.2"
+  "packageManager": "pnpm@11.28.2",
+  "devDependencies": {
+    "@changesets/cli": "catalog:tooling"
+  }
 }
