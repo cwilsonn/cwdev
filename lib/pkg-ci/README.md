@@ -1,6 +1,6 @@
 # @cwdev/pkg-ci
 
-Shared checks for the `@cw` repos: the commit-message gate, git hooks, and reusable GitHub workflows. Plain node, no dependencies.
+Shared checks for the `@cwdev` packages and other repos: the commit-message gate, git hooks, and reusable GitHub workflows. Plain node, no dependencies.
 
 ## Commit titles
 `type(scope)!: description`, `type` one of `feat fix docs style refactor perf test build ci chore revert`, **at most 100 characters** (mdpm's rules). Detail goes in the body, which is not measured. Git's own `Merge …`, `Revert "…"`, `fixup!` and `squash!` titles pass.
@@ -23,7 +23,7 @@ It is a per-repo git setting (`.git/config`, never committed), pointing at `hook
 | `pre-commit` | the standards checker on `app lib` | ~0.04 s |
 | `pre-push` | the root's `typecheck` and `test` scripts (every package, `pnpm -r`) | about a minute: keeps type errors from leaving the machine |
 
-Which scripts apply is each repo's business: its `package.json` declares them and nothing is guessed from the kind of package. (`typecheck` in the Nuxt layers includes the template app's, which is the only place their `app/` and `server/` code can be checked.)
+Which scripts apply is each package's business: its `package.json` declares them and nothing is guessed from the kind of package. (`typecheck` in the Nuxt layers includes the template app's, which is the only place their `app/` and `server/` code can be checked.)
 
 A fresh clone has no hooks until `pnpm hooks:install`; CI is the backstop.
 

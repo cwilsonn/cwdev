@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "version": "0.0.0",
-  "description": "Template app that orchestrates the @cw packages",
+  "description": "Template app that orchestrates the @cwdev packages",
   "license": "MIT",
   "scripts": {
     "dev": "nuxt dev",

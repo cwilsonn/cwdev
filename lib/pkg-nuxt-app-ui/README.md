@@ -1,6 +1,6 @@
 # @cwdev/pkg-nuxt-app-ui
 
-Nuxt layer with the dashboard frame shared by mdpm, Satsuma and the `@cw` template app, on `@nuxt/ui` v4.
+Nuxt layer with the dashboard frame shared by mdpm, Satsuma and the `@cwdev` template app, on `@nuxt/ui` v4.
 Peers: `nuxt` 4, `@nuxt/ui` >= 4.6, `@vueuse/core` >= 14, `@iconify-json/lucide`.
 
 ```ts

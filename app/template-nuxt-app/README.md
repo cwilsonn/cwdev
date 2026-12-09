@@ -1,6 +1,6 @@
 # cw-template-nuxt-app
 
-Template app composing the `@cw/*` packages (local-first and server profiles, SSR and SPA builds, kitchen-sink demo).
+Template app composing the `@cwdev/pkg-*` packages (local-first and server profiles, SSR and SPA builds, kitchen-sink demo).
 Plan: mdpm project `cw-nuxt-template`, doc `plan-cw-package-split`, tasks P4.1/P4.2.
 
 ## Profiles

@@ -2,7 +2,7 @@
   "name": "@cwdev/workspace",
   "private": true,
   "type": "module",
-  "description": "Authoring workspace root for the @cw packages (not published)",
+  "description": "cwdev monorepo root (not published)",
   "license": "MIT",
   "scripts": {
     "hooks:install": "node lib/pkg-ci/bin/cw-ci.mjs install",

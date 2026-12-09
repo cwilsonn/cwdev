@@ -1,15 +1,16 @@
-# cw-workspace
+# cwdev
 
-Authoring workspace for the `@cw/*` packages and the template app. Not published.
+Monorepo of the `@cwdev/pkg-*` npm packages and the template app that composes them. MIT.
 
 ```
-app/template-nuxt-app/   repo cw-template-nuxt-app   (@cwdev/template-nuxt-app, orchestrates the packages)
-lib/pkg-*/               one repo per package: cw-pkg-ts-core, cw-pkg-nuxt-app-ui, ...
+app/template-nuxt-app/   the template app (@cwdev/template-nuxt-app, private: never published)
+lib/pkg-*/               the packages, published to npm as @cwdev/pkg-<name>
 pkg-vue-ui/              custom (non-@nuxt/ui) Vue UI; outside the workspace for now
-pnpm-workspace.yaml      packages globs + named catalogs (nuxt, data, tooling, testing)
+pnpm-workspace.yaml      packages globs + named catalogs (nuxt, data, tooling, testing, vue)
 ```
 
-Every directory under `app/` and `lib/` is its own git repo; this repo ignores them and tracks only the workspace files.
-`pnpm install` here links packages with `workspace:*`. Consumers outside the workspace (mdpm, satsuma) use `link:` for now.
+`pnpm install` links the packages to each other with `workspace:*`; `pnpm hooks:install` (once per clone) turns on the
+commit gate (`lib/pkg-ci`). Consumers outside the repo (mdpm, Satsuma) use `link:` until the packages are on npm.
+CI: `.github/workflows/ci.yml`.
 
 Plan and task log: mdpm project `cw-nuxt-template`, doc `plan-cw-package-split`.

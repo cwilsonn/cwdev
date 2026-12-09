@@ -1,6 +1,6 @@
 # @cwdev/pkg-standards
 
-The conventions of the `@cw` workspace as files an AI assistant (and a person) can load, plus a small checker for the mechanical ones.
+The conventions of the `@cwdev` packages as files an AI assistant (and a person) can load, plus a small checker for the mechanical ones.
 
 - `CLAUDE.md` imports `standards/*.md`: **naming**, **ui**, **architecture**, **workflow**, **known-deviations**.
 - `cw-standards-check [dir …]` (zero dependencies, Node ≥ 20): component, composable, plugin and schema names; no `UCard`; no `rounded` tables; kebab-case test ids. Exit code 1 on a violation. `node --test` covers the rules.

@@ -1,7 +1,7 @@
 {
   "name": "@cwdev/pkg-ts-core",
   "version": "0.0.0",
-  "description": "Framework-free TypeScript shared by @cw packages and apps: list contract, slugs",
+  "description": "Framework-free TypeScript shared by @cwdev packages and apps: list contract, slugs",
   "license": "MIT",
   "repository": {
     "type": "git",

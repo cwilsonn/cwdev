@@ -3,7 +3,7 @@
 Names say what a thing is and what it is for. Prefer a longer name that communicates over a short one that needs a comment.
 
 ## Packages and repos
-- Directory `lib/pkg-<kind>-<name>` or `app/<name>`; each is its own git repo `cw-<name>`, npm name `@cw/<name>`.
+- Directory `lib/pkg-<kind>-<name>` (npm name `@cwdev/pkg-<kind>-<name>`) or `app/<name>` (private, never published), all in the one `cwdev` repo.
 - Prefixes: `pkg-ts-*` framework-free or browser TypeScript (`pkg-ts-core` pure, `pkg-ts-web` Vue-aware, `pkg-ts-local` Dexie, `pkg-ts-drizzle`), `pkg-nuxt-layer-*` headless Nuxt capability layers, `pkg-nuxt-app-ui` the UI layer, `pkg-standards` conventions and checker, `pkg-ci` commit gate, hooks and workflows.
 - Sub-layers of a package live in `modules/<name>/` and are named for the concern (`data`, `dialogs`, `split`); `_core` is the foundation module (see `architecture.md`, Modules).
 

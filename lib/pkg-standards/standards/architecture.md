@@ -14,7 +14,7 @@ The convention of mdpm and Satsuma, for apps and for packages that bundle concer
 - Versions come from the named catalogs in `pnpm-workspace.yaml` (`catalog:nuxt`, `data`, `tooling`, `testing`, `vue`). Add a version there when a second package needs it.
 - Vue, Nuxt, `@nuxt/ui` and other framework runtimes are **peerDependencies** with ranges wide enough for the oldest consumer (Nuxt ≥4.4, `@nuxt/ui` ≥4.6), never regular dependencies, so a `link:` consumer supplies one instance. Peer ranges are written by hand.
 - Packages depend on each other with `workspace:*`.
-- Every package declares an explicit `files` field and checks `pnpm pack --dry-run` before release. Never put `/app/` or `/lib/` in the workspace `.gitignore` (it removes `app/` from layer tarballs); list child repos by name.
+- Every package declares an explicit `files` field and checks `pnpm pack --dry-run` before release. Never put `/app/` or `/lib/` in the workspace `.gitignore` (it removes `app/` from layer tarballs); ignore build output in each package's own `.gitignore`.
 
 ## Layers
 - **Registered, not shadowed.** A layer that supplies behaviour the UI consumes registers it (Nuxt plugin `provide`), and the consumer looks it up at call time. Do not rely on "same-named composable in an earlier `extends` entry wins", and never define a same-named composable in an app.

@@ -1,5 +1,4 @@
-# cw-workspace: authoring workspace for the @cw packages. Each entry under app/ and lib/ is its
-# own git repo (cw-<name>); this root repo only holds this file, the catalogs and docs.
+# cwdev monorepo: the @cwdev/pkg-* packages (lib/) and the apps that compose them (app/).
 # pkg-vue-ui (custom, not @nuxt/ui) sits beside app/ and lib/ and is deliberately outside the globs.
 packages:
   - app/*
