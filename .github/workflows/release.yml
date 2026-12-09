@@ -1,0 +1,50 @@
+# Publishes to npm the @cwdev/pkg-* versions that are not on npm yet, after a release PR (`pnpm changeset version`,
+# see README "Releasing") lands on main. Never publishes while changesets are pending: `changeset publish` sends every
+# unpublished version, so publishing before `version` ran would ship the old versions.
+# Off until the repo variable NPM_PUBLISH_FROM_CI is 'true': npm trusted publishing (OIDC, no token) has to be set up
+# per package on npmjs.com first, and a package must exist before it can be. The first release is published by hand.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # git tags for the published versions
+  id-token: write   # npm trusted publishing
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: vars.NPM_PUBLISH_FROM_CI == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+
+      - run: corepack enable
+
+      - name: Pending changesets
+        id: pending
+        run: |
+          count=$(find .changeset -maxdepth 1 -name '*.md' ! -name README.md | wc -l)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          [ "$count" -eq 0 ] || echo "::notice::$count changeset(s) pending: nothing is published until a release PR versions them."
+
+      - if: steps.pending.outputs.count == '0'
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Publish
+        if: steps.pending.outputs.count == '0'
+        run: pnpm release
+
+      - name: Push tags
+        if: steps.pending.outputs.count == '0'
+        run: git push --tags
