@@ -1,6 +1,6 @@
 {
   "name": "@cwdev/pkg-ci",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Shared checks for the @cwdev repos: the commit-message gate, git hooks (commit-msg, pre-commit, pre-push), reusable GitHub workflows, and the a11y (axe) and Lighthouse CI presets for generated sites",
   "license": "MIT",
   "repository": {

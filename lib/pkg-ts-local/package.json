@@ -1,6 +1,6 @@
 {
   "name": "@cwdev/pkg-ts-local",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Local-first data: Dexie EntityClient, liveQuery -> vue-query sync, persistent storage helper",
   "license": "MIT",
   "repository": {

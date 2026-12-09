@@ -1,6 +1,6 @@
 {
   "name": "@cwdev/pkg-ts-web",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Vue-aware web TypeScript: HTTP client + REST service, API plugin, entity contract and vue-query composables",
   "license": "MIT",
   "repository": {

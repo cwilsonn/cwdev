@@ -1,6 +1,6 @@
 {
   "name": "@cwdev/pkg-ts-drizzle",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "ListOptions and FilterNode compiled to Drizzle (Postgres) SQL, tested against the in-memory reference implementation",
   "license": "MIT",
   "repository": {

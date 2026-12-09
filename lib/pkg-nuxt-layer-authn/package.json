@@ -1,6 +1,6 @@
 {
   "name": "@cwdev/pkg-nuxt-layer-authn",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Nuxt layer: authentication (better-auth sessions, sign-in/up and password-reset pages, email provider selection) that fills the session contract authz reads",
   "license": "MIT",
   "repository": {

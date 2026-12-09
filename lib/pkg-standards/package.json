@@ -1,6 +1,6 @@
 {
   "name": "@cwdev/pkg-standards",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The cw conventions (naming, UI, architecture, workflow) as importable CLAUDE.md files, plus a zero-dependency checker that enforces the mechanical ones",
   "license": "MIT",
   "repository": {
