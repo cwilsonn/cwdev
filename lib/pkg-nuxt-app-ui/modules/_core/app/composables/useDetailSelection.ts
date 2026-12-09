@@ -52,14 +52,18 @@ export function useDetailSelection<T extends { id: string }>(options: {
 
   const loaded = computed<DetailRecord<T> | null>(() =>
     creating.value ? { key: 'new', record: null } : selected.data.value ? { key: selected.data.value.id, record: selected.data.value } : null)
-  const shown = shallowRef<DetailRecord<T> | null>(null)
-  watch(loaded, (v) => { if (v) shown.value = v }, { immediate: true })
+  // Derived, not written by a watcher: on the server a watcher runs only once, before a loader that the server awaits
+  // (`useAsyncData`) has its record, so the server rendered an empty pane and the browser, which has the record in
+  // the payload, the form (hydration mismatch). The remembered record is only for the slide-shut.
+  const last = shallowRef<DetailRecord<T> | null>(null)
+  watch(loaded, (v) => { if (v) last.value = v })
+  const shown = computed(() => loaded.value ?? last.value)
 
   const openings = ref(0)
   watch(open, (isOpen) => {
     if (!isOpen) return
     openings.value++
-    if (!loaded.value) shown.value = null
+    if (!loaded.value) last.value = null
   })
   const shownKey = computed(() => (shown.value ? `${shown.value.key}:${openings.value}` : null))
 
