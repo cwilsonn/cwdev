@@ -38,7 +38,7 @@
     "@cwdev/pkg-ts-drizzle": "workspace:*"
   },
   "peerDependencies": {
-    "@cwdev/pkg-nuxt-layer-db": "*",
+    "@cwdev/pkg-nuxt-layer-db": ">=0.1.0 <1",
     "@nuxt/kit": ">=4.4.0 <5",
     "@nuxt/ui": ">=4.6.0 <5",
     "better-auth": ">=1.6.0 <2",

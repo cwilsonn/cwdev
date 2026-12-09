@@ -29,9 +29,9 @@
     "@cwdev/pkg-ts-core": "workspace:*"
   },
   "peerDependencies": {
-    "@cwdev/pkg-nuxt-app-ui": "*",
-    "@cwdev/pkg-nuxt-layer-authn": "*",
-    "@cwdev/pkg-nuxt-layer-authz": "*",
+    "@cwdev/pkg-nuxt-app-ui": ">=0.1.0 <1",
+    "@cwdev/pkg-nuxt-layer-authn": ">=0.1.0 <1",
+    "@cwdev/pkg-nuxt-layer-authz": ">=0.1.0 <1",
     "@nuxt/ui": ">=4.6.0 <5",
     "nuxt": ">=4.4.0 <5",
     "zod": ">=4 <5"
