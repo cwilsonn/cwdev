@@ -1,0 +1,39 @@
+{
+  "name": "@cw/pkg-nuxt-layer-authz",
+  "version": "0.0.0",
+  "description": "Nuxt layer: RBAC (roles and entity:action permissions), server guards, and the $permissions check the UI consumes",
+  "type": "module",
+  "main": "./nuxt.config.ts",
+  "exports": {
+    ".": "./nuxt.config.ts",
+    "./rbac": "./src/rbac.ts",
+    "./catalog": "./src/catalog.ts",
+    "./roleRules": "./src/roleRules.ts",
+    "./nuxt.config.ts": "./nuxt.config.ts"
+  },
+  "files": [
+    "app",
+    "server",
+    "src",
+    "nuxt.config.ts",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --import tsx --test \"tests/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.catalog.json --noEmit && tsc -p tsconfig.open.json --noEmit && pnpm typecheck:app",
+    "typecheck:app": "pnpm --dir ../../app/template-nuxt-app typecheck"
+  },
+  "peerDependencies": {
+    "@cw/pkg-nuxt-layer-db": "*",
+    "drizzle-orm": ">=0.44.0 <1",
+    "nuxt": ">=4.4.0 <5"
+  },
+  "devDependencies": {
+    "@cw/pkg-nuxt-layer-db": "workspace:*",
+    "@types/node": "catalog:tooling",
+    "drizzle-orm": "catalog:data",
+    "nuxt": "catalog:nuxt",
+    "tsx": "catalog:tooling",
+    "typescript": "catalog:tooling"
+  }
+}
