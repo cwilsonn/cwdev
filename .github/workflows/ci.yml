@@ -62,6 +62,10 @@ jobs:
           else base=; fi
           echo "filter=${base:+--filter=...[$base]}" >> "$GITHUB_OUTPUT"
 
+      # The TS libs export their built dist/ (types included), which a fresh clone does not have.
+      - name: Build the TS libs
+        run: pnpm -r --filter "./lib/pkg-ts-*" run build
+
       - name: Typecheck
         run: pnpm -r ${{ steps.scope.outputs.filter }} run --if-present typecheck
       - name: Test
