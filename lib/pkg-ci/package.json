@@ -2,6 +2,15 @@
   "name": "@cwdev/pkg-ci",
   "version": "0.0.0",
   "description": "Shared checks for the @cw repos: the commit-message gate, git hooks (commit-msg, pre-commit, pre-push), reusable GitHub workflows, and the a11y (axe) and Lighthouse CI presets for generated sites",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cwilsonn/cwdev.git",
+    "directory": "lib/pkg-ci"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "bin": {
     "cw-ci": "./bin/cw-ci.mjs"

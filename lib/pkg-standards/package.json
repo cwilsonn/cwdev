@@ -2,6 +2,15 @@
   "name": "@cwdev/pkg-standards",
   "version": "0.0.0",
   "description": "The cw conventions (naming, UI, architecture, workflow) as importable CLAUDE.md files, plus a zero-dependency checker that enforces the mechanical ones",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cwilsonn/cwdev.git",
+    "directory": "lib/pkg-standards"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "bin": {
     "cw-standards-check": "./bin/check.mjs"

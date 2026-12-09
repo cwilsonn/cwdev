@@ -4,6 +4,7 @@
   "type": "module",
   "version": "0.0.0",
   "description": "Template app that orchestrates the @cw packages",
+  "license": "MIT",
   "scripts": {
     "dev": "nuxt dev",
     "dev:spa": "NUXT_SSR=false nuxt dev",

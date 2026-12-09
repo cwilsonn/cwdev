@@ -2,6 +2,15 @@
   "name": "@cwdev/pkg-ts-core",
   "version": "0.0.0",
   "description": "Framework-free TypeScript shared by @cw packages and apps: list contract, slugs",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cwilsonn/cwdev.git",
+    "directory": "lib/pkg-ts-core"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "sideEffects": false,
   "engines": {

@@ -2,6 +2,15 @@
   "name": "@cwdev/pkg-nuxt-layer-admin",
   "version": "0.0.0",
   "description": "Nuxt layer: the admin UI for accounts and roles (users list, role changes, ban, create, delete; role and permission editor) on top of the authn and authz layers",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cwilsonn/cwdev.git",
+    "directory": "lib/pkg-nuxt-layer-admin"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "main": "./nuxt.config.ts",
   "exports": {

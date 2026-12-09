@@ -2,15 +2,37 @@
   "name": "@cwdev/pkg-ts-web",
   "version": "0.0.0",
   "description": "Vue-aware web TypeScript: HTTP client + REST service, API plugin, entity contract and vue-query composables",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cwilsonn/cwdev.git",
+    "directory": "lib/pkg-ts-web"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "sideEffects": false,
-  "engines": { "node": ">=24" },
-  "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
-    "./http": { "types": "./dist/http/index.d.ts", "default": "./dist/http/index.js" },
-    "./query": { "types": "./dist/query/index.d.ts", "default": "./dist/query/index.js" }
+  "engines": {
+    "node": ">=24"
   },
-  "files": ["dist"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./http": {
+      "types": "./dist/http/index.d.ts",
+      "default": "./dist/http/index.js"
+    },
+    "./query": {
+      "types": "./dist/query/index.d.ts",
+      "default": "./dist/query/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json --watch",

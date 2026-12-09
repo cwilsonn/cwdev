@@ -2,6 +2,15 @@
   "name": "@cwdev/pkg-nuxt-app-ui",
   "version": "0.0.0",
   "description": "Nuxt layer: dashboard app frame (layout, sidebar, command palette, page chrome) on @nuxt/ui",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cwilsonn/cwdev.git",
+    "directory": "lib/pkg-nuxt-app-ui"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "main": "./nuxt.config.ts",
   "scripts": {

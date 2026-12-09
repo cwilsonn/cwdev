@@ -2,6 +2,15 @@
   "name": "@cwdev/pkg-nuxt-layer-db",
   "version": "0.0.0",
   "description": "Nuxt layer: Drizzle/Postgres for Nitro. Layers contribute tables under server/db/schema; PGlite for zero-setup dev, node-postgres for real servers",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cwilsonn/cwdev.git",
+    "directory": "lib/pkg-nuxt-layer-db"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "main": "./nuxt.config.ts",
   "exports": {

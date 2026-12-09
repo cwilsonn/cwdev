@@ -2,6 +2,15 @@
   "name": "@cwdev/pkg-nuxt-layer-authz",
   "version": "0.0.0",
   "description": "Nuxt layer: RBAC (roles and entity:action permissions), server guards, and the $permissions check the UI consumes",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cwilsonn/cwdev.git",
+    "directory": "lib/pkg-nuxt-layer-authz"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "main": "./nuxt.config.ts",
   "exports": {
