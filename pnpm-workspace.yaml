@@ -27,8 +27,8 @@ catalogs:
   data:
     dexie: ^4.4.6
     zod: ^4.6.5
-    drizzle-orm: ^0.44.7
-    drizzle-kit: ^0.31.6
+    drizzle-orm: ^0.45.4
+    drizzle-kit: ^0.31.11
     better-auth: ^1.6.5
     pg: ^8.20.0
     '@electric-sql/pglite': ^0.5.8

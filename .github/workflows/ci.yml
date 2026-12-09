@@ -1,5 +1,6 @@
 # The monorepo's own checks: commit titles, the standards checker, then typecheck, test and build for the packages a
-# change touches and the packages that depend on them (pnpm's `...[<base>]` filter). A first push checks everything.
+# change touches and the packages that depend on them (pnpm's `...[<base>]` filter). A first push, or a change outside
+# app/ and lib/, checks everything.
 name: CI
 
 on:
@@ -60,7 +61,10 @@ jobs:
           if [ "$EVENT" = pull_request ]; then base=$BASE_SHA
           elif [ "$BEFORE_SHA" != 0000000000000000000000000000000000000000 ]; then base=$BEFORE_SHA
           else base=; fi
-          echo "filter=${base:+--filter=...[$base]}" >> "$GITHUB_OUTPUT"
+          # A change outside app/ and lib/ (catalogs, lockfile, root config) can affect every package: check them all.
+          if [ -n "$base" ] && git diff --name-only "$base" HEAD | grep -qvE '^(app|lib)/|\.md$'; then base=; fi
+          # The root package is left out: its own scripts run every package again (in parallel with these runs).
+          echo "filter=${base:+--filter=...[$base] }--filter=!@cwdev/workspace" >> "$GITHUB_OUTPUT"
 
       # The TS libs export their built dist/ (types included), which a fresh clone does not have.
       - name: Build the TS libs
