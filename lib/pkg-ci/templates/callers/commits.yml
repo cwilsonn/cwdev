@@ -1,4 +1,4 @@
-# Copy to .github/workflows/commits.yml in the repo; replace OWNER.
+# Copy to .github/workflows/commits.yml in the repo.
 name: Conventional commits
 
 on:
@@ -12,6 +12,4 @@ permissions:
 
 jobs:
   check:
-    uses: OWNER/cw-ci/.github/workflows/commits.yml@main
-    secrets:
-      repos-token: ${{ secrets.CW_REPOS_TOKEN }}
+    uses: cwilsonn/cwdev/.github/workflows/commits.yml@main

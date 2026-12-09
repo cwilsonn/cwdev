@@ -1,0 +1,70 @@
+# The monorepo's own checks: commit titles, the standards checker, then typecheck, test and build for the packages a
+# change touches and the packages that depend on them (pnpm's `...[<base>]` filter). A first push checks everything.
+name: CI
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+
+      # pnpm comes from the `packageManager` field of package.json.
+      - run: corepack enable
+
+      # Squash merges use the PR title as the commit title, so gate it too.
+      - name: Commit titles
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            node lib/pkg-ci/bin/cw-ci.mjs check-commits --message "$PR_TITLE"
+            node lib/pkg-ci/bin/cw-ci.mjs check-commits "$BASE_SHA..$HEAD_SHA"
+          elif [ "$BEFORE_SHA" = 0000000000000000000000000000000000000000 ]; then
+            node lib/pkg-ci/bin/cw-ci.mjs check-commits HEAD
+          else
+            node lib/pkg-ci/bin/cw-ci.mjs check-commits "$BEFORE_SHA..$GITHUB_SHA"
+          fi
+
+      # Scripts are skipped on purpose (as in mdpm's CI): postinstall runs native builds none of these checks need.
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Standards
+        run: node lib/pkg-standards/bin/check.mjs app lib
+
+      - name: Which packages
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then base=$BASE_SHA
+          elif [ "$BEFORE_SHA" != 0000000000000000000000000000000000000000 ]; then base=$BEFORE_SHA
+          else base=; fi
+          echo "filter=${base:+--filter=...[$base]}" >> "$GITHUB_OUTPUT"
+
+      - name: Typecheck
+        run: pnpm -r ${{ steps.scope.outputs.filter }} run --if-present typecheck
+      - name: Test
+        run: pnpm -r ${{ steps.scope.outputs.filter }} run --if-present test
+      - name: Build
+        run: pnpm -r ${{ steps.scope.outputs.filter }} run --if-present build

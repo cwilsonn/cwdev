@@ -1,5 +1,6 @@
-# Reusable: Conventional Commits gate (title: type(scope)!: description, at most 100 characters) on the PR title,
-# the PR's commits and pushed commits. Call it from templates/callers/commits.yml.
+# Reusable, for repos outside this monorepo (this repo's own ci.yml runs the same check): the Conventional Commits
+# gate (title: type(scope)!: description, at most 100 characters) on the PR title, the PR's commits and pushed
+# commits. Call it from lib/pkg-ci/templates/callers/commits.yml; set `ci-ref` to the tag the caller pins.
 name: Conventional commits
 
 on:
@@ -9,11 +10,13 @@ on:
         type: string
         default: '24'
       ci-repo:
+        description: The repo holding lib/pkg-ci (this monorepo)
         type: string
-        default: cw-ci
-    secrets:
-      repos-token:
-        required: false
+        default: cwilsonn/cwdev
+      ci-ref:
+        description: Its branch, tag or SHA; keep it equal to the ref the caller's `uses:` pins
+        type: string
+        default: main
 
 permissions:
   contents: read
@@ -28,9 +31,10 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: ${{ github.repository_owner }}/${{ inputs.ci-repo }}
-          token: ${{ secrets.repos-token || github.token }}
+          repository: ${{ inputs.ci-repo }}
+          ref: ${{ inputs.ci-ref }}
           path: .cw-ci
+          sparse-checkout: lib/pkg-ci
           persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -41,18 +45,18 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: node .cw-ci/bin/cw-ci.mjs check-commits --message "$PR_TITLE"
+        run: node .cw-ci/lib/pkg-ci/bin/cw-ci.mjs check-commits --message "$PR_TITLE"
 
       - name: Check PR commits
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: node .cw-ci/bin/cw-ci.mjs check-commits "$BASE_SHA..$HEAD_SHA"
+        run: node .cw-ci/lib/pkg-ci/bin/cw-ci.mjs check-commits "$BASE_SHA..$HEAD_SHA"
 
       - name: Check pushed commits
         if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
         env:
           BEFORE_SHA: ${{ github.event.before }}
           AFTER_SHA: ${{ github.sha }}
-        run: node .cw-ci/bin/cw-ci.mjs check-commits "$BEFORE_SHA..$AFTER_SHA"
+        run: node .cw-ci/lib/pkg-ci/bin/cw-ci.mjs check-commits "$BEFORE_SHA..$AFTER_SHA"

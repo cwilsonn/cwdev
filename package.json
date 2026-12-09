@@ -6,7 +6,6 @@
   "scripts": {
     "hooks:install": "node lib/pkg-ci/bin/cw-ci.mjs install",
     "hooks:status": "node lib/pkg-ci/bin/cw-ci.mjs status",
-    "status": "for d in app/* lib/*; do [ -d \"$d/.git\" ] && printf '%-40s %s\\n' \"$d\" \"$(git -C $d status -sb | head -1)\"; done",
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck"
   },
