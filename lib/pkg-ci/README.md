@@ -23,7 +23,7 @@ It is a per-repo git setting (`.git/config`, never committed), pointing at `hook
 | `pre-commit` | the standards checker on `app lib` | ~0.04 s |
 | `pre-push` | the root's `typecheck` and `test` scripts (every package, `pnpm -r`) | about a minute: keeps type errors from leaving the machine |
 
-Which scripts apply is each package's business: its `package.json` declares them and nothing is guessed from the kind of package. (`typecheck` in the Nuxt layers includes the template app's, which is the only place their `app/` and `server/` code can be checked.)
+Which scripts apply is each package's business: its `package.json` declares them and nothing is guessed from the kind of package. (The Nuxt layers typecheck only their framework-free `src/`; their `app/` and `server/` code is checked by the template app's `typecheck`, the only place it can be, which runs once: CI's affected-package filter always includes the template, since it depends on every layer.)
 
 A fresh clone has no hooks until `pnpm hooks:install`; CI is the backstop.
 

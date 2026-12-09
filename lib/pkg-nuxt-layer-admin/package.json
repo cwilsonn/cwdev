@@ -24,9 +24,7 @@
     "nuxt.config.ts",
     "README.md"
   ],
-  "scripts": {
-    "typecheck": "pnpm --dir ../../app/template-nuxt-app typecheck"
-  },
+  "scripts": {},
   "dependencies": {
     "@cwdev/pkg-ts-core": "workspace:*"
   },
